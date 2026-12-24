@@ -32,7 +32,7 @@
 <body>
 
 <div id="hud-top">
-  <div class="badge">🌍 El Mundo de Ñeñe | Goles: <span id="goals">0</span></div>
+  <div class="badge">🌍 El Mundo de Ñeñe | Goles: <span id="goals">0</span> | Amigos: 4</div>
   <div class="top-btns">
     <button class="btn-top" onclick="toggleWardrobe()">👕 Ropa</button>
     <button class="btn-top" onclick="toggleMusic()">🎵 Música</button>
@@ -117,7 +117,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+scene.add(new THREE.AmbientLight(0xffffff, 0.75));
 const sun = new THREE.DirectionalLight(0xffffff, 0.85);
 sun.position.set(25, 40, 20);
 sun.castShadow = true;
@@ -133,9 +133,7 @@ function createGrassTexture() {
   const shades = ['#3f8c42', '#5cb352', '#6bc458', '#357a38', '#78cc62'];
   for (let i = 0; i < 3200; i++) {
     ctx.fillStyle = shades[Math.floor(Math.random() * shades.length)];
-    const x = Math.random() * 256;
-    const y = Math.random() * 256;
-    ctx.fillRect(x, y, 2, 4 + Math.random() * 4);
+    ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 4 + Math.random() * 4);
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
@@ -153,16 +151,84 @@ ground.position.y = -0.5;
 ground.receiveShadow = true;
 scene.add(ground);
 
-// Briznas de pasto 3D repartidas
+// Río cristalino cruzando el mapa (en z = -26)
+const riverMat = new THREE.MeshLambertMaterial({ color: '#1ca3ec', transparent: true, opacity: 0.82 });
+const river = new THREE.Mesh(new THREE.BoxGeometry(300, 0.25, 11), riverMat);
+river.position.set(0, 0.02, -26);
+scene.add(river);
+
+// Orillas de arena del río
+const sandMat = new THREE.MeshLambertMaterial({ color: '#e6c280' });
+const bank1 = new THREE.Mesh(new THREE.BoxGeometry(300, 0.08, 1.8), sandMat);
+bank1.position.set(0, 0.01, -20.2);
+const bank2 = bank1.clone(); bank2.position.z = -31.8;
+scene.add(bank1, bank2);
+
+// Puente de madera sobre el río
+function buildBridge(bx) {
+  const bridge = new THREE.Group();
+  const woodMat = new THREE.MeshLambertMaterial({ color: '#8B4513' });
+  const railMat = new THREE.MeshLambertMaterial({ color: '#5D2E0A' });
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(7, 0.35, 14), woodMat);
+  deck.position.y = 0.22;
+  bridge.add(deck);
+  // Barandas y postes
+  for (let side of [-3.3, 3.3]) {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.2, 14), railMat);
+    rail.position.set(side, 1.35, 0);
+    bridge.add(rail);
+    for (let pz = -6; pz <= 6; pz += 3) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.4, 0.3), railMat);
+      post.position.set(side, 0.75, pz);
+      bridge.add(post);
+    }
+  }
+  bridge.position.set(bx, 0, -26);
+  scene.add(bridge);
+}
+buildBridge(0);
+buildBridge(38);
+buildBridge(-38);
+
+// Árboles repartidos por el mapa
+function addTree(tx, tz) {
+  const tree = new THREE.Group();
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.35, 0.5, 3.6, 8),
+    new THREE.MeshLambertMaterial({ color: '#6b4226' })
+  );
+  trunk.position.y = 1.8;
+  const leafMat = new THREE.MeshLambertMaterial({ color: Math.random() > 0.5 ? '#228b22' : '#2e7d32' });
+  const c1 = new THREE.Mesh(new THREE.SphereGeometry(2.1, 10, 10), leafMat); c1.position.y = 4.2;
+  const c2 = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 10), leafMat); c2.position.set(1.1, 3.6, 0.5);
+  const c3 = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 10), leafMat); c3.position.set(-1.0, 3.8, -0.5);
+  tree.add(trunk, c1, c2, c3);
+  tree.position.set(tx, 0, tz);
+  scene.add(tree);
+}
+
+for (let i = 0; i < 48; i++) {
+  const tx = (Math.random() - 0.5) * 180;
+  const tz = (Math.random() - 0.5) * 180;
+  // Evitar el río, cancha, gym, escenario y spawn
+  if (Math.abs(tz + 26) < 9) continue;
+  if (Math.abs(tx + 10) < 10 && Math.abs(tz + 6) < 12) continue;
+  if (Math.abs(tx - 11) < 8 && Math.abs(tz + 8) < 8) continue;
+  if (Math.abs(tx - 11) < 8 && Math.abs(tz - 8) < 7) continue;
+  if (Math.abs(tx) < 7 && Math.abs(tz - 5) < 7) continue;
+  addTree(tx, tz);
+}
+
+// Briznas de pasto 3D
 const grassBlades = [];
 const bladeGeo = new THREE.ConeGeometry(0.12, 0.75, 4);
 const bladeColors = ['#4caf50', '#66bb6a', '#388e3c', '#81c784'];
-for (let i = 0; i < 260; i++) {
+for (let i = 0; i < 240; i++) {
   const mat = new THREE.MeshLambertMaterial({ color: bladeColors[i % bladeColors.length] });
   const blade = new THREE.Mesh(bladeGeo, mat);
   const rx = (Math.random() - 0.5) * 180;
   const rz = (Math.random() - 0.5) * 180;
-  // Evitar la cancha, el gym y el escenario
+  if (Math.abs(rz + 26) < 8) continue;
   if (Math.abs(rx + 10) < 8 && Math.abs(rz + 6) < 10) continue;
   if (Math.abs(rx - 11) < 6 && Math.abs(rz + 8) < 6) continue;
   if (Math.abs(rx - 11) < 6 && Math.abs(rz - 8) < 5) continue;
@@ -200,12 +266,7 @@ for (let i = 0; i < 16; i++) {
   const wR = new THREE.Mesh(wGeo, wMat); wR.position.x = 0.16;
   g.add(wL, wR);
   g.position.set((Math.random() - 0.5) * 90, 1.5 + Math.random() * 3.5, (Math.random() - 0.5) * 90);
-  g.userData = {
-    wL, wR,
-    angle: Math.random() * Math.PI * 2,
-    speed: 0.04 + Math.random() * 0.03,
-    phase: Math.random() * 10
-  };
+  g.userData = { wL, wR, angle: Math.random() * Math.PI * 2, speed: 0.04 + Math.random() * 0.03, phase: Math.random() * 10 };
   scene.add(g);
   butterflies.push(g);
 }
@@ -220,11 +281,7 @@ for (let i = 0; i < 10; i++) {
   const wR = new THREE.Mesh(wGeo, birdMat); wR.position.x = 0.55;
   g.add(wL, wR);
   g.position.set((Math.random() - 0.5) * 200, 14 + Math.random() * 12, (Math.random() - 0.5) * 200);
-  g.userData = {
-    wL, wR,
-    speed: 0.12 + Math.random() * 0.08,
-    phase: Math.random() * 10
-  };
+  g.userData = { wL, wR, speed: 0.12 + Math.random() * 0.08, phase: Math.random() * 10 };
   scene.add(g);
   birds.push(g);
 }
@@ -283,25 +340,52 @@ spk1.position.set(8, 1.3, 6.5);
 const spk2 = spk1.clone(); spk2.position.x = 14;
 scene.add(spk1, spk2);
 
+// Función para crear avatares (jugador y amigos)
+function createAvatar(shirtColor, pantsColor, hatColor) {
+  const g = new THREE.Group();
+  const h = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshLambertMaterial({ color: '#f1c40f' }));
+  h.position.y = 2.1;
+  const hMat = new THREE.MeshLambertMaterial({ color: hatColor });
+  const ht = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.35, 0.88), hMat);
+  ht.position.y = 2.55;
+  const sMat = new THREE.MeshLambertMaterial({ color: shirtColor });
+  const t = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.0, 0.5), sMat);
+  t.position.y = 1.2;
+  const pMat = new THREE.MeshLambertMaterial({ color: pantsColor });
+  const lL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.75, 0.45), pMat); lL.position.set(-0.24, 0.37, 0);
+  const lR = lL.clone(); lR.position.x = 0.24;
+  const aL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.9, 0.35), new THREE.MeshLambertMaterial({ color: '#f1c40f' }));
+  aL.position.set(-0.68, 1.2, 0);
+  const aR = aL.clone(); aR.position.x = 0.68;
+  g.add(h, ht, t, lL, lR, aL, aR);
+  return { group: g, shirtMat: sMat, pantsMat: pMat, hatMat: hMat, legL: lL, legR: lR, armL: aL, armR: aR };
+}
+
 // Avatar de Ñeñe
-const player = new THREE.Group();
-const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshLambertMaterial({ color: '#f1c40f' }));
-head.position.y = 2.1;
-const hatMat = new THREE.MeshLambertMaterial({ color: '#e74c3c' });
-const hat = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.35, 0.88), hatMat);
-hat.position.y = 2.55;
-const shirtMat = new THREE.MeshLambertMaterial({ color: '#3498db' });
-const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.0, 0.5), shirtMat);
-torso.position.y = 1.2;
-const pantsMat = new THREE.MeshLambertMaterial({ color: '#2ecc71' });
-const legL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.75, 0.45), pantsMat); legL.position.set(-0.24, 0.37, 0);
-const legR = legL.clone(); legR.position.x = 0.24;
-const armL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.9, 0.35), new THREE.MeshLambertMaterial({ color: '#f1c40f' }));
-armL.position.set(-0.68, 1.2, 0);
-const armR = armL.clone(); armR.position.x = 0.68;
-player.add(head, hat, torso, legL, legR, armL, armR);
+const me = createAvatar('#3498db', '#2ecc71', '#e74c3c');
+const player = me.group;
+const { shirtMat, pantsMat, hatMat, legL, legR, armL, armR } = me;
 player.position.set(0, 0, 5);
 scene.add(player);
+
+// Otros jugadores (Amigos con IA)
+const friendConfigs = [
+  { x: -6, z: -2, shirt: '#e91e63', pants: '#34495e', hat: '#ffffff' },
+  { x: 6, z: -12, shirt: '#9b59b6', pants: '#1abc9c', hat: '#ffcc00' },
+  { x: 4, z: 4, shirt: '#e67e22', pants: '#2c3e50', hat: '#000000' },
+  { x: -12, z: 10, shirt: '#1abc9c', pants: '#e74c3c', hat: '#3498db' }
+];
+const friends = friendConfigs.map(cfg => {
+  const av = createAvatar(cfg.shirt, cfg.pants, cfg.hat);
+  av.group.position.set(cfg.x, 0, cfg.z);
+  scene.add(av.group);
+  return {
+    ...av,
+    angle: Math.random() * Math.PI * 2,
+    timer: 40 + Math.random() * 80,
+    walkT: 0
+  };
+});
 
 // Bloques del mundo (guardado automático)
 const placed = [];
@@ -333,11 +417,8 @@ function getFrontGrid() {
 function placeBlock() {
   const p = getFrontGrid();
   const exists = placed.some(b => b.x === p.x && b.y === p.y && b.z === p.z);
-  if (!exists) {
-    addBlockMesh(p.x, p.y, p.z, selColor);
-  } else {
-    addBlockMesh(p.x, p.y + 1, p.z, selColor);
-  }
+  if (!exists) addBlockMesh(p.x, p.y, p.z, selColor);
+  else addBlockMesh(p.x, p.y + 1, p.z, selColor);
 }
 
 function breakBlock() {
@@ -358,7 +439,6 @@ function showMsg(t) {
   window._mt = setTimeout(() => m.style.display = 'none', 1800);
 }
 
-// Ropa
 function toggleWardrobe() {
   const w = document.getElementById('wardrobe');
   w.style.display = w.style.display === 'block' ? 'none' : 'block';
@@ -369,14 +449,12 @@ function setCloth(part, col) {
   if (part === 'hat') hatMat.color.set(col);
 }
 
-// Gym animación
 let gymTimer = 0;
 function doGym() {
   gymTimer = 90;
   showMsg('💪 ¡Entrenando fuerte!');
 }
 
-// Música sintetizada
 let audioCtx = null, musicTimer = null;
 function toggleMusic() {
   if (musicTimer) {
@@ -401,7 +479,6 @@ function toggleMusic() {
   showMsg('🎵 ¡Música en la plaza!');
 }
 
-// Física y movimiento
 let vy = 0, onGround = true, walkT = 0, worldT = 0;
 function jump() {
   if (onGround) { vy = 0.24; onGround = false; }
@@ -416,7 +493,6 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => keys[e.code] = false);
 
-// Joystick táctil
 let joyX = 0, joyY = 0;
 const joy = document.getElementById('joystick');
 const stick = document.getElementById('stick');
@@ -440,18 +516,13 @@ function animate() {
   requestAnimationFrame(animate);
   worldT += 0.04;
 
-  // Viento en el pasto
-  grassBlades.forEach(b => {
-    b.rotation.z = Math.sin(worldT + b.userData.phase) * 0.18;
-  });
+  grassBlades.forEach(b => { b.rotation.z = Math.sin(worldT + b.userData.phase) * 0.18; });
 
-  // Nubes moviéndose
   clouds.forEach(c => {
     c.position.x += c.userData.speed;
     if (c.position.x > 140) c.position.x = -140;
   });
 
-  // Mariposas aleteando
   butterflies.forEach(bf => {
     const u = bf.userData;
     u.angle += Math.sin(worldT * 0.5 + u.phase) * 0.04;
@@ -460,20 +531,35 @@ function animate() {
     bf.position.y += Math.sin(worldT * 2 + u.phase) * 0.015;
     bf.rotation.y = -u.angle + Math.PI / 2;
     const flap = Math.sin(worldT * 6 + u.phase) * 0.9;
-    u.wL.rotation.y = flap;
-    u.wR.rotation.y = -flap;
+    u.wL.rotation.y = flap; u.wR.rotation.y = -flap;
     if (Math.abs(bf.position.x) > 80 || Math.abs(bf.position.z) > 80) u.angle += Math.PI;
   });
 
-  // Pájaros volando
   birds.forEach(bd => {
     const u = bd.userData;
     bd.position.x += u.speed;
     bd.position.y += Math.sin(worldT + u.phase) * 0.02;
     const flap = Math.sin(worldT * 2.5 + u.phase) * 0.6;
-    u.wL.rotation.z = flap;
-    u.wR.rotation.z = -flap;
+    u.wL.rotation.z = flap; u.wR.rotation.z = -flap;
     if (bd.position.x > 130) bd.position.x = -130;
+  });
+
+  // Movimiento de amigos (IA)
+  friends.forEach(f => {
+    f.timer--;
+    if (f.timer <= 0) {
+      f.angle = Math.random() * Math.PI * 2;
+      f.timer = 60 + Math.random() * 90;
+    }
+    f.group.rotation.y = f.angle;
+    f.group.position.x += Math.sin(f.angle) * 0.06;
+    f.group.position.z += Math.cos(f.angle) * 0.06;
+    if (Math.abs(f.group.position.x) > 45 || Math.abs(f.group.position.z) > 45) f.angle += Math.PI;
+    f.walkT += 0.14;
+    f.legL.rotation.x = Math.sin(f.walkT) * 0.45;
+    f.legR.rotation.x = -Math.sin(f.walkT) * 0.45;
+    f.armL.rotation.x = -Math.sin(f.walkT) * 0.4;
+    f.armR.rotation.x = Math.sin(f.walkT) * 0.4;
   });
 
   let mx = joyX, mz = joyY;
@@ -510,7 +596,6 @@ function animate() {
     player.position.y = 0; vy = 0; onGround = true;
   }
 
-  // Física del balón
   if (player.position.distanceTo(ball.position) < 1.3) {
     const dir = ball.position.clone().sub(player.position).normalize();
     ballVel.x = dir.x * 0.28;
@@ -531,7 +616,6 @@ function animate() {
     }
   }
 
-  // Cámara tercera persona
   camera.position.lerp(new THREE.Vector3(player.position.x, player.position.y + 6, player.position.z + 10), 0.1);
   camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z);
 
