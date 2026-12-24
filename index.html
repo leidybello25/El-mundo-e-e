@@ -7,42 +7,68 @@
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
   body { margin: 0; overflow: hidden; background: #87CEEB; font-family: Arial, sans-serif; }
-  #hud-top { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10; }
-  .badge { background: rgba(0,0,0,0.6); color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; pointer-events: auto; }
-  .top-btns { display: flex; gap: 6px; pointer-events: auto; }
-  .btn-top { background: #ffcc00; border: 2px solid #000; border-radius: 12px; padding: 6px 10px; font-weight: bold; font-size: 12px; cursor: pointer; }
-  #block-bar { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(0,0,0,0.55); padding: 6px; border-radius: 14px; z-index: 10; max-width: 96vw; overflow-x: auto; }
-  .blk { width: 38px; height: 38px; border-radius: 8px; border: 3px solid #fff; cursor: pointer; flex-shrink: 0; }
+  #hud-top { position: fixed; top: 8px; left: 8px; right: 8px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10; gap: 6px; }
+  .badge { background: rgba(0,0,0,0.68); color: #fff; padding: 6px 10px; border-radius: 16px; font-size: 12px; font-weight: bold; pointer-events: auto; }
+  .money { color: #ffeb3b; }
+  .top-btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; pointer-events: auto; }
+  .btn-top { background: #ffcc00; border: 2px solid #000; border-radius: 10px; padding: 5px 8px; font-weight: bold; font-size: 11px; cursor: pointer; }
+  #block-bar { position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(0,0,0,0.6); padding: 6px; border-radius: 14px; z-index: 10; max-width: 96vw; overflow-x: auto; }
+  .blk { width: 36px; height: 36px; border-radius: 8px; border: 3px solid #fff; cursor: pointer; flex-shrink: 0; }
   .blk.active { border-color: #ffcc00; transform: scale(1.1); }
-  #joystick { position: fixed; bottom: 70px; left: 20px; width: 110px; height: 110px; background: rgba(255,255,255,0.25); border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; z-index: 10; }
-  #stick { position: absolute; top: 30px; left: 30px; width: 50px; height: 50px; background: rgba(255,255,255,0.8); border-radius: 50%; pointer-events: none; }
-  #actions { position: fixed; bottom: 70px; right: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; z-index: 10; }
-  .act { width: 56px; height: 56px; border-radius: 50%; border: 2px solid #fff; color: #fff; font-weight: bold; font-size: 11px; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
-  .act.jump { background: rgba(46,204,113,0.8); grid-column: span 2; width: 120px; border-radius: 28px; }
-  .act.place { background: rgba(52,152,219,0.85); }
-  .act.break { background: rgba(231,76,60,0.85); }
-  #wardrobe { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border: 3px solid #000; border-radius: 16px; padding: 16px; z-index: 30; width: 260px; text-align: center; }
-  #wardrobe h3 { margin: 0 0 10px; }
+  #joystick { position: fixed; bottom: 68px; left: 16px; width: 108px; height: 108px; background: rgba(255,255,255,0.25); border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; z-index: 10; }
+  #stick { position: absolute; top: 29px; left: 29px; width: 50px; height: 50px; background: rgba(255,255,255,0.85); border-radius: 50%; pointer-events: none; }
+  #actions { position: fixed; bottom: 68px; right: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; z-index: 10; }
+  .act { width: 56px; height: 56px; border-radius: 50%; border: 2px solid #fff; color: #fff; font-weight: bold; font-size: 10px; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
+  .act.jump { background: rgba(46,204,113,0.85); grid-column: span 2; width: 120px; border-radius: 28px; }
+  .act.place { background: rgba(52,152,219,0.88); }
+  .act.break { background: rgba(231,76,60,0.88); }
+  #enter-btn { display: none; position: fixed; bottom: 195px; left: 50%; transform: translateX(-50%); background: #ff5722; color: #fff; border: 3px solid #fff; border-radius: 24px; padding: 10px 20px; font-weight: bold; font-size: 14px; z-index: 25; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
+  .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border: 3px solid #000; border-radius: 16px; padding: 16px; z-index: 35; width: 290px; max-height: 82vh; overflow-y: auto; text-align: center; }
+  .modal h3 { margin: 0 0 10px; }
+  .shop-item { display: flex; justify-content: space-between; align-items: center; background: #f3f4f6; padding: 8px 10px; border-radius: 10px; margin: 6px 0; font-size: 13px; font-weight: bold; }
+  .buy-btn { background: #2ecc71; color: #fff; border: 2px solid #000; border-radius: 8px; padding: 5px 10px; font-weight: bold; cursor: pointer; }
   .row { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
   .col { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #000; cursor: pointer; }
-  #msg { position: fixed; top: 52px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.75); color: #ffcc00; padding: 5px 14px; border-radius: 12px; font-size: 13px; font-weight: bold; display: none; z-index: 20; }
-  @media (min-width: 900px) { #joystick, #actions { opacity: 0.7; } }
+  #msg { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.8); color: #ffcc00; padding: 6px 14px; border-radius: 12px; font-size: 13px; font-weight: bold; display: none; z-index: 30; text-align: center; }
+  @media (min-width: 900px) { #joystick, #actions { opacity: 0.75; } }
 </style>
 </head>
 <body>
 
 <div id="hud-top">
-  <div class="badge">🌍 El Mundo de Ñeñe | Goles: <span id="goals">0</span> | Amigos: 4</div>
+  <div class="badge">🌍 Ñeñe | <span class="money">💰 $<span id="money">50</span></span> | ⚽ <span id="goals">0</span></div>
   <div class="top-btns">
-    <button class="btn-top" onclick="toggleWardrobe()">👕 Ropa</button>
+    <button class="btn-top" onclick="openModal('mapModal')">🗺️ Ir</button>
+    <button class="btn-top" onclick="openModal('wardrobe')">👕 Ropa</button>
     <button class="btn-top" onclick="toggleMusic()">🎵 Música</button>
     <button class="btn-top" onclick="doGym()">💪 Gym</button>
   </div>
 </div>
 
 <div id="msg"></div>
+<button id="enter-btn" onclick="openActiveShop()">🛒 ENTRAR A LA TIENDA</button>
 
-<div id="wardrobe">
+<!-- Menú Ir Rápido -->
+<div id="mapModal" class="modal">
+  <h3>🗺️ Ir a un lugar</h3>
+  <div class="shop-item"><span>🛒 Supermercado</span><button class="buy-btn" onclick="tp(-24, 24)">Ir</button></div>
+  <div class="shop-item"><span>🐾 Tienda de Mascotas</span><button class="buy-btn" onclick="tp(24, 24)">Ir</button></div>
+  <div class="shop-item"><span>🏅 Tienda de Deportes</span><button class="buy-btn" onclick="tp(-24, -4)">Ir</button></div>
+  <div class="shop-item"><span>🎬 Cine</span><button class="buy-btn" onclick="tp(24, -4)">Ir</button></div>
+  <div class="shop-item"><span>⚽ Cancha de Fútbol</span><button class="buy-btn" onclick="tp(-10, 4)">Ir</button></div>
+  <div class="shop-item"><span>🌉 Puente del Río</span><button class="buy-btn" onclick="tp(0, -18)">Ir</button></div>
+  <button class="btn-top" style="margin-top:8px" onclick="closeModals()">Cerrar</button>
+</div>
+
+<!-- Tienda Modal Dinámica -->
+<div id="shopModal" class="modal">
+  <h3 id="shopTitle">Tienda</h3>
+  <div id="shopItems"></div>
+  <button class="btn-top" style="margin-top:10px" onclick="closeModals()">Salir</button>
+</div>
+
+<!-- Galería de Ropa -->
+<div id="wardrobe" class="modal">
   <h3>Galería de Ropa</h3>
   <div>Camisa</div>
   <div class="row">
@@ -66,13 +92,13 @@
     <div class="col" style="background:#ffffff" onclick="setCloth('hat','#ffffff')"></div>
     <div class="col" style="background:#ffcc00" onclick="setCloth('hat','#ffcc00')"></div>
   </div>
-  <button class="btn-top" style="margin-top:10px" onclick="toggleWardrobe()">Cerrar</button>
+  <button class="btn-top" style="margin-top:10px" onclick="closeModals()">Cerrar</button>
 </div>
 
 <div id="joystick"><div id="stick"></div></div>
 
 <div id="actions">
-  <div class="act place" ontouchstart="placeBlock()" onclick="placeBlock()">PONER</div>
+  <div class="act place" ontouchstart="placeBlock()" onclick="placeBlock()">PONER<br>+$10</div>
   <div class="act break" ontouchstart="breakBlock()" onclick="breakBlock()">ROMPER</div>
   <div class="act jump" ontouchstart="jump()" onclick="jump()">SALTAR</div>
 </div>
@@ -81,6 +107,17 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+// Economía y mejoras
+let money = parseInt(localStorage.getItem('nene_money') || '50', 10);
+let moveSpeed = 0.17;
+document.getElementById('money').textContent = money;
+
+function addMoney(amt) {
+  money += amt;
+  document.getElementById('money').textContent = money;
+  localStorage.setItem('nene_money', String(money));
+}
+
 const BLOCKS = [
   { name: 'Césped', color: '#4CAF50' },
   { name: 'Madera', color: '#A0522D' },
@@ -98,7 +135,6 @@ BLOCKS.forEach((b, i) => {
   const d = document.createElement('div');
   d.className = 'blk' + (i === 0 ? ' active' : '');
   d.style.background = b.color;
-  d.title = b.name;
   d.onclick = () => {
     document.querySelectorAll('.blk').forEach(x => x.classList.remove('active'));
     d.classList.add('active');
@@ -109,7 +145,7 @@ BLOCKS.forEach((b, i) => {
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#87CEEB');
-scene.fog = new THREE.Fog('#87CEEB', 60, 220);
+scene.fog = new THREE.Fog('#87CEEB', 65, 230);
 
 const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 400);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -117,13 +153,13 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+scene.add(new THREE.AmbientLight(0xffffff, 0.78));
 const sun = new THREE.DirectionalLight(0xffffff, 0.85);
-sun.position.set(25, 40, 20);
+sun.position.set(25, 45, 20);
 sun.castShadow = true;
 scene.add(sun);
 
-// Textura procedural de pasto semi real
+// Pasto semi real
 function createGrassTexture() {
   const c = document.createElement('canvas');
   c.width = 256; c.height = 256;
@@ -136,258 +172,309 @@ function createGrassTexture() {
     ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 4 + Math.random() * 4);
   }
   const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
+  tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(35, 35);
   return tex;
 }
 
-// Suelo gigante con pasto semi real
 const ground = new THREE.Mesh(
   new THREE.BoxGeometry(300, 1, 300),
   new THREE.MeshLambertMaterial({ map: createGrassTexture() })
 );
 ground.position.y = -0.5;
-ground.receiveShadow = true;
 scene.add(ground);
 
-// Río cristalino cruzando el mapa (en z = -26)
-const riverMat = new THREE.MeshLambertMaterial({ color: '#1ca3ec', transparent: true, opacity: 0.82 });
-const river = new THREE.Mesh(new THREE.BoxGeometry(300, 0.25, 11), riverMat);
+// Río con puentes
+const river = new THREE.Mesh(
+  new THREE.BoxGeometry(300, 0.25, 11),
+  new THREE.MeshLambertMaterial({ color: '#1ca3ec', transparent: true, opacity: 0.82 })
+);
 river.position.set(0, 0.02, -26);
 scene.add(river);
-
-// Orillas de arena del río
 const sandMat = new THREE.MeshLambertMaterial({ color: '#e6c280' });
-const bank1 = new THREE.Mesh(new THREE.BoxGeometry(300, 0.08, 1.8), sandMat);
-bank1.position.set(0, 0.01, -20.2);
+const bank1 = new THREE.Mesh(new THREE.BoxGeometry(300, 0.08, 1.8), sandMat); bank1.position.set(0, 0.01, -20.2);
 const bank2 = bank1.clone(); bank2.position.z = -31.8;
 scene.add(bank1, bank2);
 
-// Puente de madera sobre el río
 function buildBridge(bx) {
-  const bridge = new THREE.Group();
-  const woodMat = new THREE.MeshLambertMaterial({ color: '#8B4513' });
-  const railMat = new THREE.MeshLambertMaterial({ color: '#5D2E0A' });
-  const deck = new THREE.Mesh(new THREE.BoxGeometry(7, 0.35, 14), woodMat);
-  deck.position.y = 0.22;
-  bridge.add(deck);
-  // Barandas y postes
-  for (let side of [-3.3, 3.3]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.2, 14), railMat);
-    rail.position.set(side, 1.35, 0);
-    bridge.add(rail);
+  const b = new THREE.Group();
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(7, 0.35, 14), new THREE.MeshLambertMaterial({ color: '#8B4513' }));
+  deck.position.y = 0.22; b.add(deck);
+  const rm = new THREE.MeshLambertMaterial({ color: '#5D2E0A' });
+  for (let s of [-3.3, 3.3]) {
+    const r = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.2, 14), rm); r.position.set(s, 1.35, 0); b.add(r);
     for (let pz = -6; pz <= 6; pz += 3) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.4, 0.3), railMat);
-      post.position.set(side, 0.75, pz);
-      bridge.add(post);
+      const p = new THREE.Mesh(new THREE.BoxGeometry(0.3, 1.4, 0.3), rm); p.position.set(s, 0.75, pz); b.add(p);
     }
   }
-  bridge.position.set(bx, 0, -26);
-  scene.add(bridge);
+  b.position.set(bx, 0, -26);
+  scene.add(b);
 }
-buildBridge(0);
-buildBridge(38);
-buildBridge(-38);
+buildBridge(0); buildBridge(40); buildBridge(-40);
 
-// Árboles repartidos por el mapa
-function addTree(tx, tz) {
-  const tree = new THREE.Group();
-  const trunk = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.35, 0.5, 3.6, 8),
-    new THREE.MeshLambertMaterial({ color: '#6b4226' })
-  );
-  trunk.position.y = 1.8;
-  const leafMat = new THREE.MeshLambertMaterial({ color: Math.random() > 0.5 ? '#228b22' : '#2e7d32' });
-  const c1 = new THREE.Mesh(new THREE.SphereGeometry(2.1, 10, 10), leafMat); c1.position.y = 4.2;
-  const c2 = new THREE.Mesh(new THREE.SphereGeometry(1.5, 10, 10), leafMat); c2.position.set(1.1, 3.6, 0.5);
-  const c3 = new THREE.Mesh(new THREE.SphereGeometry(1.4, 10, 10), leafMat); c3.position.set(-1.0, 3.8, -0.5);
-  tree.add(trunk, c1, c2, c3);
-  tree.position.set(tx, 0, tz);
-  scene.add(tree);
+// Generador de letreros 3D
+function makeSign(text, bgColor) {
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = bgColor; ctx.fillRect(0, 0, 512, 128);
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, 502, 118);
+  ctx.fillStyle = '#ffffff'; ctx.font = 'bold 46px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(text, 256, 64);
+  const tex = new THREE.CanvasTexture(c);
+  return new THREE.Mesh(new THREE.BoxGeometry(8, 2, 0.3), new THREE.MeshBasicMaterial({ map: tex }));
 }
 
-for (let i = 0; i < 48; i++) {
+// Función para crear edificios abiertos por dentro
+function buildStore(x, z, w, d, h, wallColor, roofColor, signText, signColor) {
+  const g = new THREE.Group();
+  const wm = new THREE.MeshLambertMaterial({ color: wallColor });
+  const floor = new THREE.Mesh(new THREE.BoxGeometry(w, 0.15, d), new THREE.MeshLambertMaterial({ color: '#e5e7eb' }));
+  floor.position.y = 0.07; g.add(floor);
+  const back = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.4), wm); back.position.set(0, h/2, -d/2); g.add(back);
+  const left = new THREE.Mesh(new THREE.BoxGeometry(0.4, h, d), wm); left.position.set(-w/2, h/2, 0); g.add(left);
+  const right = new THREE.Mesh(new THREE.BoxGeometry(0.4, h, d), wm); right.position.set(w/2, h/2, 0); g.add(right);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 1, 0.5, d + 1), new THREE.MeshLambertMaterial({ color: roofColor }));
+  roof.position.y = h + 0.25; g.add(roof);
+  const sign = makeSign(signText, signColor);
+  sign.position.set(0, h + 1.4, d/2 + 0.2);
+  g.add(sign);
+  g.position.set(x, 0, z);
+  scene.add(g);
+  return g;
+}
+
+// 1. SUPERMERCADO (x:-28, z:20)
+const superM = buildStore(-28, 20, 12, 10, 5.5, '#fefefe', '#2ecc71', 'SUPERMERCADO', '#27ae60');
+for (let sx of [-3.5, 0, 3.5]) {
+  const shelf = new THREE.Mesh(new THREE.BoxGeometry(1.4, 2.6, 5.5), new THREE.MeshLambertMaterial({ color: '#3498db' }));
+  shelf.position.set(sx, 1.3, -1.2);
+  superM.add(shelf);
+}
+
+// 2. TIENDA DE MASCOTAS (x:28, z:20)
+const petS = buildStore(28, 20, 12, 10, 5.5, '#fff3e0', '#ff9800', 'MASCOTAS', '#e65100');
+// Mascota en exhibición
+function createPetMesh(color) {
+  const p = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 1.1), new THREE.MeshLambertMaterial({ color }));
+  body.position.y = 0.5;
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), new THREE.MeshLambertMaterial({ color }));
+  head.position.set(0, 0.9, 0.6);
+  const eL = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.3, 0.18), new THREE.MeshLambertMaterial({ color: '#3e2723' }));
+  eL.position.set(-0.2, 1.25, 0.6);
+  const eR = eL.clone(); eR.position.x = 0.2;
+  p.add(body, head, eL, eR);
+  return p;
+}
+const dispDog = createPetMesh('#d2691e'); dispDog.position.set(-2.5, 0.2, -1); petS.add(dispDog);
+const dispCat = createPetMesh('#f5f5f5'); dispCat.position.set(2.5, 0.2, -1); petS.add(dispCat);
+
+// 3. TIENDA DE DEPORTES (x:-28, z:-8)
+const sportS = buildStore(-28, -8, 12, 10, 5.5, '#e3f2fd', '#1976d2', 'DEPORTES', '#0d47a1');
+const sBall = new THREE.Mesh(new THREE.SphereGeometry(0.6, 14, 14), new THREE.MeshLambertMaterial({ color: '#f1c40f' }));
+sBall.position.set(0, 1.1, -1.5); sportS.add(sBall);
+
+// 4. CINE (x:28, z:-8)
+const cineS = buildStore(28, -8, 14, 12, 6.5, '#2c2c54', '#c0392b', 'CINE ÑEÑE', '#8e44ad');
+const screen = new THREE.Mesh(new THREE.BoxGeometry(10, 4.5, 0.2), new THREE.MeshBasicMaterial({ color: '#00d2ff' }));
+screen.position.set(0, 3.2, -5.6); cineS.add(screen);
+for (let rz of [-1.5, 1.2]) {
+  for (let rx of [-3.5, 0, 3.5]) {
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.1, 1.2), new THREE.MeshLambertMaterial({ color: '#b33939' }));
+    seat.position.set(rx, 0.6, rz); cineS.add(seat);
+  }
+}
+
+// Datos de tiendas
+const SHOPS = [
+  {
+    id: 'super', name: '🛒 Supermercado', x: -28, z: 25,
+    items: [
+      { label: '🍔 Hamburguesa', price: 15, msg: '¡Qué rica hamburguesa! +Energía' },
+      { label: '🧃 Jugo Natural', price: 10, msg: '¡Refrescante!' },
+      { label: '🍕 Pizza Familiar', price: 30, msg: '¡Pizza para compartir con tus amigos!' }
+    ]
+  },
+  {
+    id: 'pet', name: '🐾 Tienda de Mascotas', x: 28, z: 25,
+    items: [
+      { label: '🐶 Perrito Café', price: 40, action: () => spawnPet('#d2691e', '¡Adoptaste un Perrito!') },
+      { label: '🐱 Gatito Blanco', price: 35, action: () => spawnPet('#f5f5f5', '¡Adoptaste un Gatito!') },
+      { label: '🐼 Osito Panda', price: 60, action: () => spawnPet('#222222', '¡Adoptaste un Panda!') }
+    ]
+  },
+  {
+    id: 'sport', name: '🏅 Tienda de Deportes', x: -28, z: -3,
+    items: [
+      { label: '👟 Tenis Rápidos', price: 50, action: () => { moveSpeed = 0.28; showMsg('👟 ¡Ahora corres súper rápido!'); } },
+      { label: '⚽ Balón Dorado', price: 45, action: () => { ball.material.color.set('#f1c40f'); showMsg('⚽ ¡Balón Dorado activado!'); } },
+      { label: '💪 Batido Pro Gym', price: 25, action: () => { doGym(); } }
+    ]
+  },
+  {
+    id: 'cine', name: '🎬 Cine Ñeñe', x: 28, z: -2,
+    items: [
+      { label: '🎟️ Boleto de Película', price: 20, action: () => { screen.material.color.setHex(Math.random() * 0xffffff); showMsg('🎬 ¡Función iniciada!'); } },
+      { label: '🍿 Cotufas / Palomitas', price: 12, msg: '🍿 ¡Cotufas listas para la peli!' },
+      { label: '🥤 Refresco Grande', price: 10, msg: '🥤 ¡Disfruta la función!' }
+    ]
+  }
+];
+
+let activeShop = null;
+const myPets = [];
+
+function spawnPet(color, msg) {
+  const p = createPetMesh(color);
+  p.position.set(player.position.x + 2, 0, player.position.z + 2);
+  scene.add(p);
+  myPets.push(p);
+  showMsg(msg);
+}
+
+function openModal(id) {
+  closeModals();
+  document.getElementById(id).style.display = 'block';
+}
+function closeModals() {
+  document.querySelectorAll('.modal').forEach(m => m.style.display = 'none');
+}
+function tp(x, z) {
+  player.position.set(x, 0, z);
+  closeModals();
+}
+
+function openActiveShop() {
+  if (!activeShop) return;
+  document.getElementById('shopTitle').textContent = activeShop.name;
+  const cont = document.getElementById('shopItems');
+  cont.innerHTML = '';
+  activeShop.items.forEach(it => {
+    const row = document.createElement('div');
+    row.className = 'shop-item';
+    row.innerHTML = `<span>${it.label}</span><button class="buy-btn">$${it.price}</button>`;
+    row.querySelector('button').onclick = () => {
+      if (money < it.price) {
+        showMsg('❌ ¡Construye bloques para ganar más $!');
+        return;
+      }
+      addMoney(-it.price);
+      if (it.action) it.action();
+      else showMsg(it.msg);
+    };
+    cont.appendChild(row);
+  });
+  openModal('shopModal');
+}
+
+// Árboles
+for (let i = 0; i < 40; i++) {
   const tx = (Math.random() - 0.5) * 180;
   const tz = (Math.random() - 0.5) * 180;
-  // Evitar el río, cancha, gym, escenario y spawn
   if (Math.abs(tz + 26) < 9) continue;
-  if (Math.abs(tx + 10) < 10 && Math.abs(tz + 6) < 12) continue;
-  if (Math.abs(tx - 11) < 8 && Math.abs(tz + 8) < 8) continue;
-  if (Math.abs(tx - 11) < 8 && Math.abs(tz - 8) < 7) continue;
-  if (Math.abs(tx) < 7 && Math.abs(tz - 5) < 7) continue;
-  addTree(tx, tz);
+  if (Math.abs(tx) < 42 && Math.abs(tz) < 34) continue;
+  const t = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 3.6, 8), new THREE.MeshLambertMaterial({ color: '#6b4226' }));
+  trunk.position.y = 1.8;
+  const lm = new THREE.MeshLambertMaterial({ color: '#2e7d32' });
+  const c1 = new THREE.Mesh(new THREE.SphereGeometry(2.1, 10, 10), lm); c1.position.y = 4.2;
+  t.add(trunk, c1);
+  t.position.set(tx, 0, tz);
+  scene.add(t);
 }
 
-// Briznas de pasto 3D
-const grassBlades = [];
-const bladeGeo = new THREE.ConeGeometry(0.12, 0.75, 4);
-const bladeColors = ['#4caf50', '#66bb6a', '#388e3c', '#81c784'];
-for (let i = 0; i < 240; i++) {
-  const mat = new THREE.MeshLambertMaterial({ color: bladeColors[i % bladeColors.length] });
-  const blade = new THREE.Mesh(bladeGeo, mat);
-  const rx = (Math.random() - 0.5) * 180;
-  const rz = (Math.random() - 0.5) * 180;
-  if (Math.abs(rz + 26) < 8) continue;
-  if (Math.abs(rx + 10) < 8 && Math.abs(rz + 6) < 10) continue;
-  if (Math.abs(rx - 11) < 6 && Math.abs(rz + 8) < 6) continue;
-  if (Math.abs(rx - 11) < 6 && Math.abs(rz - 8) < 5) continue;
-  blade.position.set(rx, 0.35, rz);
-  blade.userData.phase = Math.random() * Math.PI * 2;
-  scene.add(blade);
-  grassBlades.push(blade);
-}
-
-// Nubes esponjosas
+// Nubes
 const clouds = [];
 const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
-for (let i = 0; i < 18; i++) {
-  const g = new THREE.Group();
-  const puffs = 3 + Math.floor(Math.random() * 3);
-  for (let p = 0; p < puffs; p++) {
-    const s = new THREE.Mesh(new THREE.SphereGeometry(2.5 + Math.random() * 2, 10, 10), cloudMat);
-    s.position.set((p - 1.5) * 2.8, Math.random() * 1.2, (Math.random() - 0.5) * 2);
-    g.add(s);
-  }
-  g.position.set((Math.random() - 0.5) * 260, 22 + Math.random() * 14, (Math.random() - 0.5) * 260);
-  g.userData.speed = 0.03 + Math.random() * 0.04;
-  scene.add(g);
-  clouds.push(g);
-}
-
-// Mariposas coloridas
-const butterflies = [];
-const bfColors = ['#ffeb3b', '#ff4081', '#00e5ff', '#ff9100', '#e040fb'];
 for (let i = 0; i < 16; i++) {
   const g = new THREE.Group();
-  const wMat = new THREE.MeshBasicMaterial({ color: bfColors[i % bfColors.length], side: THREE.DoubleSide });
-  const wGeo = new THREE.PlaneGeometry(0.32, 0.24);
-  const wL = new THREE.Mesh(wGeo, wMat); wL.position.x = -0.16;
-  const wR = new THREE.Mesh(wGeo, wMat); wR.position.x = 0.16;
-  g.add(wL, wR);
-  g.position.set((Math.random() - 0.5) * 90, 1.5 + Math.random() * 3.5, (Math.random() - 0.5) * 90);
-  g.userData = { wL, wR, angle: Math.random() * Math.PI * 2, speed: 0.04 + Math.random() * 0.03, phase: Math.random() * 10 };
-  scene.add(g);
-  butterflies.push(g);
+  for (let p = 0; p < 3; p++) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(2.5 + Math.random() * 1.8, 10, 10), cloudMat);
+    s.position.set((p - 1) * 2.8, Math.random(), 0);
+    g.add(s);
+  }
+  g.position.set((Math.random() - 0.5) * 240, 22 + Math.random() * 12, (Math.random() - 0.5) * 240);
+  g.userData.speed = 0.03 + Math.random() * 0.04;
+  scene.add(g); clouds.push(g);
 }
 
-// Pájaros volando en lo alto
-const birds = [];
-const birdMat = new THREE.MeshBasicMaterial({ color: '#2c3e50', side: THREE.DoubleSide });
-for (let i = 0; i < 10; i++) {
+// Mariposas y pájaros
+const butterflies = [];
+const bfColors = ['#ffeb3b', '#ff4081', '#00e5ff', '#ff9100'];
+for (let i = 0; i < 14; i++) {
   const g = new THREE.Group();
-  const wGeo = new THREE.PlaneGeometry(1.1, 0.32);
-  const wL = new THREE.Mesh(wGeo, birdMat); wL.position.x = -0.55;
-  const wR = new THREE.Mesh(wGeo, birdMat); wR.position.x = 0.55;
+  const wm = new THREE.MeshBasicMaterial({ color: bfColors[i % bfColors.length], side: THREE.DoubleSide });
+  const wL = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.24), wm); wL.position.x = -0.16;
+  const wR = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.24), wm); wR.position.x = 0.16;
   g.add(wL, wR);
-  g.position.set((Math.random() - 0.5) * 200, 14 + Math.random() * 12, (Math.random() - 0.5) * 200);
-  g.userData = { wL, wR, speed: 0.12 + Math.random() * 0.08, phase: Math.random() * 10 };
-  scene.add(g);
-  birds.push(g);
+  g.position.set((Math.random() - 0.5) * 80, 1.5 + Math.random() * 3, (Math.random() - 0.5) * 80);
+  g.userData = { wL, wR, angle: Math.random() * Math.PI * 2, speed: 0.04, phase: Math.random() * 10 };
+  scene.add(g); butterflies.push(g);
+}
+const birds = [];
+const bm = new THREE.MeshBasicMaterial({ color: '#2c3e50', side: THREE.DoubleSide });
+for (let i = 0; i < 8; i++) {
+  const g = new THREE.Group();
+  const wL = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.32), bm); wL.position.x = -0.55;
+  const wR = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.32), bm); wR.position.x = 0.55;
+  g.add(wL, wR);
+  g.position.set((Math.random() - 0.5) * 180, 15 + Math.random() * 10, (Math.random() - 0.5) * 180);
+  g.userData = { wL, wR, speed: 0.14, phase: Math.random() * 10 };
+  scene.add(g); birds.push(g);
 }
 
 // Cancha de fútbol
-const field = new THREE.Mesh(
-  new THREE.BoxGeometry(12, 0.05, 16),
-  new THREE.MeshLambertMaterial({ color: '#2e8b57' })
-);
-field.position.set(-10, 0.02, -6);
-scene.add(field);
-
+const field = new THREE.Mesh(new THREE.BoxGeometry(12, 0.05, 16), new THREE.MeshLambertMaterial({ color: '#2e8b57' }));
+field.position.set(-10, 0.02, -6); scene.add(field);
 function addGoal(z) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
-  const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, 0.2), mat); p1.position.set(-2, 1.1, 0);
-  const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, 0.2), mat); p2.position.set(2, 1.1, 0);
-  const top = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.2, 0.2), mat); top.position.set(0, 2.2, 0);
-  g.add(p1, p2, top);
-  g.position.set(-10, 0, z);
-  scene.add(g);
+  const m = new THREE.MeshLambertMaterial({ color: '#ffffff' });
+  const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, 0.2), m); p1.position.set(-2, 1.1, 0);
+  const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, 0.2), m); p2.position.set(2, 1.1, 0);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.2, 0.2), m); top.position.set(0, 2.2, 0);
+  g.add(p1, p2, top); g.position.set(-10, 0, z); scene.add(g);
 }
-addGoal(-13.5);
-addGoal(1.5);
+addGoal(-13.5); addGoal(1.5);
+const ball = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), new THREE.MeshLambertMaterial({ color: '#ffffff' }));
+ball.position.set(-10, 0.45, -6); scene.add(ball);
+let ballVel = new THREE.Vector3(), goals = 0;
 
-// Balón
-const ball = new THREE.Mesh(
-  new THREE.SphereGeometry(0.45, 16, 16),
-  new THREE.MeshLambertMaterial({ color: '#ffffff' })
-);
-ball.position.set(-10, 0.45, -6);
-scene.add(ball);
-let ballVel = new THREE.Vector3();
-let goals = 0;
-
-// Zona de Gimnasio
-const gymMat = new THREE.Mesh(new THREE.BoxGeometry(8, 0.1, 8), new THREE.MeshLambertMaterial({ color: '#333333' }));
-gymMat.position.set(11, 0.05, -8);
-scene.add(gymMat);
-const barbell = new THREE.Group();
-const barM = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.4, 8), new THREE.MeshLambertMaterial({ color: '#ccc' }));
-barM.rotation.z = Math.PI / 2;
-const w1 = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.25, 12), new THREE.MeshLambertMaterial({ color: '#111' }));
-w1.rotation.z = Math.PI / 2; w1.position.x = -1;
-const w2 = w1.clone(); w2.position.x = 1;
-barbell.add(barM, w1, w2);
-barbell.position.set(11, 0.5, -8);
-scene.add(barbell);
-
-// Escenario de música
-const stage = new THREE.Mesh(new THREE.BoxGeometry(8, 0.4, 6), new THREE.MeshLambertMaterial({ color: '#6c3483' }));
-stage.position.set(11, 0.2, 8);
-scene.add(stage);
-const spk1 = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 1), new THREE.MeshLambertMaterial({ color: '#111' }));
-spk1.position.set(8, 1.3, 6.5);
-const spk2 = spk1.clone(); spk2.position.x = 14;
-scene.add(spk1, spk2);
-
-// Función para crear avatares (jugador y amigos)
-function createAvatar(shirtColor, pantsColor, hatColor) {
+// Avatares
+function createAvatar(sc, pc, hc) {
   const g = new THREE.Group();
-  const h = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshLambertMaterial({ color: '#f1c40f' }));
-  h.position.y = 2.1;
-  const hMat = new THREE.MeshLambertMaterial({ color: hatColor });
-  const ht = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.35, 0.88), hMat);
-  ht.position.y = 2.55;
-  const sMat = new THREE.MeshLambertMaterial({ color: shirtColor });
-  const t = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.0, 0.5), sMat);
-  t.position.y = 1.2;
-  const pMat = new THREE.MeshLambertMaterial({ color: pantsColor });
+  const h = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshLambertMaterial({ color: '#f1c40f' })); h.position.y = 2.1;
+  const hMat = new THREE.MeshLambertMaterial({ color: hc });
+  const ht = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.35, 0.88), hMat); ht.position.y = 2.55;
+  const sMat = new THREE.MeshLambertMaterial({ color: sc });
+  const t = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.0, 0.5), sMat); t.position.y = 1.2;
+  const pMat = new THREE.MeshLambertMaterial({ color: pc });
   const lL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.75, 0.45), pMat); lL.position.set(-0.24, 0.37, 0);
   const lR = lL.clone(); lR.position.x = 0.24;
-  const aL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.9, 0.35), new THREE.MeshLambertMaterial({ color: '#f1c40f' }));
-  aL.position.set(-0.68, 1.2, 0);
+  const aL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.9, 0.35), new THREE.MeshLambertMaterial({ color: '#f1c40f' })); aL.position.set(-0.68, 1.2, 0);
   const aR = aL.clone(); aR.position.x = 0.68;
   g.add(h, ht, t, lL, lR, aL, aR);
   return { group: g, shirtMat: sMat, pantsMat: pMat, hatMat: hMat, legL: lL, legR: lR, armL: aL, armR: aR };
 }
 
-// Avatar de Ñeñe
 const me = createAvatar('#3498db', '#2ecc71', '#e74c3c');
 const player = me.group;
 const { shirtMat, pantsMat, hatMat, legL, legR, armL, armR } = me;
-player.position.set(0, 0, 5);
+player.position.set(0, 0, 8);
 scene.add(player);
 
-// Otros jugadores (Amigos con IA)
-const friendConfigs = [
-  { x: -6, z: -2, shirt: '#e91e63', pants: '#34495e', hat: '#ffffff' },
-  { x: 6, z: -12, shirt: '#9b59b6', pants: '#1abc9c', hat: '#ffcc00' },
-  { x: 4, z: 4, shirt: '#e67e22', pants: '#2c3e50', hat: '#000000' },
-  { x: -12, z: 10, shirt: '#1abc9c', pants: '#e74c3c', hat: '#3498db' }
-];
-const friends = friendConfigs.map(cfg => {
-  const av = createAvatar(cfg.shirt, cfg.pants, cfg.hat);
-  av.group.position.set(cfg.x, 0, cfg.z);
+const friends = [
+  { x: -6, z: 2, s: '#e91e63', p: '#34495e', h: '#fff' },
+  { x: 6, z: -2, s: '#9b59b6', p: '#1abc9c', h: '#ffcc00' },
+  { x: 10, z: 10, s: '#e67e22', p: '#2c3e50', h: '#000' }
+].map(c => {
+  const av = createAvatar(c.s, c.p, c.h);
+  av.group.position.set(c.x, 0, c.z);
   scene.add(av.group);
-  return {
-    ...av,
-    angle: Math.random() * Math.PI * 2,
-    timer: 40 + Math.random() * 80,
-    walkT: 0
-  };
+  return { ...av, angle: Math.random() * 6, timer: 60, walkT: 0 };
 });
 
-// Bloques del mundo (guardado automático)
+// Bloques y ganancia de dinero al construir
 const placed = [];
 const boxGeo = new THREE.BoxGeometry(1, 1, 1);
 
@@ -396,29 +483,28 @@ function addBlockMesh(x, y, z, color, save = true) {
   m.position.set(x, y, z);
   scene.add(m);
   placed.push({ x, y, z, color, mesh: m });
-  if (save) saveWorld();
-}
-
-function saveWorld() {
-  localStorage.setItem('mundo_nene_blocks', JSON.stringify(placed.map(b => ({ x: b.x, y: b.y, z: b.z, color: b.color }))));
+  if (save) {
+    localStorage.setItem('mundo_nene_blocks', JSON.stringify(placed.map(b => ({ x: b.x, y: b.y, z: b.z, color: b.color }))));
+  }
 }
 try {
-  const saved = JSON.parse(localStorage.getItem('mundo_nene_blocks') || '[]');
-  saved.forEach(b => addBlockMesh(b.x, b.y, b.z, b.color, false));
+  JSON.parse(localStorage.getItem('mundo_nene_blocks') || '[]').forEach(b => addBlockMesh(b.x, b.y, b.z, b.color, false));
 } catch (e) {}
 
 function getFrontGrid() {
-  const fx = Math.round(player.position.x + Math.sin(player.rotation.y) * 2);
-  const fz = Math.round(player.position.z + Math.cos(player.rotation.y) * 2);
-  const fy = Math.max(0.5, Math.round(player.position.y) + 0.5);
-  return { x: fx, y: fy, z: fz };
+  return {
+    x: Math.round(player.position.x + Math.sin(player.rotation.y) * 2),
+    y: Math.max(0.5, Math.round(player.position.y) + 0.5),
+    z: Math.round(player.position.z + Math.cos(player.rotation.y) * 2)
+  };
 }
 
 function placeBlock() {
   const p = getFrontGrid();
   const exists = placed.some(b => b.x === p.x && b.y === p.y && b.z === p.z);
-  if (!exists) addBlockMesh(p.x, p.y, p.z, selColor);
-  else addBlockMesh(p.x, p.y + 1, p.z, selColor);
+  addBlockMesh(p.x, exists ? p.y + 1 : p.y, p.z, selColor);
+  addMoney(10);
+  showMsg('🔨 +$10 por construir');
 }
 
 function breakBlock() {
@@ -427,22 +513,17 @@ function breakBlock() {
   if (idx > -1) {
     scene.remove(placed[idx].mesh);
     placed.splice(idx, 1);
-    saveWorld();
+    localStorage.setItem('mundo_nene_blocks', JSON.stringify(placed.map(b => ({ x: b.x, y: b.y, z: b.z, color: b.color }))));
   }
 }
 
 function showMsg(t) {
   const m = document.getElementById('msg');
-  m.textContent = t;
-  m.style.display = 'block';
+  m.textContent = t; m.style.display = 'block';
   clearTimeout(window._mt);
-  window._mt = setTimeout(() => m.style.display = 'none', 1800);
+  window._mt = setTimeout(() => m.style.display = 'none', 1900);
 }
 
-function toggleWardrobe() {
-  const w = document.getElementById('wardrobe');
-  w.style.display = w.style.display === 'block' ? 'none' : 'block';
-}
 function setCloth(part, col) {
   if (part === 'shirt') shirtMat.color.set(col);
   if (part === 'pants') pantsMat.color.set(col);
@@ -450,39 +531,27 @@ function setCloth(part, col) {
 }
 
 let gymTimer = 0;
-function doGym() {
-  gymTimer = 90;
-  showMsg('💪 ¡Entrenando fuerte!');
-}
+function doGym() { gymTimer = 90; showMsg('💪 ¡Entrenando fuerte!'); }
 
 let audioCtx = null, musicTimer = null;
 function toggleMusic() {
-  if (musicTimer) {
-    clearInterval(musicTimer); musicTimer = null;
-    showMsg('🔇 Música apagada');
-    return;
-  }
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; showMsg('🔇 Música apagada'); return; }
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   const notes = [261.6, 329.6, 392.0, 523.2, 392.0, 329.6];
   let step = 0;
   musicTimer = setInterval(() => {
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = 'triangle';
-    o.frequency.value = notes[step % notes.length];
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'triangle'; o.frequency.value = notes[step++ % notes.length];
     g.gain.setValueAtTime(0.08, audioCtx.currentTime);
     g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
     o.connect(g); g.connect(audioCtx.destination);
     o.start(); o.stop(audioCtx.currentTime + 0.25);
-    step++;
   }, 280);
-  showMsg('🎵 ¡Música en la plaza!');
+  showMsg('🎵 ¡Música activada!');
 }
 
 let vy = 0, onGround = true, walkT = 0, worldT = 0;
-function jump() {
-  if (onGround) { vy = 0.24; onGround = false; }
-}
+function jump() { if (onGround) { vy = 0.24; onGround = false; } }
 
 const keys = {};
 addEventListener('keydown', e => {
@@ -494,72 +563,47 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys[e.code] = false);
 
 let joyX = 0, joyY = 0;
-const joy = document.getElementById('joystick');
-const stick = document.getElementById('stick');
+const joy = document.getElementById('joystick'), stick = document.getElementById('stick');
 joy.addEventListener('touchmove', e => {
   e.preventDefault();
-  const r = joy.getBoundingClientRect();
-  const t = e.touches[0];
-  let dx = t.clientX - (r.left + r.width / 2);
-  let dy = t.clientY - (r.top + r.height / 2);
+  const r = joy.getBoundingClientRect(), t = e.touches[0];
+  let dx = t.clientX - (r.left + r.width / 2), dy = t.clientY - (r.top + r.height / 2);
   const d = Math.hypot(dx, dy);
   if (d > 35) { dx = dx / d * 35; dy = dy / d * 35; }
   stick.style.transform = `translate(${dx}px, ${dy}px)`;
   joyX = dx / 35; joyY = dy / 35;
 });
-joy.addEventListener('touchend', () => {
-  stick.style.transform = 'translate(0,0)';
-  joyX = 0; joyY = 0;
-});
+joy.addEventListener('touchend', () => { stick.style.transform = 'translate(0,0)'; joyX = 0; joyY = 0; });
+
+const enterBtn = document.getElementById('enter-btn');
 
 function animate() {
   requestAnimationFrame(animate);
   worldT += 0.04;
 
-  grassBlades.forEach(b => { b.rotation.z = Math.sin(worldT + b.userData.phase) * 0.18; });
-
-  clouds.forEach(c => {
-    c.position.x += c.userData.speed;
-    if (c.position.x > 140) c.position.x = -140;
-  });
-
+  clouds.forEach(c => { c.position.x += c.userData.speed; if (c.position.x > 130) c.position.x = -130; });
   butterflies.forEach(bf => {
-    const u = bf.userData;
-    u.angle += Math.sin(worldT * 0.5 + u.phase) * 0.04;
-    bf.position.x += Math.cos(u.angle) * u.speed;
-    bf.position.z += Math.sin(u.angle) * u.speed;
-    bf.position.y += Math.sin(worldT * 2 + u.phase) * 0.015;
+    const u = bf.userData; u.angle += Math.sin(worldT * 0.5 + u.phase) * 0.04;
+    bf.position.x += Math.cos(u.angle) * u.speed; bf.position.z += Math.sin(u.angle) * u.speed;
     bf.rotation.y = -u.angle + Math.PI / 2;
     const flap = Math.sin(worldT * 6 + u.phase) * 0.9;
     u.wL.rotation.y = flap; u.wR.rotation.y = -flap;
-    if (Math.abs(bf.position.x) > 80 || Math.abs(bf.position.z) > 80) u.angle += Math.PI;
   });
-
   birds.forEach(bd => {
-    const u = bd.userData;
-    bd.position.x += u.speed;
-    bd.position.y += Math.sin(worldT + u.phase) * 0.02;
+    const u = bd.userData; bd.position.x += u.speed;
     const flap = Math.sin(worldT * 2.5 + u.phase) * 0.6;
     u.wL.rotation.z = flap; u.wR.rotation.z = -flap;
-    if (bd.position.x > 130) bd.position.x = -130;
+    if (bd.position.x > 120) bd.position.x = -120;
   });
 
-  // Movimiento de amigos (IA)
   friends.forEach(f => {
-    f.timer--;
-    if (f.timer <= 0) {
-      f.angle = Math.random() * Math.PI * 2;
-      f.timer = 60 + Math.random() * 90;
-    }
+    if (--f.timer <= 0) { f.angle = Math.random() * Math.PI * 2; f.timer = 70 + Math.random() * 80; }
     f.group.rotation.y = f.angle;
     f.group.position.x += Math.sin(f.angle) * 0.06;
     f.group.position.z += Math.cos(f.angle) * 0.06;
-    if (Math.abs(f.group.position.x) > 45 || Math.abs(f.group.position.z) > 45) f.angle += Math.PI;
+    if (Math.abs(f.group.position.x) > 40 || Math.abs(f.group.position.z) > 40) f.angle += Math.PI;
     f.walkT += 0.14;
-    f.legL.rotation.x = Math.sin(f.walkT) * 0.45;
-    f.legR.rotation.x = -Math.sin(f.walkT) * 0.45;
-    f.armL.rotation.x = -Math.sin(f.walkT) * 0.4;
-    f.armR.rotation.x = Math.sin(f.walkT) * 0.4;
+    f.legL.rotation.x = Math.sin(f.walkT) * 0.45; f.legR.rotation.x = -Math.sin(f.walkT) * 0.45;
   });
 
   let mx = joyX, mz = joyY;
@@ -572,51 +616,63 @@ function animate() {
   if (moving) {
     const ang = Math.atan2(mx, mz);
     player.rotation.y = ang;
-    player.position.x = Math.max(-145, Math.min(145, player.position.x + Math.sin(ang) * 0.16));
-    player.position.z = Math.max(-145, Math.min(145, player.position.z + Math.cos(ang) * 0.16));
+    player.position.x = Math.max(-145, Math.min(145, player.position.x + Math.sin(ang) * moveSpeed));
+    player.position.z = Math.max(-145, Math.min(145, player.position.z + Math.cos(ang) * moveSpeed));
     walkT += 0.2;
-    legL.rotation.x = Math.sin(walkT) * 0.6;
-    legR.rotation.x = -Math.sin(walkT) * 0.6;
+    legL.rotation.x = Math.sin(walkT) * 0.6; legR.rotation.x = -Math.sin(walkT) * 0.6;
   } else {
     legL.rotation.x = 0; legR.rotation.x = 0;
   }
 
+  // Mascotas siguen a Ñeñe
+  myPets.forEach((p, idx) => {
+    const target = new THREE.Vector3(player.position.x - (idx + 1) * 1.6, 0, player.position.z - (idx + 1) * 1.2);
+    p.position.lerp(target, 0.06);
+    p.lookAt(player.position.x, 0, player.position.z);
+  });
+
+  // Detectar si está en la puerta o dentro de una tienda
+  let found = null;
+  for (let s of SHOPS) {
+    if (Math.hypot(player.position.x - s.x, player.position.z - s.z) < 9.5) {
+      found = s; break;
+    }
+  }
+  activeShop = found;
+  if (found) {
+    enterBtn.textContent = `🛍️ COMPRAR EN ${found.name.toUpperCase()}`;
+    enterBtn.style.display = 'block';
+  } else {
+    enterBtn.style.display = 'none';
+  }
+
   if (gymTimer > 0) {
     gymTimer--;
-    armL.rotation.x = -2.2 + Math.sin(gymTimer * 0.35) * 0.8;
-    armR.rotation.x = armL.rotation.x;
+    armL.rotation.x = -2.2 + Math.sin(gymTimer * 0.35) * 0.8; armR.rotation.x = armL.rotation.x;
   } else {
     armL.rotation.x = moving ? -Math.sin(walkT) * 0.5 : 0;
     armR.rotation.x = moving ? Math.sin(walkT) * 0.5 : 0;
   }
 
-  vy -= 0.015;
-  player.position.y += vy;
-  if (player.position.y <= 0) {
-    player.position.y = 0; vy = 0; onGround = true;
-  }
+  vy -= 0.015; player.position.y += vy;
+  if (player.position.y <= 0) { player.position.y = 0; vy = 0; onGround = true; }
 
   if (player.position.distanceTo(ball.position) < 1.3) {
     const dir = ball.position.clone().sub(player.position).normalize();
-    ballVel.x = dir.x * 0.28;
-    ballVel.z = dir.z * 0.28;
+    ballVel.x = dir.x * 0.28; ballVel.z = dir.z * 0.28;
   }
-  ball.position.add(ballVel);
-  ballVel.multiplyScalar(0.96);
+  ball.position.add(ballVel); ballVel.multiplyScalar(0.96);
   if (ball.position.x < -16 || ball.position.x > -4) ballVel.x *= -0.8;
   if (ball.position.z < -13.8 || ball.position.z > 1.8) {
     if (Math.abs(ball.position.x + 10) < 2) {
-      goals++;
-      document.getElementById('goals').textContent = goals;
-      showMsg('⚽ ¡¡¡GOOOL DE ÑEÑE!!!');
-      ball.position.set(-10, 0.45, -6);
-      ballVel.set(0, 0, 0);
-    } else {
-      ballVel.z *= -0.8;
-    }
+      goals++; document.getElementById('goals').textContent = goals;
+      addMoney(20);
+      showMsg('⚽ ¡¡¡GOOOL DE ÑEÑE!!! +$20');
+      ball.position.set(-10, 0.45, -6); ballVel.set(0, 0, 0);
+    } else ballVel.z *= -0.8;
   }
 
-  camera.position.lerp(new THREE.Vector3(player.position.x, player.position.y + 6, player.position.z + 10), 0.1);
+  camera.position.lerp(new THREE.Vector3(player.position.x, player.position.y + 6.5, player.position.z + 11), 0.1);
   camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z);
 
   renderer.render(scene, camera);
