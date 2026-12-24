@@ -109,28 +109,125 @@ BLOCKS.forEach((b, i) => {
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color('#87CEEB');
-scene.fog = new THREE.Fog('#87CEEB', 25, 75);
+scene.fog = new THREE.Fog('#87CEEB', 60, 220);
 
-const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 150);
+const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 400);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.7));
-const sun = new THREE.DirectionalLight(0xffffff, 0.8);
-sun.position.set(15, 25, 10);
+scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+const sun = new THREE.DirectionalLight(0xffffff, 0.85);
+sun.position.set(25, 40, 20);
 sun.castShadow = true;
 scene.add(sun);
 
-// Suelo base
+// Textura procedural de pasto semi real
+function createGrassTexture() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#4c9e4f';
+  ctx.fillRect(0, 0, 256, 256);
+  const shades = ['#3f8c42', '#5cb352', '#6bc458', '#357a38', '#78cc62'];
+  for (let i = 0; i < 3200; i++) {
+    ctx.fillStyle = shades[Math.floor(Math.random() * shades.length)];
+    const x = Math.random() * 256;
+    const y = Math.random() * 256;
+    ctx.fillRect(x, y, 2, 4 + Math.random() * 4);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(35, 35);
+  return tex;
+}
+
+// Suelo gigante con pasto semi real
 const ground = new THREE.Mesh(
-  new THREE.BoxGeometry(40, 1, 40),
-  new THREE.MeshLambertMaterial({ color: '#58b368' })
+  new THREE.BoxGeometry(300, 1, 300),
+  new THREE.MeshLambertMaterial({ map: createGrassTexture() })
 );
 ground.position.y = -0.5;
 ground.receiveShadow = true;
 scene.add(ground);
+
+// Briznas de pasto 3D repartidas
+const grassBlades = [];
+const bladeGeo = new THREE.ConeGeometry(0.12, 0.75, 4);
+const bladeColors = ['#4caf50', '#66bb6a', '#388e3c', '#81c784'];
+for (let i = 0; i < 260; i++) {
+  const mat = new THREE.MeshLambertMaterial({ color: bladeColors[i % bladeColors.length] });
+  const blade = new THREE.Mesh(bladeGeo, mat);
+  const rx = (Math.random() - 0.5) * 180;
+  const rz = (Math.random() - 0.5) * 180;
+  // Evitar la cancha, el gym y el escenario
+  if (Math.abs(rx + 10) < 8 && Math.abs(rz + 6) < 10) continue;
+  if (Math.abs(rx - 11) < 6 && Math.abs(rz + 8) < 6) continue;
+  if (Math.abs(rx - 11) < 6 && Math.abs(rz - 8) < 5) continue;
+  blade.position.set(rx, 0.35, rz);
+  blade.userData.phase = Math.random() * Math.PI * 2;
+  scene.add(blade);
+  grassBlades.push(blade);
+}
+
+// Nubes esponjosas
+const clouds = [];
+const cloudMat = new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 });
+for (let i = 0; i < 18; i++) {
+  const g = new THREE.Group();
+  const puffs = 3 + Math.floor(Math.random() * 3);
+  for (let p = 0; p < puffs; p++) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(2.5 + Math.random() * 2, 10, 10), cloudMat);
+    s.position.set((p - 1.5) * 2.8, Math.random() * 1.2, (Math.random() - 0.5) * 2);
+    g.add(s);
+  }
+  g.position.set((Math.random() - 0.5) * 260, 22 + Math.random() * 14, (Math.random() - 0.5) * 260);
+  g.userData.speed = 0.03 + Math.random() * 0.04;
+  scene.add(g);
+  clouds.push(g);
+}
+
+// Mariposas coloridas
+const butterflies = [];
+const bfColors = ['#ffeb3b', '#ff4081', '#00e5ff', '#ff9100', '#e040fb'];
+for (let i = 0; i < 16; i++) {
+  const g = new THREE.Group();
+  const wMat = new THREE.MeshBasicMaterial({ color: bfColors[i % bfColors.length], side: THREE.DoubleSide });
+  const wGeo = new THREE.PlaneGeometry(0.32, 0.24);
+  const wL = new THREE.Mesh(wGeo, wMat); wL.position.x = -0.16;
+  const wR = new THREE.Mesh(wGeo, wMat); wR.position.x = 0.16;
+  g.add(wL, wR);
+  g.position.set((Math.random() - 0.5) * 90, 1.5 + Math.random() * 3.5, (Math.random() - 0.5) * 90);
+  g.userData = {
+    wL, wR,
+    angle: Math.random() * Math.PI * 2,
+    speed: 0.04 + Math.random() * 0.03,
+    phase: Math.random() * 10
+  };
+  scene.add(g);
+  butterflies.push(g);
+}
+
+// Pájaros volando en lo alto
+const birds = [];
+const birdMat = new THREE.MeshBasicMaterial({ color: '#2c3e50', side: THREE.DoubleSide });
+for (let i = 0; i < 10; i++) {
+  const g = new THREE.Group();
+  const wGeo = new THREE.PlaneGeometry(1.1, 0.32);
+  const wL = new THREE.Mesh(wGeo, birdMat); wL.position.x = -0.55;
+  const wR = new THREE.Mesh(wGeo, birdMat); wR.position.x = 0.55;
+  g.add(wL, wR);
+  g.position.set((Math.random() - 0.5) * 200, 14 + Math.random() * 12, (Math.random() - 0.5) * 200);
+  g.userData = {
+    wL, wR,
+    speed: 0.12 + Math.random() * 0.08,
+    phase: Math.random() * 10
+  };
+  scene.add(g);
+  birds.push(g);
+}
 
 // Cancha de fútbol
 const field = new THREE.Mesh(
@@ -305,7 +402,7 @@ function toggleMusic() {
 }
 
 // Física y movimiento
-let vy = 0, onGround = true, walkT = 0;
+let vy = 0, onGround = true, walkT = 0, worldT = 0;
 function jump() {
   if (onGround) { vy = 0.24; onGround = false; }
 }
@@ -341,6 +438,44 @@ joy.addEventListener('touchend', () => {
 
 function animate() {
   requestAnimationFrame(animate);
+  worldT += 0.04;
+
+  // Viento en el pasto
+  grassBlades.forEach(b => {
+    b.rotation.z = Math.sin(worldT + b.userData.phase) * 0.18;
+  });
+
+  // Nubes moviéndose
+  clouds.forEach(c => {
+    c.position.x += c.userData.speed;
+    if (c.position.x > 140) c.position.x = -140;
+  });
+
+  // Mariposas aleteando
+  butterflies.forEach(bf => {
+    const u = bf.userData;
+    u.angle += Math.sin(worldT * 0.5 + u.phase) * 0.04;
+    bf.position.x += Math.cos(u.angle) * u.speed;
+    bf.position.z += Math.sin(u.angle) * u.speed;
+    bf.position.y += Math.sin(worldT * 2 + u.phase) * 0.015;
+    bf.rotation.y = -u.angle + Math.PI / 2;
+    const flap = Math.sin(worldT * 6 + u.phase) * 0.9;
+    u.wL.rotation.y = flap;
+    u.wR.rotation.y = -flap;
+    if (Math.abs(bf.position.x) > 80 || Math.abs(bf.position.z) > 80) u.angle += Math.PI;
+  });
+
+  // Pájaros volando
+  birds.forEach(bd => {
+    const u = bd.userData;
+    bd.position.x += u.speed;
+    bd.position.y += Math.sin(worldT + u.phase) * 0.02;
+    const flap = Math.sin(worldT * 2.5 + u.phase) * 0.6;
+    u.wL.rotation.z = flap;
+    u.wR.rotation.z = -flap;
+    if (bd.position.x > 130) bd.position.x = -130;
+  });
+
   let mx = joyX, mz = joyY;
   if (keys.KeyW || keys.ArrowUp) mz -= 1;
   if (keys.KeyS || keys.ArrowDown) mz += 1;
@@ -351,8 +486,8 @@ function animate() {
   if (moving) {
     const ang = Math.atan2(mx, mz);
     player.rotation.y = ang;
-    player.position.x = Math.max(-18.5, Math.min(18.5, player.position.x + Math.sin(ang) * 0.16));
-    player.position.z = Math.max(-18.5, Math.min(18.5, player.position.z + Math.cos(ang) * 0.16));
+    player.position.x = Math.max(-145, Math.min(145, player.position.x + Math.sin(ang) * 0.16));
+    player.position.z = Math.max(-145, Math.min(145, player.position.z + Math.cos(ang) * 0.16));
     walkT += 0.2;
     legL.rotation.x = Math.sin(walkT) * 0.6;
     legR.rotation.x = -Math.sin(walkT) * 0.6;
