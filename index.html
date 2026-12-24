@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>El Mundo de Ñeñe</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
+  body { margin: 0; overflow: hidden; background: #87CEEB; font-family: Arial, sans-serif; }
+  #hud-top { position: fixed; top: 10px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 10; }
+  .badge { background: rgba(0,0,0,0.6); color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 13px; font-weight: bold; pointer-events: auto; }
+  .top-btns { display: flex; gap: 6px; pointer-events: auto; }
+  .btn-top { background: #ffcc00; border: 2px solid #000; border-radius: 12px; padding: 6px 10px; font-weight: bold; font-size: 12px; cursor: pointer; }
+  #block-bar { position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; background: rgba(0,0,0,0.55); padding: 6px; border-radius: 14px; z-index: 10; max-width: 96vw; overflow-x: auto; }
+  .blk { width: 38px; height: 38px; border-radius: 8px; border: 3px solid #fff; cursor: pointer; flex-shrink: 0; }
+  .blk.active { border-color: #ffcc00; transform: scale(1.1); }
+  #joystick { position: fixed; bottom: 70px; left: 20px; width: 110px; height: 110px; background: rgba(255,255,255,0.25); border: 2px solid rgba(255,255,255,0.6); border-radius: 50%; z-index: 10; }
+  #stick { position: absolute; top: 30px; left: 30px; width: 50px; height: 50px; background: rgba(255,255,255,0.8); border-radius: 50%; pointer-events: none; }
+  #actions { position: fixed; bottom: 70px; right: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; z-index: 10; }
+  .act { width: 56px; height: 56px; border-radius: 50%; border: 2px solid #fff; color: #fff; font-weight: bold; font-size: 11px; background: rgba(0,0,0,0.55); display: flex; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
+  .act.jump { background: rgba(46,204,113,0.8); grid-column: span 2; width: 120px; border-radius: 28px; }
+  .act.place { background: rgba(52,152,219,0.85); }
+  .act.break { background: rgba(231,76,60,0.85); }
+  #wardrobe { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border: 3px solid #000; border-radius: 16px; padding: 16px; z-index: 30; width: 260px; text-align: center; }
+  #wardrobe h3 { margin: 0 0 10px; }
+  .row { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
+  .col { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #000; cursor: pointer; }
+  #msg { position: fixed; top: 52px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.75); color: #ffcc00; padding: 5px 14px; border-radius: 12px; font-size: 13px; font-weight: bold; display: none; z-index: 20; }
+  @media (min-width: 900px) { #joystick, #actions { opacity: 0.7; } }
+</style>
+</head>
+<body>
+
+<div id="hud-top">
+  <div class="badge">🌍 El Mundo de Ñeñe | Goles: <span id="goals">0</span></div>
+  <div class="top-btns">
+    <button class="btn-top" onclick="toggleWardrobe()">👕 Ropa</button>
+    <button class="btn-top" onclick="toggleMusic()">🎵 Música</button>
+    <button class="btn-top" onclick="doGym()">💪 Gym</button>
+  </div>
+</div>
+
+<div id="msg"></div>
+
+<div id="wardrobe">
+  <h3>Galería de Ropa</h3>
+  <div>Camisa</div>
+  <div class="row">
+    <div class="col" style="background:#3498db" onclick="setCloth('shirt','#3498db')"></div>
+    <div class="col" style="background:#e74c3c" onclick="setCloth('shirt','#e74c3c')"></div>
+    <div class="col" style="background:#2ecc71" onclick="setCloth('shirt','#2ecc71')"></div>
+    <div class="col" style="background:#f1c40f" onclick="setCloth('shirt','#f1c40f')"></div>
+    <div class="col" style="background:#9b59b6" onclick="setCloth('shirt','#9b59b6')"></div>
+  </div>
+  <div>Pantalón</div>
+  <div class="row">
+    <div class="col" style="background:#2ecc71" onclick="setCloth('pants','#2ecc71')"></div>
+    <div class="col" style="background:#34495e" onclick="setCloth('pants','#34495e')"></div>
+    <div class="col" style="background:#e67e22" onclick="setCloth('pants','#e67e22')"></div>
+    <div class="col" style="background:#1abc9c" onclick="setCloth('pants','#1abc9c')"></div>
+  </div>
+  <div>Gorra</div>
+  <div class="row">
+    <div class="col" style="background:#e74c3c" onclick="setCloth('hat','#e74c3c')"></div>
+    <div class="col" style="background:#000000" onclick="setCloth('hat','#000000')"></div>
+    <div class="col" style="background:#ffffff" onclick="setCloth('hat','#ffffff')"></div>
+    <div class="col" style="background:#ffcc00" onclick="setCloth('hat','#ffcc00')"></div>
+  </div>
+  <button class="btn-top" style="margin-top:10px" onclick="toggleWardrobe()">Cerrar</button>
+</div>
+
+<div id="joystick"><div id="stick"></div></div>
+
+<div id="actions">
+  <div class="act place" ontouchstart="placeBlock()" onclick="placeBlock()">PONER</div>
+  <div class="act break" ontouchstart="breakBlock()" onclick="breakBlock()">ROMPER</div>
+  <div class="act jump" ontouchstart="jump()" onclick="jump()">SALTAR</div>
+</div>
+
+<div id="block-bar"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const BLOCKS = [
+  { name: 'Césped', color: '#4CAF50' },
+  { name: 'Madera', color: '#A0522D' },
+  { name: 'Ladrillo', color: '#C0392B' },
+  { name: 'Piedra', color: '#7F8C8D' },
+  { name: 'Cristal', color: '#85C1E9' },
+  { name: 'Oro', color: '#F1C40F' },
+  { name: 'Neón', color: '#FF00FF' },
+  { name: 'Agua', color: '#2980B9' }
+];
+let selColor = BLOCKS[0].color;
+
+const bar = document.getElementById('block-bar');
+BLOCKS.forEach((b, i) => {
+  const d = document.createElement('div');
+  d.className = 'blk' + (i === 0 ? ' active' : '');
+  d.style.background = b.color;
+  d.title = b.name;
+  d.onclick = () => {
+    document.querySelectorAll('.blk').forEach(x => x.classList.remove('active'));
+    d.classList.add('active');
+    selColor = b.color;
+  };
+  bar.appendChild(d);
+});
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#87CEEB');
+scene.fog = new THREE.Fog('#87CEEB', 25, 75);
+
+const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 150);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+const sun = new THREE.DirectionalLight(0xffffff, 0.8);
+sun.position.set(15, 25, 10);
+sun.castShadow = true;
+scene.add(sun);
+
+// Suelo base
+const ground = new THREE.Mesh(
+  new THREE.BoxGeometry(40, 1, 40),
+  new THREE.MeshLambertMaterial({ color: '#58b368' })
+);
+ground.position.y = -0.5;
+ground.receiveShadow = true;
+scene.add(ground);
+
+// Cancha de fútbol
+const field = new THREE.Mesh(
+  new THREE.BoxGeometry(12, 0.05, 16),
+  new THREE.MeshLambertMaterial({ color: '#2e8b57' })
+);
+field.position.set(-10, 0.02, -6);
+scene.add(field);
+
+function addGoal(z) {
+  const g = new THREE.Group();
+  const mat = new THREE.MeshLambertMaterial({ color: '#ffffff' });
+  const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, 0.2), mat); p1.position.set(-2, 1.1, 0);
+  const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.2, 2.2, 0.2), mat); p2.position.set(2, 1.1, 0);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.2, 0.2), mat); top.position.set(0, 2.2, 0);
+  g.add(p1, p2, top);
+  g.position.set(-10, 0, z);
+  scene.add(g);
+}
+addGoal(-13.5);
+addGoal(1.5);
+
+// Balón
+const ball = new THREE.Mesh(
+  new THREE.SphereGeometry(0.45, 16, 16),
+  new THREE.MeshLambertMaterial({ color: '#ffffff' })
+);
+ball.position.set(-10, 0.45, -6);
+scene.add(ball);
+let ballVel = new THREE.Vector3();
+let goals = 0;
+
+// Zona de Gimnasio
+const gymMat = new THREE.Mesh(new THREE.BoxGeometry(8, 0.1, 8), new THREE.MeshLambertMaterial({ color: '#333333' }));
+gymMat.position.set(11, 0.05, -8);
+scene.add(gymMat);
+const barbell = new THREE.Group();
+const barM = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.4, 8), new THREE.MeshLambertMaterial({ color: '#ccc' }));
+barM.rotation.z = Math.PI / 2;
+const w1 = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.25, 12), new THREE.MeshLambertMaterial({ color: '#111' }));
+w1.rotation.z = Math.PI / 2; w1.position.x = -1;
+const w2 = w1.clone(); w2.position.x = 1;
+barbell.add(barM, w1, w2);
+barbell.position.set(11, 0.5, -8);
+scene.add(barbell);
+
+// Escenario de música
+const stage = new THREE.Mesh(new THREE.BoxGeometry(8, 0.4, 6), new THREE.MeshLambertMaterial({ color: '#6c3483' }));
+stage.position.set(11, 0.2, 8);
+scene.add(stage);
+const spk1 = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 1), new THREE.MeshLambertMaterial({ color: '#111' }));
+spk1.position.set(8, 1.3, 6.5);
+const spk2 = spk1.clone(); spk2.position.x = 14;
+scene.add(spk1, spk2);
+
+// Avatar de Ñeñe
+const player = new THREE.Group();
+const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshLambertMaterial({ color: '#f1c40f' }));
+head.position.y = 2.1;
+const hatMat = new THREE.MeshLambertMaterial({ color: '#e74c3c' });
+const hat = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.35, 0.88), hatMat);
+hat.position.y = 2.55;
+const shirtMat = new THREE.MeshLambertMaterial({ color: '#3498db' });
+const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.0, 0.5), shirtMat);
+torso.position.y = 1.2;
+const pantsMat = new THREE.MeshLambertMaterial({ color: '#2ecc71' });
+const legL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.75, 0.45), pantsMat); legL.position.set(-0.24, 0.37, 0);
+const legR = legL.clone(); legR.position.x = 0.24;
+const armL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.9, 0.35), new THREE.MeshLambertMaterial({ color: '#f1c40f' }));
+armL.position.set(-0.68, 1.2, 0);
+const armR = armL.clone(); armR.position.x = 0.68;
+player.add(head, hat, torso, legL, legR, armL, armR);
+player.position.set(0, 0, 5);
+scene.add(player);
+
+// Bloques del mundo (guardado automático)
+const placed = [];
+const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+
+function addBlockMesh(x, y, z, color, save = true) {
+  const m = new THREE.Mesh(boxGeo, new THREE.MeshLambertMaterial({ color }));
+  m.position.set(x, y, z);
+  scene.add(m);
+  placed.push({ x, y, z, color, mesh: m });
+  if (save) saveWorld();
+}
+
+function saveWorld() {
+  localStorage.setItem('mundo_nene_blocks', JSON.stringify(placed.map(b => ({ x: b.x, y: b.y, z: b.z, color: b.color }))));
+}
+try {
+  const saved = JSON.parse(localStorage.getItem('mundo_nene_blocks') || '[]');
+  saved.forEach(b => addBlockMesh(b.x, b.y, b.z, b.color, false));
+} catch (e) {}
+
+function getFrontGrid() {
+  const fx = Math.round(player.position.x + Math.sin(player.rotation.y) * 2);
+  const fz = Math.round(player.position.z + Math.cos(player.rotation.y) * 2);
+  const fy = Math.max(0.5, Math.round(player.position.y) + 0.5);
+  return { x: fx, y: fy, z: fz };
+}
+
+function placeBlock() {
+  const p = getFrontGrid();
+  const exists = placed.some(b => b.x === p.x && b.y === p.y && b.z === p.z);
+  if (!exists) {
+    addBlockMesh(p.x, p.y, p.z, selColor);
+  } else {
+    addBlockMesh(p.x, p.y + 1, p.z, selColor);
+  }
+}
+
+function breakBlock() {
+  const p = getFrontGrid();
+  const idx = placed.findIndex(b => Math.abs(b.x - p.x) <= 1 && Math.abs(b.z - p.z) <= 1 && Math.abs(b.y - p.y) <= 1.2);
+  if (idx > -1) {
+    scene.remove(placed[idx].mesh);
+    placed.splice(idx, 1);
+    saveWorld();
+  }
+}
+
+function showMsg(t) {
+  const m = document.getElementById('msg');
+  m.textContent = t;
+  m.style.display = 'block';
+  clearTimeout(window._mt);
+  window._mt = setTimeout(() => m.style.display = 'none', 1800);
+}
+
+// Ropa
+function toggleWardrobe() {
+  const w = document.getElementById('wardrobe');
+  w.style.display = w.style.display === 'block' ? 'none' : 'block';
+}
+function setCloth(part, col) {
+  if (part === 'shirt') shirtMat.color.set(col);
+  if (part === 'pants') pantsMat.color.set(col);
+  if (part === 'hat') hatMat.color.set(col);
+}
+
+// Gym animación
+let gymTimer = 0;
+function doGym() {
+  gymTimer = 90;
+  showMsg('💪 ¡Entrenando fuerte!');
+}
+
+// Música sintetizada
+let audioCtx = null, musicTimer = null;
+function toggleMusic() {
+  if (musicTimer) {
+    clearInterval(musicTimer); musicTimer = null;
+    showMsg('🔇 Música apagada');
+    return;
+  }
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  const notes = [261.6, 329.6, 392.0, 523.2, 392.0, 329.6];
+  let step = 0;
+  musicTimer = setInterval(() => {
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = 'triangle';
+    o.frequency.value = notes[step % notes.length];
+    g.gain.setValueAtTime(0.08, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.25);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.25);
+    step++;
+  }, 280);
+  showMsg('🎵 ¡Música en la plaza!');
+}
+
+// Física y movimiento
+let vy = 0, onGround = true, walkT = 0;
+function jump() {
+  if (onGround) { vy = 0.24; onGround = false; }
+}
+
+const keys = {};
+addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (e.code === 'Space') jump();
+  if (e.code === 'KeyE') placeBlock();
+  if (e.code === 'KeyQ') breakBlock();
+});
+addEventListener('keyup', e => keys[e.code] = false);
+
+// Joystick táctil
+let joyX = 0, joyY = 0;
+const joy = document.getElementById('joystick');
+const stick = document.getElementById('stick');
+joy.addEventListener('touchmove', e => {
+  e.preventDefault();
+  const r = joy.getBoundingClientRect();
+  const t = e.touches[0];
+  let dx = t.clientX - (r.left + r.width / 2);
+  let dy = t.clientY - (r.top + r.height / 2);
+  const d = Math.hypot(dx, dy);
+  if (d > 35) { dx = dx / d * 35; dy = dy / d * 35; }
+  stick.style.transform = `translate(${dx}px, ${dy}px)`;
+  joyX = dx / 35; joyY = dy / 35;
+});
+joy.addEventListener('touchend', () => {
+  stick.style.transform = 'translate(0,0)';
+  joyX = 0; joyY = 0;
+});
+
+function animate() {
+  requestAnimationFrame(animate);
+  let mx = joyX, mz = joyY;
+  if (keys.KeyW || keys.ArrowUp) mz -= 1;
+  if (keys.KeyS || keys.ArrowDown) mz += 1;
+  if (keys.KeyA || keys.ArrowLeft) mx -= 1;
+  if (keys.KeyD || keys.ArrowRight) mx += 1;
+
+  const moving = Math.hypot(mx, mz) > 0.1;
+  if (moving) {
+    const ang = Math.atan2(mx, mz);
+    player.rotation.y = ang;
+    player.position.x = Math.max(-18.5, Math.min(18.5, player.position.x + Math.sin(ang) * 0.16));
+    player.position.z = Math.max(-18.5, Math.min(18.5, player.position.z + Math.cos(ang) * 0.16));
+    walkT += 0.2;
+    legL.rotation.x = Math.sin(walkT) * 0.6;
+    legR.rotation.x = -Math.sin(walkT) * 0.6;
+  } else {
+    legL.rotation.x = 0; legR.rotation.x = 0;
+  }
+
+  if (gymTimer > 0) {
+    gymTimer--;
+    armL.rotation.x = -2.2 + Math.sin(gymTimer * 0.35) * 0.8;
+    armR.rotation.x = armL.rotation.x;
+  } else {
+    armL.rotation.x = moving ? -Math.sin(walkT) * 0.5 : 0;
+    armR.rotation.x = moving ? Math.sin(walkT) * 0.5 : 0;
+  }
+
+  vy -= 0.015;
+  player.position.y += vy;
+  if (player.position.y <= 0) {
+    player.position.y = 0; vy = 0; onGround = true;
+  }
+
+  // Física del balón
+  if (player.position.distanceTo(ball.position) < 1.3) {
+    const dir = ball.position.clone().sub(player.position).normalize();
+    ballVel.x = dir.x * 0.28;
+    ballVel.z = dir.z * 0.28;
+  }
+  ball.position.add(ballVel);
+  ballVel.multiplyScalar(0.96);
+  if (ball.position.x < -16 || ball.position.x > -4) ballVel.x *= -0.8;
+  if (ball.position.z < -13.8 || ball.position.z > 1.8) {
+    if (Math.abs(ball.position.x + 10) < 2) {
+      goals++;
+      document.getElementById('goals').textContent = goals;
+      showMsg('⚽ ¡¡¡GOOOL DE ÑEÑE!!!');
+      ball.position.set(-10, 0.45, -6);
+      ballVel.set(0, 0, 0);
+    } else {
+      ballVel.z *= -0.8;
+    }
+  }
+
+  // Cámara tercera persona
+  camera.position.lerp(new THREE.Vector3(player.position.x, player.position.y + 6, player.position.z + 10), 0.1);
+  camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z);
+
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
