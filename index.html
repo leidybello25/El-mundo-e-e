@@ -17,9 +17,12 @@
   .top-btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; pointer-events: auto; }
   .btn-top { background: #ffcc00; border: 2px solid #000; border-radius: 10px; padding: 5px 8px; font-weight: bold; font-size: 11px; cursor: pointer; }
   .btn-top.active { background: #2ecc71; color: #fff; }
-  #chat-box { position: fixed; top: 48px; left: 8px; width: 225px; max-width: 60vw; z-index: 15; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
-  #chat-log { max-height: 82px; overflow-y: auto; background: rgba(0,0,0,0.5); border-radius: 10px; padding: 5px 8px; color: #fff; font-size: 11px; line-height: 1.3; }
-  #chat-log div { margin-bottom: 2px; word-break: break-word; }
+  #chat-box { position: fixed; top: 48px; left: 8px; width: 245px; max-width: 68vw; z-index: 15; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+  #chat-target-row { display: flex; align-items: center; gap: 4px; pointer-events: auto; background: rgba(0,0,0,0.68); color: #fff; border-radius: 10px; padding: 3px 6px; font-size: 11px; font-weight: bold; }
+  #chat-target { flex: 1; font-size: 11px; border-radius: 6px; border: none; padding: 2px; }
+  #chat-log { max-height: 92px; overflow-y: auto; background: rgba(0,0,0,0.58); border-radius: 10px; padding: 5px 8px; color: #fff; font-size: 11px; line-height: 1.3; pointer-events: auto; }
+  #chat-log div { margin-bottom: 4px; word-break: break-word; }
+  #chat-log audio { height: 26px; width: 100%; margin-top: 2px; }
   #chat-input-row { display: flex; gap: 4px; pointer-events: auto; }
   #chat-in { flex: 1; min-width: 0; border: 2px solid #000; border-radius: 10px; padding: 5px 8px; font-size: 12px; user-select: text; -webkit-user-select: text; touch-action: auto; }
   .chat-btn { background: #3498db; color: #fff; border: 2px solid #000; border-radius: 10px; padding: 5px 7px; font-size: 12px; font-weight: bold; cursor: pointer; }
@@ -69,11 +72,15 @@
 </div>
 
 <div id="chat-box">
-  <div id="chat-log"><div><b>Sistema:</b> ¡Conectando al mundo online...!</div></div>
+  <div id="chat-target-row">
+    <span>Para:</span>
+    <select id="chat-target" onchange="renderPrivateChat()"><option value="none">Elige un usuario...</option></select>
+  </div>
+  <div id="chat-log"><div><b>Sistema:</b> Selecciona un usuario arriba para chatear o enviar audio en privado.</div></div>
   <div id="chat-input-row">
-    <input id="chat-in" type="text" placeholder="Escribe..." onkeydown="if(event.key==='Enter')sendChat()">
+    <input id="chat-in" type="text" placeholder="Mensaje privado..." onkeydown="if(event.key==='Enter')sendChat()">
     <button class="chat-btn" onclick="sendChat()">➤</button>
-    <button id="micBtn" class="chat-btn mic" onclick="toggleMic()">🎤</button>
+    <button id="micBtn" class="chat-btn mic" onclick="toggleAudioRec()">🎤</button>
   </div>
 </div>
 
@@ -87,7 +94,7 @@
   <div class="shop-item"><span>🛶 Río, Peces y Canoas</span><button class="buy-btn" onclick="tp(0, -34)">Ir</button></div>
   <div class="shop-item"><span>⚽ Cancha y Grada</span><button class="buy-btn" onclick="tp(0, -10)">Ir</button></div>
   <div class="shop-item"><span>🛒 Supermercado</span><button class="buy-btn" onclick="tp(-42, 34)">Ir</button></div>
-  <div class="shop-item"><span>🐾 Tienda de Mascotas</span><button class="buy-btn" onclick="tp(42, 34)">Ir</button></div>
+  <div class="shop-item"><span>🐾 Veterinaria y Mascotas</span><button class="buy-btn" onclick="tp(42, 34)">Ir</button></div>
   <div class="shop-item"><span>🏅 Deportes</span><button class="buy-btn" onclick="tp(-42, -10)">Ir</button></div>
   <div class="shop-item"><span>🎬 Cine Ñeñe</span><button class="buy-btn" onclick="tp(42, -10)">Ir</button></div>
   <div class="shop-item"><span>🛼 Área de Patinaje</span><button class="buy-btn" onclick="tp(-14, 38)">Ir</button></div>
@@ -164,15 +171,13 @@
 firebase.initializeApp({ databaseURL: "https://mundo-nene-default-rtdb.firebaseio.com/" });
 const db = firebase.database();
 
-// MEMORIA REAL DE USUARIO (sin duplicados)
 let myId = localStorage.getItem('nene_uid');
 if (!myId) { myId = 'p_' + Math.random().toString(36).slice(2, 10); localStorage.setItem('nene_uid', myId); }
 let playerName = localStorage.getItem('nene_name') || 'Lady';
 let money = parseInt(localStorage.getItem('nene_money') || '80', 10);
 let invCorn = parseInt(localStorage.getItem('nene_corn') || '0', 10);
 let invBerry = parseInt(localStorage.getItem('nene_berry') || '0', 10);
-let moveSpeed = 0.22, hasSkates = false, topView = false, buildMode = 'place', gameStarted = false, ridingVehicle = null;
-let isNight = false;
+let moveSpeed = 0.22, hasSkates = false, topView = false, buildMode = 'place', gameStarted = false, ridingVehicle = null, isNight = false;
 let myStyle = JSON.parse(localStorage.getItem('nene_style') || 'null') || { shirt: '#3498db', pants: '#2ecc71', hat: '#e74c3c', hair: 'short', hairCol: '#2c1e16', glasses: false, boots: true, jacket: false, jacketCol: '#1a1a1a' };
 
 document.getElementById('playerNameInput').value = playerName;
@@ -181,7 +186,7 @@ document.getElementById('invCorn').textContent = invCorn;
 document.getElementById('invBerry').textContent = invBerry;
 function saveStyle() { localStorage.setItem('nene_style', JSON.stringify(myStyle)); }
 
-// RITMOS INTEGRADOS
+// RITMOS DISCO
 let audioCtx = null, musicTimer = null;
 function stopAllMusic() { if (musicTimer) { clearInterval(musicTimer); musicTimer = null; } showMsg('🔇 Música apagada'); }
 function playRhythm(type) {
@@ -214,27 +219,110 @@ function playPetSound(isCat) {
   } catch(e){}
 }
 
+// ==========================================
+// 💬 CHAT PRIVADO + 🎤 AUDIO REAL (MediaRecorder)
+// ==========================================
+const dmCache = {}; // roomId -> [msgs]
+let currentTargetId = 'none';
+let activeRoomRef = null;
+function getRoomId(a, b) { return [a, b].sort().join('__'); }
+function updateChatTargetDropdown(playersData) {
+  const sel = document.getElementById('chat-target');
+  const prev = sel.value;
+  const ids = Object.keys(playersData).filter(id => id !== myId);
+  sel.innerHTML = ids.length ? '' : '<option value="none">Sin otros usuarios</option>';
+  ids.forEach(id => {
+    const opt = document.createElement('option');
+    opt.value = id; opt.textContent = playersData[id].name || 'Jugador';
+    sel.appendChild(opt);
+  });
+  if (ids.includes(prev)) sel.value = prev;
+  else if (ids.length) sel.value = ids[0];
+  else sel.value = 'none';
+  if (sel.value !== currentTargetId) { currentTargetId = sel.value; listenPrivateRoom(); }
+}
+function listenPrivateRoom() {
+  if (activeRoomRef) { activeRoomRef.off(); activeRoomRef = null; }
+  const log = document.getElementById('chat-log');
+  if (!currentTargetId || currentTargetId === 'none') {
+    log.innerHTML = '<div><b>Privado:</b> Esperando otro jugador para chatear...</div>'; return;
+  }
+  const roomId = getRoomId(myId, currentTargetId);
+  dmCache[roomId] = [];
+  activeRoomRef = db.ref('dm/' + roomId);
+  activeRoomRef.limitToLast(20).on('child_added', snap => {
+    const m = snap.val(); if (!m) return;
+    dmCache[roomId].push(m);
+    renderPrivateChat();
+  });
+  renderPrivateChat();
+}
+function renderPrivateChat() {
+  const sel = document.getElementById('chat-target');
+  currentTargetId = sel.value;
+  const log = document.getElementById('chat-log');
+  if (!currentTargetId || currentTargetId === 'none') {
+    log.innerHTML = '<div><b>Privado:</b> Selecciona un usuario arriba.</div>'; return;
+  }
+  const roomId = getRoomId(myId, currentTargetId);
+  const msgs = dmCache[roomId] || [];
+  log.innerHTML = msgs.length ? '' : '<div><b>Privado:</b> Empieza tu conversación...</div>';
+  msgs.forEach(m => {
+    const d = document.createElement('div');
+    if (m.audio) {
+      d.innerHTML = `<b>${m.fromName}:</b> 🎤 Audio<br><audio controls src="${m.audio}"></audio>`;
+    } else {
+      d.innerHTML = `<b>${m.fromName}:</b> ${m.text}`;
+    }
+    log.appendChild(d);
+  });
+  log.scrollTop = log.scrollHeight;
+}
+function sendChat() {
+  if (!currentTargetId || currentTargetId === 'none') return showMsg('Selecciona un usuario primero');
+  const inp = document.getElementById('chat-in'); const txt = inp.value.trim(); if (!txt) return;
+  const roomId = getRoomId(myId, currentTargetId);
+  db.ref('dm/' + roomId).push({ from: myId, fromName: playerName, text: txt, ts: Date.now() });
+  inp.value = '';
+}
+let mediaRec = null, audioChunks = [], isRecording = false;
+async function toggleAudioRec() {
+  if (!currentTargetId || currentTargetId === 'none') return showMsg('Selecciona un usuario primero');
+  const btn = document.getElementById('micBtn');
+  if (!isRecording) {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      audioChunks = [];
+      mediaRec = new MediaRecorder(stream);
+      mediaRec.ondataavailable = e => audioChunks.push(e.data);
+      mediaRec.onstop = () => {
+        const blob = new Blob(audioChunks, { type: 'audio/webm' });
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          const roomId = getRoomId(myId, currentTargetId);
+          db.ref('dm/' + roomId).push({ from: myId, fromName: playerName, audio: reader.result, ts: Date.now() });
+          showMsg('🎤 Audio enviado');
+        };
+        reader.readAsDataURL(blob);
+        stream.getTracks().forEach(t => t.stop());
+      };
+      mediaRec.start(); isRecording = true; btn.classList.add('on'); btn.textContent = '⏹';
+      showMsg('🔴 Grabando audio... pulsa ⏹ para enviar');
+    } catch(e) { showMsg('Permite el micrófono para grabar audio'); }
+  } else {
+    mediaRec.stop(); isRecording = false; btn.classList.remove('on'); btn.textContent = '🎤';
+  }
+}
+
 // DÍA / NOCHE
 const scene = new THREE.Scene(); scene.background = new THREE.Color('#87CEEB'); scene.fog = new THREE.Fog('#87CEEB', 110, 340);
 const ambLight = new THREE.AmbientLight(0xffffff, 0.8); scene.add(ambLight);
 const sun = new THREE.DirectionalLight(0xffffff, 0.9); sun.position.set(30, 55, 25); sun.castShadow = true; scene.add(sun);
 const lampBulbs = [];
 function toggleDayNight() {
-  isNight = !isNight;
-  const btn = document.getElementById('dayBtn');
-  if (isNight) {
-    scene.background.set('#0b132b'); scene.fog.color.set('#0b132b');
-    ambLight.intensity = 0.28; sun.intensity = 0.15;
-    lampBulbs.forEach(b => b.material.color.set('#ffeb3b'));
-    btn.textContent = '🌙 Noche'; btn.classList.add('active');
-    showMsg('🌙 ¡Llegó la noche!');
-  } else {
-    scene.background.set('#87CEEB'); scene.fog.color.set('#87CEEB');
-    ambLight.intensity = 0.8; sun.intensity = 0.9;
-    lampBulbs.forEach(b => b.material.color.set('#555555'));
-    btn.textContent = '🌞 Día'; btn.classList.remove('active');
-    showMsg('🌞 ¡Llegó el día!');
-  }
+  isNight = !isNight; const btn = document.getElementById('dayBtn');
+  if (isNight) { scene.background.set('#0b132b'); scene.fog.color.set('#0b132b'); ambLight.intensity = 0.28; sun.intensity = 0.15; lampBulbs.forEach(b => b.material.color.set('#ffeb3b')); btn.textContent = '🌙 Noche'; btn.classList.add('active'); showMsg('🌙 ¡Llegó la noche!'); }
+  else { scene.background.set('#87CEEB'); scene.fog.color.set('#87CEEB'); ambLight.intensity = 0.8; sun.intensity = 0.9; lampBulbs.forEach(b => b.material.color.set('#555555')); btn.textContent = '🌞 Día'; btn.classList.remove('active'); showMsg('🌞 ¡Llegó el día!'); }
 }
 function getGreeting() { return isNight ? 'Buenas noches' : 'Buenos días'; }
 
@@ -249,31 +337,6 @@ function makeNameTag(text, bg = 'rgba(0,0,0,0.65)') {
   ctx.fillText(text.slice(0, 18), 128, 32);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) })); sp.scale.set(2.6, 0.65, 1); return sp;
 }
-function appendChat(sender, text, targetAvatar) {
-  const log = document.getElementById('chat-log');
-  const d = document.createElement('div'); d.innerHTML = `<b>${sender}:</b> ${text}`; log.appendChild(d); log.scrollTop = log.scrollHeight;
-  if (targetAvatar) {
-    if (targetAvatar._bubble) targetAvatar.remove(targetAvatar._bubble);
-    targetAvatar._bubble = makeNameTag(text, 'rgba(52,152,219,0.92)'); targetAvatar._bubble.position.y = 4.0; targetAvatar.add(targetAvatar._bubble);
-    clearTimeout(targetAvatar._bt);
-    targetAvatar._bt = setTimeout(() => { if (targetAvatar._bubble) { targetAvatar.remove(targetAvatar._bubble); targetAvatar._bubble = null; } }, 4000);
-  }
-}
-function sendChat(overrideText) {
-  const inp = document.getElementById('chat-in'); const txt = (overrideText || inp.value).trim(); if (!txt) return;
-  db.ref('chat').push({ id: myId, name: playerName, text: txt, ts: Date.now() }); if (!overrideText) inp.value = '';
-}
-db.ref('chat').limitToLast(12).on('child_added', snap => {
-  const m = snap.val(); if (!m) return;
-  appendChat(m.name, m.text, (m.id === myId) ? player : (remotePlayers[m.id] ? remotePlayers[m.id].group : null));
-});
-let recog = null, micOn = false;
-function toggleMic() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return showMsg('Sin soporte de micrófono');
-  const btn = document.getElementById('micBtn');
-  if (!recog) { recog = new SR(); recog.lang = 'es-ES'; recog.onresult = e => { const t = e.results[0][0].transcript; if (t) sendChat(t); }; recog.onend = () => { micOn = false; btn.classList.remove('on'); }; }
-  if (micOn) { recog.stop(); micOn = false; btn.classList.remove('on'); } else { try { recog.start(); micOn = true; btn.classList.add('on'); showMsg('🎤 Habla...'); } catch(e){} }
-}
 function startGame() {
   playerName = document.getElementById('playerNameInput').value.trim() || 'Lady';
   localStorage.setItem('nene_name', playerName); document.getElementById('hudName').textContent = playerName;
@@ -284,13 +347,8 @@ function startGame() {
 }
 
 const BLOCKS = [{ color: '#4CAF50' }, { color: '#A0522D' }, { color: '#C0392B' }, { color: '#7F8C8D' }, { color: '#85C1E9' }, { color: '#F1C40F' }, { color: '#FF00FF' }, { color: '#222222' }];
-let selColor = BLOCKS[0].color;
-const bar = document.getElementById('block-bar');
-BLOCKS.forEach((b, i) => {
-  const d = document.createElement('div'); d.className = 'blk' + (i === 0 ? ' active' : ''); d.style.background = b.color;
-  d.onclick = () => { document.querySelectorAll('.blk').forEach(x => x.classList.remove('active')); d.classList.add('active'); selColor = b.color; };
-  bar.appendChild(d);
-});
+let selColor = BLOCKS[0].color; const bar = document.getElementById('block-bar');
+BLOCKS.forEach((b, i) => { const d = document.createElement('div'); d.className = 'blk' + (i === 0 ? ' active' : ''); d.style.background = b.color; d.onclick = () => { document.querySelectorAll('.blk').forEach(x => x.classList.remove('active')); d.classList.add('active'); selColor = b.color; }; bar.appendChild(d); });
 
 const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 500);
 const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true;
@@ -305,20 +363,16 @@ function createGrassTexture() {
 }
 const ground = new THREE.Mesh(new THREE.BoxGeometry(360, 1, 360), new THREE.MeshLambertMaterial({ map: createGrassTexture() })); ground.position.y = -0.5; scene.add(ground);
 
-// AVENIDAS ORGANIZADAS + POSTES DE LUZ
+// AVENIDAS Y POSTES
 const roadMat = new THREE.MeshLambertMaterial({ color: '#37474f' });
-// Avenida Este-Oeste principal (z = 12)
 const aveEW = new THREE.Mesh(new THREE.BoxGeometry(150, 0.08, 10), roadMat); aveEW.position.set(0, 0.04, 12); scene.add(aveEW);
-// Avenida Norte-Sur central (x = 0)
 const aveNS = new THREE.Mesh(new THREE.BoxGeometry(10, 0.08, 150), roadMat); aveNS.position.set(0, 0.04, 6); scene.add(aveNS);
-// Postes de luz a lo largo de la avenida
 [-50, -25, 25, 50].forEach(lx => {
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 6, 8), new THREE.MeshLambertMaterial({ color: '#263238' })); pole.position.set(lx, 3, 6.2); scene.add(pole);
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), new THREE.MeshBasicMaterial({ color: '#555555' })); bulb.position.set(lx, 6.2, 6.2); scene.add(bulb);
-  lampBulbs.push(bulb);
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), new THREE.MeshBasicMaterial({ color: '#555555' })); bulb.position.set(lx, 6.2, 6.2); scene.add(bulb); lampBulbs.push(bulb);
 });
 
-// RÍO SEPARADO (z = -38), PUENTES, PECECITOS Y CANOAS
+// RÍO, PECES Y CANOAS
 const river = new THREE.Mesh(new THREE.BoxGeometry(360, 0.25, 14), new THREE.MeshLambertMaterial({ color: '#1ca3ec', transparent: true, opacity: 0.84 })); river.position.set(0, 0.02, -38); scene.add(river);
 [0, 48, -48].forEach(bx => { const deck = new THREE.Mesh(new THREE.BoxGeometry(10, 0.35, 17), new THREE.MeshLambertMaterial({ color: '#8B4513' })); deck.position.set(bx, 0.22, -38); scene.add(deck); });
 const fishes = [];
@@ -339,7 +393,7 @@ const canoes = [];
   c.add(hull, seat); c.position.set(cx, 0.08, -38 + (i === 0 ? -2.5 : 2.5)); scene.add(c); canoes.push(c);
 });
 
-// ÁRBOLES SOLO EN LAS ORILLAS (no tapan edificios)
+// ÁRBOLES
 for (let i = 0; i < 42; i++) {
   const tx = (Math.random() - 0.5) * 260, tz = (Math.random() - 0.5) * 260;
   if (Math.abs(tx) < 70 && Math.abs(tz) < 88) continue;
@@ -349,9 +403,7 @@ for (let i = 0; i < 42; i++) {
   t.add(trunk, c1); t.position.set(tx, 0, tz); scene.add(t);
 }
 
-// ==========================================
-// 1. ZONA NORTE (z = -72): GRANJA + TRACTOMULA
-// ==========================================
+// GRANJA + TRACTOMULA
 const farmBase = new THREE.Mesh(new THREE.BoxGeometry(28, 0.12, 20), new THREE.MeshLambertMaterial({ color: '#6d4c41' })); farmBase.position.set(0, 0.06, -72); scene.add(farmBase);
 const tractor = new THREE.Group();
 const trBody = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.2, 3.6), new THREE.MeshLambertMaterial({ color: '#e74c3c' })); trBody.position.y = 1.0;
@@ -378,22 +430,15 @@ db.ref('farm').on('value', snap => {
   });
 });
 
-// ==========================================
-// 2. ZONA CENTRAL: CANCHA (x=0, z=-10), DEPORTES (x=-42, z=-10), CINE (x=42, z=-10)
-// ==========================================
+// CANCHA, PATINAJE, BICIS, DISCO
 const field = new THREE.Mesh(new THREE.BoxGeometry(16, 0.05, 18), new THREE.MeshLambertMaterial({ color: '#2e8b57' })); field.position.set(0, 0.02, -10); scene.add(field);
 const ball = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 16), new THREE.MeshLambertMaterial({ color: '#ffffff' })); ball.position.set(0, 0.45, -10); scene.add(ball); let ballVel = new THREE.Vector3();
 for (let step = 0; step < 3; step++) {
   const bleacher = new THREE.Mesh(new THREE.BoxGeometry(2.2, (step + 1) * 0.9, 14), new THREE.MeshLambertMaterial({ color: step % 2 === 0 ? '#1565c0' : '#ffeb3b' }));
   bleacher.position.set(-10.5 - step * 2.2, ((step + 1) * 0.9) / 2, -10); scene.add(bleacher);
 }
-
-// ==========================================
-// 3. ZONA SUR: PATINAJE (x=-16, z=36), BICIS (x=16, z=36), DISCO (x=0, z=62)
-// ==========================================
 const skateRink = new THREE.Mesh(new THREE.BoxGeometry(18, 0.12, 14), new THREE.MeshLambertMaterial({ color: '#b2ebf2' })); skateRink.position.set(-16, 0.06, 36); scene.add(skateRink);
 const skateBooth = new THREE.Mesh(new THREE.BoxGeometry(4, 2.5, 2.5), new THREE.MeshLambertMaterial({ color: '#9c27b0' })); skateBooth.position.set(-16, 1.25, 27); scene.add(skateBooth);
-
 const bikeLot = new THREE.Mesh(new THREE.BoxGeometry(12, 0.1, 7), new THREE.MeshLambertMaterial({ color: '#78909c' })); bikeLot.position.set(16, 0.05, 36); scene.add(bikeLot);
 function createBikeMesh(color) {
   const b = new THREE.Group();
@@ -414,14 +459,11 @@ for (let ix = -2; ix <= 2; ix++) for (let iz = -2; iz <= 2; iz++) {
 }
 const discoBall = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 16), new THREE.MeshStandardMaterial({ color: '#fff', metalness: 0.9, roughness: 0.1 })); discoBall.position.set(0, 6, 62); scene.add(discoBall);
 
-// MASCOTAS REALISTAS (4 patas, orejas distintas, bigotes para gato, cola curvada)
+// MASCOTAS REALISTAS
 function createPetMesh(color, isCat = false) {
   const p = new THREE.Group(); const mat = new THREE.MeshLambertMaterial({ color });
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.95), mat); body.position.y = 0.52;
-  // 4 patas
-  [[-0.2, 0.22, 0.32], [0.2, 0.22, 0.32], [-0.2, 0.22, -0.32], [0.2, 0.22, -0.32]].forEach(pos => {
-    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.44, 8), mat); leg.position.set(...pos); p.add(leg);
-  });
+  [[-0.2, 0.22, 0.32], [0.2, 0.22, 0.32], [-0.2, 0.22, -0.32], [0.2, 0.22, -0.32]].forEach(pos => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.44, 8), mat); leg.position.set(...pos); p.add(leg); });
   const head = new THREE.Mesh(new THREE.SphereGeometry(isCat ? 0.28 : 0.31, 14, 12), mat); head.position.set(0, 0.85, 0.52);
   const snout = new THREE.Mesh(new THREE.BoxGeometry(isCat ? 0.14 : 0.22, 0.13, isCat ? 0.12 : 0.28), new THREE.MeshLambertMaterial({ color: isCat ? '#ffd6d6' : '#d7b899' })); snout.position.set(0, 0.78, isCat ? 0.75 : 0.82);
   const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), new THREE.MeshBasicMaterial({ color: isCat ? '#ff69b4' : '#111' })); nose.position.set(0, 0.82, isCat ? 0.82 : 0.96);
@@ -429,24 +471,16 @@ function createPetMesh(color, isCat = false) {
   const eL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), eyeM); eL.position.set(-0.11, 0.93, 0.76);
   const eR = eL.clone(); eR.position.x = 0.11;
   if (isCat) {
-    const earG = new THREE.ConeGeometry(0.11, 0.28, 6);
-    const e1 = new THREE.Mesh(earG, mat); e1.position.set(-0.18, 1.15, 0.5);
-    const e2 = e1.clone(); e2.position.x = 0.18; p.add(e1, e2);
-    // Bigotes
-    const wM = new THREE.MeshBasicMaterial({ color: '#222' });
-    [-0.14, 0.14].forEach(wx => { const wh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.015, 0.015), wM); wh.position.set(wx, 0.78, 0.79); p.add(wh); });
+    const earG = new THREE.ConeGeometry(0.11, 0.28, 6); const e1 = new THREE.Mesh(earG, mat); e1.position.set(-0.18, 1.15, 0.5); const e2 = e1.clone(); e2.position.x = 0.18; p.add(e1, e2);
+    const wM = new THREE.MeshBasicMaterial({ color: '#222' }); [-0.14, 0.14].forEach(wx => { const wh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.015, 0.015), wM); wh.position.set(wx, 0.78, 0.79); p.add(wh); });
   } else {
-    const earG = new THREE.BoxGeometry(0.11, 0.36, 0.16);
-    const e1 = new THREE.Mesh(earG, new THREE.MeshLambertMaterial({ color: '#5d4037' })); e1.position.set(-0.29, 0.76, 0.5);
-    const e2 = e1.clone(); e2.position.x = 0.29; p.add(e1, e2);
+    const earG = new THREE.BoxGeometry(0.11, 0.36, 0.16); const e1 = new THREE.Mesh(earG, new THREE.MeshLambertMaterial({ color: '#5d4037' })); e1.position.set(-0.29, 0.76, 0.5); const e2 = e1.clone(); e2.position.x = 0.29; p.add(e1, e2);
   }
-  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, isCat ? 0.72 : 0.45, 6), mat);
-  tail.position.set(0, isCat ? 0.9 : 0.72, -0.58); tail.rotation.x = isCat ? -0.35 : -0.9;
-  p.userData = { tail, isCat, speakTimer: 200 + Math.random() * 200 };
-  p.add(body, head, snout, nose, eL, eR, tail); return p;
+  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, isCat ? 0.72 : 0.45, 6), mat); tail.position.set(0, isCat ? 0.9 : 0.72, -0.58); tail.rotation.x = isCat ? -0.35 : -0.9;
+  p.userData = { tail, isCat, speakTimer: 200 + Math.random() * 200 }; p.add(body, head, snout, nose, eL, eR, tail); return p;
 }
 
-// AVATAR CON CHAQUETA
+// AVATAR
 function createSkateMesh() {
   const sg = new THREE.Group();
   const boot = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.24, 0.68), new THREE.MeshLambertMaterial({ color: '#ff4081' })); boot.position.set(0, -0.34, 0.1);
@@ -473,7 +507,6 @@ function createAvatar(style, nameText) {
   const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.24, 16), hMat); hat.position.y = 2.58;
   const sMat = new THREE.MeshLambertMaterial({ color: st.shirt || '#3498db' });
   const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.4, 1.0, 14), sMat); torso.position.y = 1.25;
-  // Chaqueta
   const jMat = new THREE.MeshLambertMaterial({ color: st.jacketCol || '#1a1a1a' });
   const jacket = new THREE.Mesh(new THREE.CylinderGeometry(0.49, 0.45, 0.96, 14), jMat); jacket.position.y = 1.25; jacket.visible = !!st.jacket;
   const pMat = new THREE.MeshLambertMaterial({ color: st.pants || '#2ecc71' });
@@ -481,8 +514,7 @@ function createAvatar(style, nameText) {
   const lR = lL.clone(); lR.position.x = 0.22;
   const bootMat = new THREE.MeshLambertMaterial({ color: '#3e2723' });
   const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.46), bootMat); bootL.position.set(0, -0.32, 0.08);
-  const bootR = bootL.clone(); lL.add(bootL); lR.add(bootR);
-  bootL.visible = st.boots !== false; bootR.visible = st.boots !== false;
+  const bootR = bootL.clone(); lL.add(bootL); lR.add(bootR); bootL.visible = st.boots !== false; bootR.visible = st.boots !== false;
   const skateL = createSkateMesh(); lL.add(skateL); const skateR = createSkateMesh(); lR.add(skateR);
   const aL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.13, 0.85, 10), skinMat); aL.position.set(-0.56, 1.22, 0);
   const aR = aL.clone(); aR.position.x = 0.56;
@@ -499,22 +531,28 @@ police.group.position.set(-28, 0, 12); scene.add(police.group);
 const policeDog = createPetMesh('#8d6e63', false); policeDog.position.set(-28, 0, 13.5); scene.add(policeDog);
 let policeDir = 1, policeWalk = 0, policeGreetCd = 0;
 
-// Niños corriendo en el parque (x=24, z=-10)
+// 👵 ANCIANITA CON 2 PERRITOS PASEANDO POR LA CIUDAD
+const grandma = createAvatar({ shirt: '#8e44ad', pants: '#5d4037', hat: '#d7ccc8', hair: 'ponytail', hairCol: '#e0e0e0', glasses: true, boots: true }, '👵 Abuelita');
+const cane = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.3, 6), new THREE.MeshLambertMaterial({ color: '#4e342e' }));
+cane.position.set(0.68, 0.65, 0.2); grandma.group.add(cane);
+grandma.group.position.set(22, 0, 15); scene.add(grandma.group);
+const gDog1 = createPetMesh('#d2b48c', false); gDog1.scale.set(0.85, 0.85, 0.85); scene.add(gDog1);
+const gDog2 = createPetMesh('#3e2723', false); gDog2.scale.set(0.75, 0.75, 0.75); scene.add(gDog2);
+let gmDir = -1, gmWalk = 0;
+
+// Niños
 const kids = [
   { r: 4.5, spd: 0.02, off: 0, s: '#ff4081', p: '#29b6f6', h: '#ffeb3b', n: 'Sofía', hair: 'ponytail' },
   { r: 4.5, spd: 0.02, off: 2.1, s: '#ff9800', p: '#4caf50', h: '#e53935', n: 'Mateo', hair: 'short' },
   { r: 4.5, spd: 0.02, off: 4.2, s: '#ab47bc', p: '#ffee58', h: '#fff', n: 'Camila', hair: 'long' }
-].map(k => {
-  const av = createAvatar({ shirt: k.s, pants: k.p, hat: k.h, hair: k.hair, hairCol: '#3e2723', boots: true }, k.n);
-  av.group.scale.set(0.72, 0.72, 0.72); scene.add(av.group); return { ...av, ...k, t: k.off };
-});
+].map(k => { const av = createAvatar({ shirt: k.s, pants: k.p, hat: k.h, hair: k.hair, hairCol: '#3e2723', boots: true }, k.n); av.group.scale.set(0.72, 0.72, 0.72); scene.add(av.group); return { ...av, ...k, t: k.off }; });
 
-// TIENDAS ORGANIZADAS Y BIEN SEPARADAS
+// TIENDAS CON TODOS SUS TRABAJADORES
 function makeSign(text, bg) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128;
   const ctx = c.getContext('2d'); ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 128);
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, 502, 118);
-  ctx.fillStyle = '#fff'; ctx.font = 'bold 42px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 40px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, 256, 64);
   return new THREE.Mesh(new THREE.BoxGeometry(10, 2.2, 0.3), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c) }));
 }
@@ -533,23 +571,22 @@ const superM = buildStore(-42, 30, 16, 13, 6, '#fefefe', '#2ecc71', 'SUPERMERCAD
 const prodColors = ['#e74c3c', '#f1c40f', '#3498db', '#9b59b6', '#ff9800', '#2ecc71'];
 for (let sx of [-4.5, -1.5, 1.5]) {
   const rack = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.0, 6.2), new THREE.MeshLambertMaterial({ color: '#bdc3c7' })); rack.position.set(sx, 1.5, -1.6); superM.add(rack);
-  for (let py of [0.9, 1.7, 2.5]) for (let pz = -4; pz <= 0.8; pz += 0.9) {
-    const box = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.55, 0.55), new THREE.MeshLambertMaterial({ color: prodColors[Math.floor(Math.random() * prodColors.length)] })); box.position.set(sx, py, pz); superM.add(box);
-  }
+  for (let py of [0.9, 1.7, 2.5]) for (let pz = -4; pz <= 0.8; pz += 0.9) { const box = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.55, 0.55), new THREE.MeshLambertMaterial({ color: prodColors[Math.floor(Math.random() * prodColors.length)] })); box.position.set(sx, py, pz); superM.add(box); }
 }
-const cashier = createAvatar({ shirt: '#27ae60', pants: '#2c3e50', hat: '#fff', hair: 'short' }, 'Cajero');
-cashier.group.position.set(5, 0.1, 2.0); superM.add(cashier.group);
+const cashier = createAvatar({ shirt: '#27ae60', pants: '#2c3e50', hat: '#fff', hair: 'short' }, '🛒 Cajero'); cashier.group.position.set(5, 0.1, 2.0); superM.add(cashier.group);
 let cashierGreetCd = 0;
 
-const petS = buildStore(42, 30, 16, 13, 6, '#fff3e0', '#ff9800', 'MASCOTAS', '#e65100');
+const petS = buildStore(42, 30, 16, 13, 6, '#fff3e0', '#ff9800', 'VETERINARIA Y MASCOTAS', '#e65100');
 const d1 = createPetMesh('#b87333', false); d1.position.set(-3, 0.15, -2); petS.add(d1);
-const d2 = createPetMesh('#f5f5f5', true); d2.position.set(2, 0.15, -2); petS.add(d2);
+const d2 = createPetMesh('#f5f5f5', true); d2.position.set(1, 0.15, -2); petS.add(d2);
+const vet = createAvatar({ shirt: '#ffffff', pants: '#0288d1', hat: '#0288d1', hair: 'short' }, '🩺 Veterinario'); vet.group.position.set(5, 0.1, 2.0); petS.add(vet.group);
 
 const sportS = buildStore(-42, -12, 16, 13, 6, '#e3f2fd', '#1976d2', 'DEPORTES', '#0d47a1');
 [-3.5, 0, 3.5].forEach(sx => {
   const stand = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 1.6), new THREE.MeshLambertMaterial({ color: '#263238' })); stand.position.set(sx, 0.4, -2); sportS.add(stand);
   const b = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 14), new THREE.MeshLambertMaterial({ color: sx === 0 ? '#f1c40f' : '#ff5722' })); b.position.set(sx, 1.35, -2); sportS.add(b);
 });
+const sportEmp = createAvatar({ shirt: '#1976d2', pants: '#222', hat: '#f1c40f', hair: 'short' }, '🏅 Vendedor'); sportEmp.group.position.set(5, 0.1, 2.0); sportS.add(sportEmp.group);
 
 const cineS = buildStore(42, -12, 18, 14, 6.5, '#2c2c54', '#c0392b', 'CINE ÑEÑE', '#8e44ad');
 const movieCanvas = document.createElement('canvas'); movieCanvas.width = 512; movieCanvas.height = 256;
@@ -565,9 +602,8 @@ function drawMovieFrame(t) {
   movieTex.needsUpdate = true;
 }
 const screen = new THREE.Mesh(new THREE.BoxGeometry(12.5, 5.0, 0.25), new THREE.MeshBasicMaterial({ map: movieTex })); screen.position.set(0, 3.2, -6.5); cineS.add(screen);
-for (let rz of [-2, 1.0]) for (let rx of [-4.2, 0, 4.2]) {
-  const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.1, 1.2), new THREE.MeshLambertMaterial({ color: '#b33939' })); seat.position.set(rx, 0.6, rz); cineS.add(seat);
-}
+for (let rz of [-2, 1.0]) for (let rx of [-4.2, 0, 4.2]) { const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.1, 1.2), new THREE.MeshLambertMaterial({ color: '#b33939' })); seat.position.set(rx, 0.6, rz); cineS.add(seat); }
+const cineEmp = createAvatar({ shirt: '#c0392b', pants: '#111', hat: '#f1c40f', hair: 'short' }, '🎬 Taquillero'); cineEmp.group.position.set(6.5, 0.1, 3.5); cineS.add(cineEmp.group);
 
 let ctxAction = null; const enterBtn = document.getElementById('enter-btn');
 const exitVehBtn = document.getElementById('exit-veh');
@@ -578,7 +614,7 @@ const SHOPS = [
     { label: '🍓 Vender 1 Fresa (+$25)', price: 0, action: () => { if (invBerry < 1) return showMsg('Sin fresas'); invBerry--; updateInv(); addMoney(25); showMsg('💰 +$25'); } },
     { label: '🍔 Hamburguesa', price: 15, msg: '¡Qué rica!' }
   ]},
-  { name: '🐾 Tienda de Mascotas', x: 42, z: 34, items: [
+  { name: '🐾 Veterinaria', x: 42, z: 34, items: [
     { label: '🐶 Perrito Realista', price: 40, action: () => spawnPet('#b87333', false, '¡Adoptaste un Perrito!') },
     { label: '🐱 Gatito Realista', price: 35, action: () => spawnPet('#f5f5f5', true, '¡Adoptaste un Gatito!') }
   ]},
@@ -616,13 +652,7 @@ function setHair(h) { myStyle.hair = h; applyHair(me, h); saveStyle(); sendMyPos
 function toggleJacket() { myStyle.jacket = !myStyle.jacket; me.jacket.visible = myStyle.jacket; saveStyle(); sendMyPos(); }
 function toggleGlasses() { myStyle.glasses = !myStyle.glasses; me.glasses.visible = myStyle.glasses; saveStyle(); sendMyPos(); }
 function toggleBoots() { myStyle.boots = !myStyle.boots; me.bootL.visible = myStyle.boots; me.bootR.visible = myStyle.boots; saveStyle(); sendMyPos(); }
-function setCloth(part, col) {
-  myStyle[part] = col; saveStyle();
-  if (part === 'shirt') me.shirtMat.color.set(col);
-  if (part === 'pants') me.pantsMat.color.set(col);
-  if (part === 'jacketCol') me.jacketMat.color.set(col);
-  sendMyPos();
-}
+function setCloth(part, col) { myStyle[part] = col; saveStyle(); if (part === 'shirt') me.shirtMat.color.set(col); if (part === 'pants') me.pantsMat.color.set(col); if (part === 'jacketCol') me.jacketMat.color.set(col); sendMyPos(); }
 const remotePlayers = {};
 function sendMyPos() {
   if (!gameStarted) return;
@@ -631,17 +661,19 @@ function sendMyPos() {
 setInterval(sendMyPos, 200);
 db.ref('players').on('value', snap => {
   const data = snap.val() || {}, now = Date.now(); let count = 1;
+  const activeData = {};
   for (let id of Object.keys(data)) {
-    if (id === myId) continue;
+    if (id === myId) { activeData[id] = data[id]; continue; }
     if (now - (data[id].ts || 0) > 15000) { db.ref('players/' + id).remove(); if (remotePlayers[id]) { scene.remove(remotePlayers[id].group); delete remotePlayers[id]; } continue; }
-    count++; const p = data[id];
+    activeData[id] = data[id]; count++; const p = data[id];
     if (!remotePlayers[id]) { const av = createAvatar(p, p.name || 'Jugador'); scene.add(av.group); remotePlayers[id] = av; }
     else { const av = remotePlayers[id]; av.shirtMat.color.set(p.shirt || '#3498db'); av.pantsMat.color.set(p.pants || '#2ecc71'); av.jacket.visible = !!p.jacket; av.jacketMat.color.set(p.jacketCol || '#1a1a1a'); applyHair(av, p.hair || 'short'); av.glasses.visible = !!p.glasses; av.bootL.visible = p.boots !== false; av.bootR.visible = p.boots !== false; }
     remotePlayers[id].skateL.visible = !!p.skates; remotePlayers[id].skateR.visible = !!p.skates;
     remotePlayers[id].group.position.set(p.x || 0, p.y || 0, p.z || 0); remotePlayers[id].group.rotation.y = p.ry || 0;
   }
   document.getElementById('onlineCount').textContent = count;
-  for (let id of Object.keys(remotePlayers)) if (!data[id]) { scene.remove(remotePlayers[id].group); delete remotePlayers[id]; }
+  updateChatTargetDropdown(activeData);
+  for (let id of Object.keys(remotePlayers)) if (!activeData[id]) { scene.remove(remotePlayers[id].group); delete remotePlayers[id]; }
 });
 
 // Bloques
@@ -653,9 +685,7 @@ db.ref('blocks').on('child_added', snap => {
   const k = snap.key, b = snap.val(); if (!b || blockMap[k]) return;
   const m = new THREE.Mesh(boxGeo, new THREE.MeshLambertMaterial({ color: b.color })); m.position.set(b.x, b.y, b.z); m.userData.bkey = k; m.add(new THREE.LineSegments(edgeGeo, edgeMat)); scene.add(m); blockMap[k] = m; placedMeshes.push(m);
 });
-db.ref('blocks').on('child_removed', snap => {
-  const k = snap.key, m = blockMap[k]; if (!m) return; scene.remove(m); placedMeshes.splice(placedMeshes.indexOf(m), 1); delete blockMap[k];
-});
+db.ref('blocks').on('child_removed', snap => { const k = snap.key, m = blockMap[k]; if (!m) return; scene.remove(m); placedMeshes.splice(placedMeshes.indexOf(m), 1); delete blockMap[k]; });
 const raycaster = new THREE.Raycaster(), pointer = new THREE.Vector2();
 renderer.domElement.addEventListener('pointerdown', e => {
   if (e.target !== renderer.domElement) return;
@@ -686,34 +716,32 @@ function animate() {
   discoTiles.forEach((t, i) => t.material.color.set(colors[Math.floor(worldT * 4 + i) % colors.length]));
   discoBall.rotation.y += 0.03;
 
+  // Policía patrullando
   police.group.position.x += policeDir * 0.07;
   if (police.group.position.x > 45) policeDir = -1; if (police.group.position.x < -45) policeDir = 1;
   police.group.rotation.y = policeDir > 0 ? Math.PI / 2 : -Math.PI / 2;
   policeWalk += 0.16; police.legL.rotation.x = Math.sin(policeWalk) * 0.5; police.legR.rotation.x = -Math.sin(policeWalk) * 0.5;
-  policeDog.position.x = police.group.position.x - policeDir * 1.6; policeDog.rotation.y = police.group.rotation.y;
-  policeDog.userData.tail.rotation.z = Math.sin(worldT * 10) * 0.5;
+  policeDog.position.x = police.group.position.x - policeDir * 1.6; policeDog.rotation.y = police.group.rotation.y; policeDog.userData.tail.rotation.z = Math.sin(worldT * 10) * 0.5;
 
-  // Saludo automático del Policía
+  // Ancianita caminando con sus 2 perritos
+  grandma.group.position.x += gmDir * 0.04;
+  if (grandma.group.position.x < -30) gmDir = 1; if (grandma.group.position.x > 30) gmDir = -1;
+  grandma.group.rotation.y = gmDir > 0 ? Math.PI / 2 : -Math.PI / 2;
+  gmWalk += 0.09; grandma.legL.rotation.x = Math.sin(gmWalk) * 0.3; grandma.legR.rotation.x = -Math.sin(gmWalk) * 0.3;
+  gDog1.position.set(grandma.group.position.x - gmDir * 1.5, 0, 14.3); gDog1.rotation.y = grandma.group.rotation.y; gDog1.userData.tail.rotation.z = Math.sin(worldT * 12) * 0.5;
+  gDog2.position.set(grandma.group.position.x - gmDir * 2.4, 0, 15.8); gDog2.rotation.y = grandma.group.rotation.y; gDog2.userData.tail.rotation.z = Math.sin(worldT * 14) * 0.5;
+
+  // Saludos automáticos
   if (policeGreetCd > 0) policeGreetCd--;
-  if (gameStarted && policeGreetCd <= 0 && player.position.distanceTo(police.group.position) < 6.5) {
-    policeGreetCd = 600;
-    showMsg(`👮 Policía: ¡${getGreeting()}, ${playerName}!`);
-  }
-
-  // Saludo automático del Cajero del Supermercado
+  if (gameStarted && policeGreetCd <= 0 && player.position.distanceTo(police.group.position) < 6.5) { policeGreetCd = 600; showMsg(`👮 Policía: ¡${getGreeting()}, ${playerName}!`); }
   if (cashierGreetCd > 0) cashierGreetCd--;
-  if (gameStarted && cashierGreetCd <= 0 && Math.hypot(player.position.x + 42, player.position.z - 30) < 9.5) {
-    cashierGreetCd = 700;
-    showMsg(`🛒 Cajero: ¡Hola ${playerName}, bienvenid@ al Supermercado de Ñeñe! ¿Qué te servimos?`);
-  }
+  if (gameStarted && cashierGreetCd <= 0 && Math.hypot(player.position.x + 42, player.position.z - 30) < 9.5) { cashierGreetCd = 700; showMsg(`🛒 Cajero: ¡Hola ${playerName}, bienvenid@ al Supermercado de Ñeñe! ¿Qué te servimos?`); }
 
-  // Niños jugando en su parque
+  // Niños
   kids.forEach(k => {
-    k.t += k.spd;
-    const nx = 22 + Math.cos(k.t) * k.r, nz = -10 + Math.sin(k.t) * k.r;
+    k.t += k.spd; const nx = 22 + Math.cos(k.t) * k.r, nz = -10 + Math.sin(k.t) * k.r;
     k.group.rotation.y = Math.atan2(nx - k.group.position.x, nz - k.group.position.z);
-    k.group.position.set(nx, 0, nz);
-    k.walkT += 0.25; k.legL.rotation.x = Math.sin(k.walkT) * 0.55; k.legR.rotation.x = -Math.sin(k.walkT) * 0.55;
+    k.group.position.set(nx, 0, nz); k.walkT += 0.25; k.legL.rotation.x = Math.sin(k.walkT) * 0.55; k.legR.rotation.x = -Math.sin(k.walkT) * 0.55;
   });
 
   // Mascotas
@@ -721,11 +749,7 @@ function animate() {
     const target = new THREE.Vector3(player.position.x - (idx + 1) * 1.8, 0, player.position.z - (idx + 1) * 1.4);
     p.position.lerp(target, 0.06); p.lookAt(player.position.x, 0, player.position.z);
     p.userData.tail.rotation.z = Math.sin(worldT * 12) * 0.55;
-    if (--p.userData.speakTimer <= 0) {
-      p.userData.speakTimer = 360 + Math.random() * 240;
-      playPetSound(p.userData.isCat);
-      showMsg(p.userData.isCat ? '🐱 ¡Miau!' : '🐶 ¡Guau guau!');
-    }
+    if (--p.userData.speakTimer <= 0) { p.userData.speakTimer = 360 + Math.random() * 240; playPetSound(p.userData.isCat); showMsg(p.userData.isCat ? '🐱 ¡Miau!' : '🐶 ¡Guau guau!'); }
   });
 
   let mx = joyX, mz = joyY;
@@ -750,16 +774,10 @@ function animate() {
 
   ctxAction = null; enterBtn.style.display = 'none';
   if (!ridingVehicle) {
-    if (Math.hypot(player.position.x - tractor.position.x, player.position.z - tractor.position.z) < 6.0) {
-      enterBtn.textContent = '🚜 MANEJAR TRACTOMULA'; enterBtn.style.display = 'block';
-      ctxAction = () => { ridingVehicle = 'tractor'; exitVehBtn.style.display = 'block'; showMsg('🚜 ¡Manejando la tractomula!'); };
-    } else if (Math.hypot(player.position.x - 16, player.position.z - 36) < 6.0) {
-      enterBtn.textContent = '🚲 AGARRAR BICICLETA'; enterBtn.style.display = 'block';
-      ctxAction = () => { ridingVehicle = 'bike'; exitVehBtn.style.display = 'block'; showMsg('🚲 ¡A pedalear!'); };
-    } else if (Math.hypot(player.position.x + 16, player.position.z - 27) < 6.0) {
-      enterBtn.textContent = hasSkates ? '👟 QUITAR PATINES' : '🛼 PONERSE PATINES'; enterBtn.style.display = 'block';
-      ctxAction = () => { hasSkates = !hasSkates; me.skateL.visible = hasSkates; me.skateR.visible = hasSkates; sendMyPos(); showMsg(hasSkates ? '🛼 ¡Patines puestos!' : '👟 Patines guardados'); };
-    } else {
+    if (Math.hypot(player.position.x - tractor.position.x, player.position.z - tractor.position.z) < 6.0) { enterBtn.textContent = '🚜 MANEJAR TRACTOMULA'; enterBtn.style.display = 'block'; ctxAction = () => { ridingVehicle = 'tractor'; exitVehBtn.style.display = 'block'; showMsg('🚜 ¡Manejando la tractomula!'); }; }
+    else if (Math.hypot(player.position.x - 16, player.position.z - 36) < 6.0) { enterBtn.textContent = '🚲 AGARRAR BICICLETA'; enterBtn.style.display = 'block'; ctxAction = () => { ridingVehicle = 'bike'; exitVehBtn.style.display = 'block'; showMsg('🚲 ¡A pedalear!'); }; }
+    else if (Math.hypot(player.position.x + 16, player.position.z - 27) < 6.0) { enterBtn.textContent = hasSkates ? '👟 QUITAR PATINES' : '🛼 PONERSE PATINES'; enterBtn.style.display = 'block'; ctxAction = () => { hasSkates = !hasSkates; me.skateL.visible = hasSkates; me.skateR.visible = hasSkates; sendMyPos(); showMsg(hasSkates ? '🛼 ¡Patines puestos!' : '👟 Patines guardados'); }; }
+    else {
       for (let p of PLOTS) if (Math.hypot(player.position.x - p.x, player.position.z - p.z) < 2.8) {
         const st = plotMeshes[p.id].data;
         if (!st) { enterBtn.textContent = '🌱 SEMBRAR MAÍZ / FRESA'; enterBtn.style.display = 'block'; ctxAction = () => { const type = Math.random() > 0.5 ? 'corn' : 'berry'; db.ref('farm/' + p.id).set({ type, ts: Date.now() }); showMsg('🌱 ¡Sembrado! (20s)'); }; }
@@ -770,10 +788,7 @@ function animate() {
     }
   }
 
-  if (ridingVehicle !== 'bike') {
-    vy -= 0.015; player.position.y += vy;
-    const baseH = hasSkates ? 0.14 : 0; if (player.position.y <= baseH) { player.position.y = baseH; vy = 0; onGround = true; }
-  }
+  if (ridingVehicle !== 'bike') { vy -= 0.015; player.position.y += vy; const baseH = hasSkates ? 0.14 : 0; if (player.position.y <= baseH) { player.position.y = baseH; vy = 0; onGround = true; } }
   if (player.position.distanceTo(ball.position) < 1.3) { const dir = ball.position.clone().sub(player.position).normalize(); ballVel.x = dir.x * 0.28; ballVel.z = dir.z * 0.28; }
   ball.position.add(ballVel); ballVel.multiplyScalar(0.96);
 
