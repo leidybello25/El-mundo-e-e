@@ -41,7 +41,7 @@
   .buy-btn { background: #2ecc71; color: #fff; border: 2px solid #000; border-radius: 8px; padding: 5px 10px; font-weight: bold; cursor: pointer; }
   .row { display: flex; justify-content: center; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
   .col { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #000; cursor: pointer; }
-  .opt-btn { background: #eee; border: 2px solid #333; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: bold; cursor: pointer; }
+  .opt-btn { background: #eee; border: 2px solid #333; border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: bold; cursor: pointer; }
   #msg { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.82); color: #ffcc00; padding: 6px 14px; border-radius: 12px; font-size: 13px; font-weight: bold; display: none; z-index: 30; text-align: center; }
 </style>
 </head>
@@ -83,27 +83,26 @@
 <div id="mapModal" class="modal">
   <h3>🗺️ Ir a un lugar</h3>
   <div class="shop-item"><span>🌽 Granja y Tractomula</span><button class="buy-btn" onclick="tp(0, -40)">Ir</button></div>
+  <div class="shop-item"><span>🛶 Río, Peces y Canoas</span><button class="buy-btn" onclick="tp(0, -18)">Ir</button></div>
   <div class="shop-item"><span>🪩 Área de Disco</span><button class="buy-btn" onclick="tp(18, 8)">Ir</button></div>
   <div class="shop-item"><span>🚲 Parqueadero Bicis</span><button class="buy-btn" onclick="tp(12, 22)">Ir</button></div>
   <div class="shop-item"><span>🛼 Área de Patinaje</span><button class="buy-btn" onclick="tp(-4, 28)">Ir</button></div>
   <div class="shop-item"><span>🛒 Supermercado</span><button class="buy-btn" onclick="tp(-28, 28)">Ir</button></div>
   <div class="shop-item"><span>🐾 Tienda de Mascotas</span><button class="buy-btn" onclick="tp(28, 28)">Ir</button></div>
   <div class="shop-item"><span>🏅 Deportes</span><button class="buy-btn" onclick="tp(-28, 1)">Ir</button></div>
-  <div class="shop-item"><span>🎬 Cine</span><button class="buy-btn" onclick="tp(28, 1)">Ir</button></div>
+  <div class="shop-item"><span>🎬 Cine Ñeñe</span><button class="buy-btn" onclick="tp(28, 1)">Ir</button></div>
   <div class="shop-item"><span>⚽ Cancha y Grada</span><button class="buy-btn" onclick="tp(-10, 4)">Ir</button></div>
   <button class="btn-top" style="margin-top:8px" onclick="closeModals()">Cerrar</button>
 </div>
 
 <div id="discoModal" class="modal">
-  <h3>🪩 Música de la Disco</h3>
-  <p style="font-size:11px;color:#555;margin:4px 0;">Pega un enlace MP3/Radio o usa el ritmo:</p>
-  <input id="musicUrl" type="text" placeholder="https://.../cancion.mp3" style="width:100%;padding:8px;border:2px solid #000;border-radius:8px;margin-bottom:8px;user-select:text;-webkit-user-select:text;">
-  <div class="row">
-    <button class="buy-btn" onclick="playDiscoUrl()">▶ Reproducir URL</button>
-    <button class="btn-top" onclick="toggleMusic()">🎵 Ritmo</button>
-    <button class="opt-btn" onclick="stopAllMusic()">⏹ Parar</button>
-  </div>
-  <button class="btn-top" style="margin-top:10px" onclick="closeModals()">Cerrar</button>
+  <h3>🪩 Ritmos de la Disco</h3>
+  <div class="shop-item"><span>🎺 La Bamba</span><button class="buy-btn" onclick="playRhythm('bamba')">▶</button></div>
+  <div class="shop-item"><span>🪩 Ritmo Disco</span><button class="buy-btn" onclick="playRhythm('disco')">▶</button></div>
+  <div class="shop-item"><span>🎸 Bachata</span><button class="buy-btn" onclick="playRhythm('bachata')">▶</button></div>
+  <div class="shop-item"><span>🎶 Música Llanera</span><button class="buy-btn" onclick="playRhythm('llanera')">▶</button></div>
+  <button class="opt-btn" style="margin-top:8px" onclick="stopAllMusic()">⏹ Apagar Música</button>
+  <button class="btn-top" style="margin-top:8px" onclick="closeModals()">Cerrar</button>
 </div>
 
 <div id="shopModal" class="modal">
@@ -170,46 +169,53 @@
 firebase.initializeApp({ databaseURL: "https://mundo-nene-default-rtdb.firebaseio.com/" });
 const db = firebase.database();
 
-const myId = 'p_' + Math.random().toString(36).slice(2, 10);
+// MEMORIA REAL: Siempre usa el mismo ID en este dispositivo
+let myId = localStorage.getItem('nene_uid');
+if (!myId) {
+  myId = 'p_' + Math.random().toString(36).slice(2, 10);
+  localStorage.setItem('nene_uid', myId);
+}
 let playerName = localStorage.getItem('nene_name') || 'Ñeñe';
 let money = parseInt(localStorage.getItem('nene_money') || '60', 10);
 let invCorn = parseInt(localStorage.getItem('nene_corn') || '0', 10);
 let invBerry = parseInt(localStorage.getItem('nene_berry') || '0', 10);
 let moveSpeed = 0.17, hasSkates = false, topView = false, buildMode = 'place', gameStarted = false;
-let ridingVehicle = null; // 'tractor' | 'bike' | null
-let myStyle = { shirt: '#3498db', pants: '#2ecc71', hat: '#e74c3c', hair: 'short', hairCol: '#2c1e16', glasses: false, boots: true };
+let ridingVehicle = null;
+let myStyle = JSON.parse(localStorage.getItem('nene_style') || 'null') || { shirt: '#3498db', pants: '#2ecc71', hat: '#e74c3c', hair: 'short', hairCol: '#2c1e16', glasses: false, boots: true };
 
 document.getElementById('playerNameInput').value = playerName;
 document.getElementById('money').textContent = money;
 document.getElementById('invCorn').textContent = invCorn;
 document.getElementById('invBerry').textContent = invBerry;
 
-// Audio / Disco
-let discoAudio = new Audio();
+function saveStyle() { localStorage.setItem('nene_style', JSON.stringify(myStyle)); }
+
+// RITMOS INTEGRADOS (La Bamba, Disco, Bachata, Llanera)
 let audioCtx = null, musicTimer = null;
-function playDiscoUrl() {
-  const url = document.getElementById('musicUrl').value.trim();
-  if (!url) return showMsg('Pega un enlace MP3 primero');
-  stopAllMusic();
-  discoAudio.src = url; discoAudio.loop = true;
-  discoAudio.play().then(() => showMsg('🪩 ¡Música sonando!')).catch(() => showMsg('No se pudo reproducir ese enlace'));
-}
 function stopAllMusic() {
-  discoAudio.pause(); discoAudio.currentTime = 0;
   if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+  showMsg('🔇 Música apagada');
 }
-function toggleMusic() {
-  if (musicTimer) { stopAllMusic(); showMsg('🔇 Música apagada'); return; }
-  stopAllMusic();
+function playRhythm(type) {
+  if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
   if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  const notes = [261.6, 329.6, 392.0, 523.2, 392.0, 440.0]; let step = 0;
+  const tracks = {
+    bamba:   { tempo: 185, wave: 'sawtooth', notes: [261.6, 261.6, 329.6, 392.0, 349.2, 440.0, 392.0, 329.6] },
+    disco:   { tempo: 240, wave: 'square',   notes: [130.8, 261.6, 196.0, 329.6, 174.6, 349.2, 196.0, 392.0] },
+    bachata: { tempo: 290, wave: 'triangle', notes: [329.6, 392.0, 493.9, 392.0, 293.7, 349.2, 440.0, 349.2] },
+    llanera: { tempo: 160, wave: 'triangle', notes: [392.0, 493.9, 587.3, 493.9, 392.0, 329.6, 293.7, 392.0] }
+  };
+  const tr = tracks[type] || tracks.disco;
+  let step = 0;
   musicTimer = setInterval(() => {
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = 'triangle'; o.frequency.value = notes[step++ % notes.length];
-    g.gain.setValueAtTime(0.08, audioCtx.currentTime); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.24);
-    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.24);
-  }, 250);
-  showMsg('🎵 ¡Ritmo de Disco encendido!');
+    o.type = tr.wave; o.frequency.value = tr.notes[step++ % tr.notes.length];
+    g.gain.setValueAtTime(0.06, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (tr.tempo / 1000));
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + (tr.tempo / 1000));
+  }, tr.tempo);
+  closeModals();
+  showMsg('🎶 Sonando: ' + type.toUpperCase());
 }
 function playPetSound(isCat) {
   try {
@@ -296,10 +302,39 @@ function createGrassTexture() {
 }
 const ground = new THREE.Mesh(new THREE.BoxGeometry(300, 1, 300), new THREE.MeshLambertMaterial({ map: createGrassTexture() })); ground.position.y = -0.5; scene.add(ground);
 
-// Vía y río
+// Vía, río, puentes, PECECITOS y CANOAS
 const road = new THREE.Mesh(new THREE.BoxGeometry(100, 0.08, 6), new THREE.MeshLambertMaterial({ color: '#444' })); road.position.set(0, 0.04, 10); scene.add(road);
 const river = new THREE.Mesh(new THREE.BoxGeometry(300, 0.25, 11), new THREE.MeshLambertMaterial({ color: '#1ca3ec', transparent: true, opacity: 0.82 })); river.position.set(0, 0.02, -26); scene.add(river);
 [0, 40, -40].forEach(bx => { const deck = new THREE.Mesh(new THREE.BoxGeometry(7, 0.35, 14), new THREE.MeshLambertMaterial({ color: '#8B4513' })); deck.position.set(bx, 0.22, -26); scene.add(deck); });
+
+// Peces de colores nadando en el río
+const fishes = [];
+['#ff9800', '#ffeb3b', '#ff4081', '#00e676'].forEach((col, i) => {
+  for (let j = 0; j < 2; j++) {
+    const f = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.65, 6), new THREE.MeshBasicMaterial({ color: col }));
+    body.rotation.z = -Math.PI / 2;
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.25, 4), new THREE.MeshBasicMaterial({ color: col }));
+    tail.rotation.z = Math.PI / 2; tail.position.x = -0.4;
+    f.add(body, tail);
+    f.position.set(-25 + Math.random() * 50, 0.16, -29 + Math.random() * 6);
+    f.userData = { speed: 0.04 + Math.random() * 0.04, dir: Math.random() > 0.5 ? 1 : -1 };
+    scene.add(f); fishes.push(f);
+  }
+});
+
+// Canoas flotando en el río
+const canoes = [];
+[-18, 18].forEach((cx, i) => {
+  const c = new THREE.Group();
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.45, 1.1), new THREE.MeshLambertMaterial({ color: i === 0 ? '#8d6e63' : '#d84315' }));
+  hull.position.y = 0.25;
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 0.9), new THREE.MeshLambertMaterial({ color: '#5d4037' }));
+  seat.position.y = 0.5;
+  c.add(hull, seat);
+  c.position.set(cx, 0.08, -26 + (i === 0 ? -2.2 : 2.2));
+  scene.add(c); canoes.push(c);
+});
 
 // Árboles
 for (let i = 0; i < 38; i++) {
@@ -311,50 +346,37 @@ for (let i = 0; i < 38; i++) {
   t.add(trunk, c1); t.position.set(tx, 0, tz); scene.add(t);
 }
 
-// ==========================================
-// 🪩 ÁREA DE DISCO
-// ==========================================
-const discoFloor = new THREE.Mesh(new THREE.BoxGeometry(12, 0.14, 10), new THREE.MeshLambertMaterial({ color: '#2c3e50' }));
-discoFloor.position.set(18, 0.07, 4); scene.add(discoFloor);
+// Disco
+const discoFloor = new THREE.Mesh(new THREE.BoxGeometry(12, 0.14, 10), new THREE.MeshLambertMaterial({ color: '#2c3e50' })); discoFloor.position.set(18, 0.07, 4); scene.add(discoFloor);
 const discoTiles = [];
 for (let ix = -2; ix <= 2; ix++) for (let iz = -2; iz <= 2; iz++) {
   const tile = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.06, 1.7), new THREE.MeshBasicMaterial({ color: '#ff00ff' }));
   tile.position.set(18 + ix * 2.2, 0.16, 4 + iz * 1.8); scene.add(tile); discoTiles.push(tile);
 }
-const discoBall = new THREE.Mesh(new THREE.SphereGeometry(0.8, 16, 16), new THREE.MeshStandardMaterial({ color: '#fff', metalness: 0.9, roughness: 0.1 }));
-discoBall.position.set(18, 5.5, 4); scene.add(discoBall);
+const discoBall = new THREE.Mesh(new THREE.SphereGeometry(0.8, 16, 16), new THREE.MeshStandardMaterial({ color: '#fff', metalness: 0.9, roughness: 0.1 })); discoBall.position.set(18, 5.5, 4); scene.add(discoBall);
 
-// ==========================================
-// 🚜 TRACTOMULA CONDUCIBLE
-// ==========================================
+// TRACTOMULA CONDUCIBLE (frente corregido)
 const tractor = new THREE.Group();
 const trBody = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.2, 3.6), new THREE.MeshLambertMaterial({ color: '#e74c3c' })); trBody.position.y = 1.0;
-const trCab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, 1.8), new THREE.MeshLambertMaterial({ color: '#c0392b' })); trCab.position.set(0, 2.1, -0.7);
-const trGlass = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 1.85), new THREE.MeshLambertMaterial({ color: '#85c1e9' })); trGlass.position.set(0, 2.2, -0.7);
-const trBed = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.0, 2.8), new THREE.MeshLambertMaterial({ color: '#f1c40f' })); trBed.position.set(0, 1.1, 3.3);
+const trCab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.5, 1.8), new THREE.MeshLambertMaterial({ color: '#c0392b' })); trCab.position.set(0, 2.1, 0.7);
+const trGlass = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 0.2), new THREE.MeshLambertMaterial({ color: '#85c1e9' })); trGlass.position.set(0, 2.2, 1.55);
+const trBed = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.0, 2.8), new THREE.MeshLambertMaterial({ color: '#f1c40f' })); trBed.position.set(0, 1.1, -3.1);
 const wGeo = new THREE.CylinderGeometry(0.65, 0.65, 0.5, 12); wGeo.rotateZ(Math.PI / 2);
 const wMat = new THREE.MeshLambertMaterial({ color: '#111' });
-[[-1.3, 0.65, -1.1], [1.3, 0.65, -1.1], [-1.3, 0.65, 1.1], [1.3, 0.65, 1.1], [-1.4, 0.65, 3.6], [1.4, 0.65, 3.6]].forEach(pos => { const wh = new THREE.Mesh(wGeo, wMat); wh.position.set(...pos); tractor.add(wh); });
+[[-1.3, 0.65, -1.1], [1.3, 0.65, -1.1], [-1.3, 0.65, 1.1], [1.3, 0.65, 1.1], [-1.4, 0.65, -3.5], [1.4, 0.65, -3.5]].forEach(pos => { const wh = new THREE.Mesh(wGeo, wMat); wh.position.set(...pos); tractor.add(wh); });
 tractor.add(trBody, trCab, trGlass, trBed); tractor.position.set(-14, 0, -46); scene.add(tractor);
 
-// ==========================================
-// 🚲 PARQUEADERO DE BICICLETAS
-// ==========================================
-const bikeLot = new THREE.Mesh(new THREE.BoxGeometry(9, 0.1, 5), new THREE.MeshLambertMaterial({ color: '#78909c' }));
-bikeLot.position.set(12, 0.05, 22); scene.add(bikeLot);
+// Parqueadero de bicicletas
+const bikeLot = new THREE.Mesh(new THREE.BoxGeometry(9, 0.1, 5), new THREE.MeshLambertMaterial({ color: '#78909c' })); bikeLot.position.set(12, 0.05, 22); scene.add(bikeLot);
 function createBikeMesh(color) {
   const b = new THREE.Group();
   const frame = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.7, 1.5), new THREE.MeshLambertMaterial({ color })); frame.position.y = 0.85;
   const barH = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.12), new THREE.MeshLambertMaterial({ color: '#222' })); barH.position.set(0, 1.32, 0.55);
-  const wG = new THREE.TorusGeometry(0.42, 0.07, 8, 16); wG.rotateY(Math.PI / 2);
-  const wM = new THREE.MeshLambertMaterial({ color: '#111' });
-  const wF = new THREE.Mesh(wG, wM); wF.position.set(0, 0.45, 0.72);
-  const wB = wF.clone(); wB.position.z = -0.72;
+  const wG = new THREE.TorusGeometry(0.42, 0.07, 8, 16); wG.rotateY(Math.PI / 2); const wM = new THREE.MeshLambertMaterial({ color: '#111' });
+  const wF = new THREE.Mesh(wG, wM); wF.position.set(0, 0.45, 0.72); const wB = wF.clone(); wB.position.z = -0.72;
   b.add(frame, barH, wF, wB); return b;
 }
-const bikes = ['#e91e63', '#00bcd4', '#ffeb3b'].map((c, i) => {
-  const bk = createBikeMesh(c); bk.position.set(9.5 + i * 2.5, 0, 22); scene.add(bk); return bk;
-});
+['#e91e63', '#00bcd4', '#ffeb3b'].forEach((c, i) => { const bk = createBikeMesh(c); bk.position.set(9.5 + i * 2.5, 0, 22); scene.add(bk); });
 let myBikeMesh = createBikeMesh('#00e676'); myBikeMesh.visible = false; scene.add(myBikeMesh);
 
 // Granja
@@ -371,8 +393,7 @@ const butterflies = [];
 ['#ffeb3b', '#ff4081', '#00e5ff', '#ff9100'].forEach(col => {
   for (let j = 0; j < 2; j++) {
     const g = new THREE.Group(); const wm = new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide });
-    const wL = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.24), wm); wL.position.x = -0.16;
-    const wR = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.24), wm); wR.position.x = 0.16;
+    const wL = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.24), wm); wL.position.x = -0.16; const wR = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.24), wm); wR.position.x = 0.16;
     g.add(wL, wR); g.position.set((Math.random() - 0.5) * 18, 1.8 + Math.random() * 2, -46 + (Math.random() - 0.5) * 14);
     g.userData = { wL, wR, angle: Math.random() * 6, phase: Math.random() * 10 }; scene.add(g); butterflies.push(g);
   }
@@ -380,8 +401,7 @@ const butterflies = [];
 const birds = []; const bm = new THREE.MeshBasicMaterial({ color: '#2c3e50', side: THREE.DoubleSide });
 for (let i = 0; i < 6; i++) {
   const g = new THREE.Group();
-  const wL = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.28), bm); wL.position.x = -0.5;
-  const wR = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.28), bm); wR.position.x = 0.5;
+  const wL = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.28), bm); wL.position.x = -0.5; const wR = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 0.28), bm); wR.position.x = 0.5;
   g.add(wL, wR); g.position.set((Math.random() - 0.5) * 30, 8 + Math.random() * 5, -46 + (Math.random() - 0.5) * 12);
   g.userData = { wL, wR, speed: 0.08 + Math.random() * 0.05, phase: Math.random() * 10 }; scene.add(g); birds.push(g);
 }
@@ -413,12 +433,9 @@ for (let step = 0; step < 3; step++) {
   bleacher.position.set(-18.2 - step * 2.2, ((step + 1) * 0.9) / 2, -6); scene.add(bleacher);
 }
 
-// ==========================================
-// 🐶🐱 ANIMALES MÁS REALISTAS (orejas, hocico, ojos, cola)
-// ==========================================
+// Mascotas realistas
 function createPetMesh(color, isCat = false) {
-  const p = new THREE.Group();
-  const mat = new THREE.MeshLambertMaterial({ color });
+  const p = new THREE.Group(); const mat = new THREE.MeshLambertMaterial({ color });
   const body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.3, 0.95, 10), mat); body.rotation.x = Math.PI / 2; body.position.y = 0.5;
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), mat); head.position.set(0, 0.78, 0.52);
   const snout = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.14, 0.22), new THREE.MeshLambertMaterial({ color: '#f5deb3' })); snout.position.set(0, 0.7, 0.8);
@@ -431,8 +448,7 @@ function createPetMesh(color, isCat = false) {
   const earR = earL.clone(); earR.position.x = 0.22;
   const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.55, 6), mat); tail.position.set(0, 0.72, -0.58); tail.rotation.x = -0.8;
   p.userData = { tail, isCat, speakTimer: 180 + Math.random() * 220 };
-  p.add(body, head, snout, nose, eL, eR, earL, earR, tail);
-  return p;
+  p.add(body, head, snout, nose, eL, eR, earL, earR, tail); return p;
 }
 
 // Avatar realista
@@ -485,18 +501,17 @@ police.group.position.set(-22, 0, 10); scene.add(police.group);
 const policeDog = createPetMesh('#795548', false); policeDog.position.set(-22, 0, 11.4); scene.add(policeDog);
 let policeDir = 1, policeWalk = 0;
 
-// Niños corriendo en círculos suaves (sin quedarse pegados)
+// Niños corriendo en círculos
 const kids = [
   { r: 5.0, spd: 0.018, off: 0, s: '#ff4081', p: '#29b6f6', h: '#ffeb3b', n: 'Sofía', hair: 'ponytail' },
   { r: 5.0, spd: 0.018, off: 2.1, s: '#ff9800', p: '#4caf50', h: '#e53935', n: 'Mateo', hair: 'short' },
   { r: 5.0, spd: 0.018, off: 4.2, s: '#ab47bc', p: '#ffee58', h: '#fff', n: 'Camila', hair: 'long' }
 ].map(k => {
   const av = createAvatar({ shirt: k.s, pants: k.p, hat: k.h, hair: k.hair, hairCol: '#3e2723', boots: true }, k.n);
-  av.group.scale.set(0.72, 0.72, 0.72); scene.add(av.group);
-  return { ...av, ...k, t: k.off };
+  av.group.scale.set(0.72, 0.72, 0.72); scene.add(av.group); return { ...av, ...k, t: k.off };
 });
 
-// Tiendas
+// TIENDAS COMPLETAS (Supermercado, Mascotas, Deportes y CINE CON SILLAS Y PANTALLA)
 function makeSign(text, bg) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128;
   const ctx = c.getContext('2d'); ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 128);
@@ -515,40 +530,76 @@ function buildStore(x, z, w, d, h, wallColor, roofColor, signText, signColor) {
   const sign = makeSign(signText, signColor); sign.position.set(0, h + 1.4, d/2 + 0.2); g.add(sign);
   g.position.set(x, 0, z); scene.add(g); return g;
 }
-buildStore(-28, 20, 14, 12, 6, '#fefefe', '#2ecc71', 'SUPERMERCADO', '#27ae60');
+
+const superM = buildStore(-28, 20, 14, 12, 6, '#fefefe', '#2ecc71', 'SUPERMERCADO', '#27ae60');
+const prodColors = ['#e74c3c', '#f1c40f', '#3498db', '#9b59b6', '#ff9800', '#2ecc71'];
+for (let sx of [-4.2, -1.2, 1.8]) {
+  const rack = new THREE.Mesh(new THREE.BoxGeometry(1.2, 3.0, 6.2), new THREE.MeshLambertMaterial({ color: '#bdc3c7' })); rack.position.set(sx, 1.5, -1.6); superM.add(rack);
+  for (let py of [0.9, 1.7, 2.5]) for (let pz = -4; pz <= 0.8; pz += 0.9) {
+    const box = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.55, 0.55), new THREE.MeshLambertMaterial({ color: prodColors[Math.floor(Math.random() * prodColors.length)] }));
+    box.position.set(sx, py, pz); superM.add(box);
+  }
+}
+superM.add(createAvatar({ shirt: '#27ae60', pants: '#2c3e50', hat: '#fff', hair: 'short' }, 'Cajero').group).position.set(4.5, 0.1, 2.0);
+
 const petS = buildStore(28, 20, 14, 12, 6, '#fff3e0', '#ff9800', 'MASCOTAS', '#e65100');
 const d1 = createPetMesh('#d2691e', false); d1.position.set(-3, 0.15, -2); petS.add(d1);
 const d2 = createPetMesh('#f5f5f5', true); d2.position.set(1, 0.15, -2); petS.add(d2);
-buildStore(-28, -8, 14, 12, 6, '#e3f2fd', '#1976d2', 'DEPORTES', '#0d47a1');
-buildStore(28, -8, 16, 13, 6.5, '#2c2c54', '#c0392b', 'CINE ÑEÑE', '#8e44ad');
+
+const sportS = buildStore(-28, -8, 14, 12, 6, '#e3f2fd', '#1976d2', 'DEPORTES', '#0d47a1');
+[-3.5, 0, 3.5].forEach(sx => {
+  const stand = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 1.6), new THREE.MeshLambertMaterial({ color: '#263238' })); stand.position.set(sx, 0.4, -2); sportS.add(stand);
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 14), new THREE.MeshLambertMaterial({ color: sx === 0 ? '#f1c40f' : '#ff5722' })); b.position.set(sx, 1.35, -2); sportS.add(b);
+});
+
+const cineS = buildStore(28, -8, 16, 13, 6.5, '#2c2c54', '#c0392b', 'CINE ÑEÑE', '#8e44ad');
+const movieCanvas = document.createElement('canvas'); movieCanvas.width = 512; movieCanvas.height = 256;
+const mCtx = movieCanvas.getContext('2d'); const movieTex = new THREE.CanvasTexture(movieCanvas); let movieMode = 0;
+function drawMovieFrame(t) {
+  mCtx.fillStyle = movieMode === 0 ? '#0b1026' : '#2c0b26'; mCtx.fillRect(0, 0, 512, 256);
+  mCtx.fillStyle = '#fff'; for (let i = 0; i < 20; i++) mCtx.fillRect(((i * 73 + t * 25) % 512), ((i * 41) % 210), 3, 3);
+  mCtx.fillStyle = movieMode === 0 ? '#ff9800' : '#00e5ff'; mCtx.beginPath(); mCtx.arc(410, 80, 32, 0, Math.PI * 2); mCtx.fill();
+  const shipX = (t * 90) % 560 - 40, shipY = 128 + Math.sin(t * 3) * 28;
+  mCtx.fillStyle = '#ffeb3b'; mCtx.fillRect(shipX, shipY, 44, 22);
+  mCtx.fillStyle = '#fff'; mCtx.font = 'bold 26px Arial'; mCtx.textAlign = 'center';
+  mCtx.fillText(movieMode === 0 ? '🚀 AVENTURA EN EL ESPACIO' : '⚽ COPA DE ÑEÑE EN VIVO', 256, 228);
+  movieTex.needsUpdate = true;
+}
+const screen = new THREE.Mesh(new THREE.BoxGeometry(11.5, 4.8, 0.25), new THREE.MeshBasicMaterial({ map: movieTex })); screen.position.set(0, 3.2, -6.1); cineS.add(screen);
+for (let rz of [-2, 0.8]) for (let rx of [-4, 0, 4]) {
+  const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.1, 1.2), new THREE.MeshLambertMaterial({ color: '#b33939' })); seat.position.set(rx, 0.6, rz); cineS.add(seat);
+}
 
 let ctxAction = null; const enterBtn = document.getElementById('enter-btn');
 const exitVehBtn = document.getElementById('exit-veh');
 const SHOPS = [
   { name: '🛒 Supermercado', x: -28, z: 24, items: [
     { label: '🌽 Vender 1 Maíz (+$15)', price: 0, action: () => { if (invCorn < 1) return showMsg('Sin maíz'); invCorn--; updateInv(); addMoney(15); showMsg('💰 +$15'); } },
-    { label: '🍓 Vender 1 Fresa (+$25)', price: 0, action: () => { if (invBerry < 1) return showMsg('Sin fresas'); invBerry--; updateInv(); addMoney(25); showMsg('💰 +$25'); } }
+    { label: '🍓 Vender 1 Fresa (+$25)', price: 0, action: () => { if (invBerry < 1) return showMsg('Sin fresas'); invBerry--; updateInv(); addMoney(25); showMsg('💰 +$25'); } },
+    { label: '🍔 Hamburguesa', price: 15, msg: '¡Qué rica!' }
   ]},
   { name: '🐾 Tienda de Mascotas', x: 28, z: 24, items: [
     { label: '🐶 Perrito Café', price: 40, action: () => spawnPet('#d2691e', false, '¡Adoptaste un Perrito!') },
     { label: '🐱 Gatito Blanco', price: 35, action: () => spawnPet('#f5f5f5', true, '¡Adoptaste un Gatito!') }
   ]},
   { name: '🏅 Deportes', x: -28, z: -2, items: [
-    { label: '👟 Tenis Rápidos', price: 50, action: () => { moveSpeed = 0.28; showMsg('👟 ¡Corres rápido!'); } }
+    { label: '👟 Tenis Rápidos', price: 50, action: () => { moveSpeed = 0.28; showMsg('👟 ¡Corres rápido!'); } },
+    { label: '⚽ Balón Dorado', price: 45, action: () => { ball.material.color.set('#f1c40f'); showMsg('⚽ ¡Balón Dorado!'); } }
+  ]},
+  { name: '🎬 Cine Ñeñe', x: 28, z: -1, items: [
+    { label: '🎟️ Cambiar Película', price: 20, action: () => { movieMode = 1 - movieMode; showMsg('🎬 ¡Nueva película!'); } },
+    { label: '🍿 Cotufas', price: 12, msg: '🍿 ¡Disfruta la peli!' }
   ]}
 ];
 function handleContextAction() { if (ctxAction) ctxAction(); }
-function exitVehicle() {
-  ridingVehicle = null; myBikeMesh.visible = false; exitVehBtn.style.display = 'none';
-  player.visible = true; showMsg('Bajaste del vehículo');
-}
+function exitVehicle() { ridingVehicle = null; myBikeMesh.visible = false; exitVehBtn.style.display = 'none'; player.visible = true; showMsg('Bajaste del vehículo'); }
 function openShopObj(s) {
   document.getElementById('shopTitle').textContent = s.name;
   const cont = document.getElementById('shopItems'); cont.innerHTML = '';
   s.items.forEach(it => {
     const row = document.createElement('div'); row.className = 'shop-item';
     row.innerHTML = `<span>${it.label}</span><button class="buy-btn">${it.price ? '$' + it.price : 'OK'}</button>`;
-    row.querySelector('button').onclick = () => { if (it.price && money < it.price) return showMsg('Necesitas más $'); if (it.price) addMoney(-it.price); if (it.action) it.action(); };
+    row.querySelector('button').onclick = () => { if (it.price && money < it.price) return showMsg('Necesitas más $'); if (it.price) addMoney(-it.price); if (it.action) it.action(); else showMsg(it.msg); };
     cont.appendChild(row);
   });
   openModal('shopModal');
@@ -559,13 +610,13 @@ function openModal(id) { closeModals(); document.getElementById(id).style.displa
 function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
 function tp(x, z) { player.position.set(x, 0, z); closeModals(); }
 
-// Mi Avatar y multijugador
+// Mi Avatar + Multijugador (con limpieza de sesiones viejas)
 const me = createAvatar(myStyle, playerName); const player = me.group; player.position.set(0, 0, 14); scene.add(player);
-function setHair(h) { myStyle.hair = h; applyHair(me, h); sendMyPos(); }
-function toggleGlasses() { myStyle.glasses = !myStyle.glasses; me.glasses.visible = myStyle.glasses; sendMyPos(); }
-function toggleBoots() { myStyle.boots = !myStyle.boots; me.bootL.visible = myStyle.boots; me.bootR.visible = myStyle.boots; sendMyPos(); }
+function setHair(h) { myStyle.hair = h; applyHair(me, h); saveStyle(); sendMyPos(); }
+function toggleGlasses() { myStyle.glasses = !myStyle.glasses; me.glasses.visible = myStyle.glasses; saveStyle(); sendMyPos(); }
+function toggleBoots() { myStyle.boots = !myStyle.boots; me.bootL.visible = myStyle.boots; me.bootR.visible = myStyle.boots; saveStyle(); sendMyPos(); }
 function setCloth(part, col) {
-  myStyle[part] = col;
+  myStyle[part] = col; saveStyle();
   if (part === 'shirt') me.shirtMat.color.set(col);
   if (part === 'pants') me.pantsMat.color.set(col);
   if (part === 'hat') me.hatMat.color.set(col);
@@ -577,21 +628,30 @@ function sendMyPos() {
   if (!gameStarted) return;
   db.ref('players/' + myId).set({ name: playerName, x: Number(player.position.x.toFixed(2)), y: Number(player.position.y.toFixed(2)), z: Number(player.position.z.toFixed(2)), ry: Number(player.rotation.y.toFixed(2)), ...myStyle, skates: hasSkates, ts: Date.now() });
 }
-setInterval(sendMyPos, 150);
+setInterval(sendMyPos, 200);
 db.ref('players').on('value', snap => {
-  const data = snap.val() || {}, aliveIds = Object.keys(data);
-  document.getElementById('onlineCount').textContent = Math.max(1, aliveIds.length);
-  for (let id of Object.keys(remotePlayers)) if (!data[id]) { scene.remove(remotePlayers[id].group); delete remotePlayers[id]; }
-  for (let id of aliveIds) {
-    if (id === myId) continue; const p = data[id];
+  const data = snap.val() || {}, now = Date.now();
+  // Limpiar fantasmas viejos (>15s sin actividad)
+  let count = 1;
+  for (let id of Object.keys(data)) {
+    if (id === myId) continue;
+    if (now - (data[id].ts || 0) > 15000) {
+      db.ref('players/' + id).remove();
+      if (remotePlayers[id]) { scene.remove(remotePlayers[id].group); delete remotePlayers[id]; }
+      continue;
+    }
+    count++;
+    const p = data[id];
     if (!remotePlayers[id]) { const av = createAvatar(p, p.name || 'Jugador'); scene.add(av.group); remotePlayers[id] = av; }
     else { const av = remotePlayers[id]; av.shirtMat.color.set(p.shirt || '#3498db'); av.pantsMat.color.set(p.pants || '#2ecc71'); av.hatMat.color.set(p.hat || '#e74c3c'); av.hairMat.color.set(p.hairCol || '#2c1e16'); applyHair(av, p.hair || 'short'); av.glasses.visible = !!p.glasses; av.bootL.visible = p.boots !== false; av.bootR.visible = p.boots !== false; }
     remotePlayers[id].skateL.visible = !!p.skates; remotePlayers[id].skateR.visible = !!p.skates;
     remotePlayers[id].group.position.set(p.x || 0, p.y || 0, p.z || 0); remotePlayers[id].group.rotation.y = p.ry || 0;
   }
+  document.getElementById('onlineCount').textContent = count;
+  for (let id of Object.keys(remotePlayers)) if (!data[id]) { scene.remove(remotePlayers[id].group); delete remotePlayers[id]; }
 });
 
-// Bloques
+// Bloques compartidos
 const blockMap = {}, placedMeshes = [];
 const boxGeo = new THREE.BoxGeometry(1, 1, 1), edgeGeo = new THREE.EdgesGeometry(boxGeo);
 const edgeMat = new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22 });
@@ -624,14 +684,23 @@ joy.addEventListener('touchend', () => { stick.style.transform = 'translate(0,0)
 
 function animate() {
   requestAnimationFrame(animate);
-  worldT += 0.02;
+  worldT += 0.02; drawMovieFrame(worldT);
 
-  // Luces de la Disco
+  // Peces y canoas en el río
+  fishes.forEach(f => {
+    f.position.x += f.userData.speed * f.userData.dir;
+    if (f.position.x > 35) f.userData.dir = -1;
+    if (f.position.x < -35) f.userData.dir = 1;
+    f.rotation.y = f.userData.dir > 0 ? 0 : Math.PI;
+  });
+  canoes.forEach((c, i) => { c.rotation.z = Math.sin(worldT * 2 + i) * 0.05; });
+
+  // Luces disco
   const colors = ['#ff00ff', '#00ffff', '#ffeb3b', '#ff4081', '#00e676'];
   discoTiles.forEach((t, i) => t.material.color.set(colors[Math.floor(worldT * 4 + i) % colors.length]));
   discoBall.rotation.y += 0.03;
 
-  // Policía patrullando con perrito
+  // Policía patrullando
   police.group.position.x += policeDir * 0.07;
   if (police.group.position.x > 34) policeDir = -1; if (police.group.position.x < -34) policeDir = 1;
   police.group.rotation.y = policeDir > 0 ? Math.PI / 2 : -Math.PI / 2;
@@ -639,7 +708,7 @@ function animate() {
   policeDog.position.x = police.group.position.x - policeDir * 1.6; policeDog.rotation.y = police.group.rotation.y;
   policeDog.userData.tail.rotation.z = Math.sin(worldT * 10) * 0.5;
 
-  // Niños corriendo en círculos fluidos
+  // Niños corriendo en círculos
   kids.forEach(k => {
     k.t += k.spd;
     const nx = -8 + Math.cos(k.t) * k.r, nz = 2 + Math.sin(k.t) * k.r;
@@ -648,7 +717,7 @@ function animate() {
     k.walkT += 0.25; k.legL.rotation.x = Math.sin(k.walkT) * 0.55; k.legR.rotation.x = -Math.sin(k.walkT) * 0.55;
   });
 
-  // Mascotas moviendo cola y haciendo miau / guau
+  // Mascotas
   myPets.forEach((p, idx) => {
     const target = new THREE.Vector3(player.position.x - (idx + 1) * 1.7, 0, player.position.z - (idx + 1) * 1.3);
     p.position.lerp(target, 0.06); p.lookAt(player.position.x, 0, player.position.z);
@@ -676,11 +745,15 @@ function animate() {
     walkT += 0.2; me.legL.rotation.x = Math.sin(walkT) * 0.6; me.legR.rotation.x = -Math.sin(walkT) * 0.6;
   } else { me.legL.rotation.x = 0; me.legR.rotation.x = 0; }
 
-  // Sincronizar vehículo manejado
-  if (ridingVehicle === 'tractor') { tractor.position.set(player.position.x, 0, player.position.z); tractor.rotation.y = player.rotation.y; player.visible = false; }
-  else if (ridingVehicle === 'bike') { myBikeMesh.position.set(player.position.x, 0, player.position.z); myBikeMesh.rotation.y = player.rotation.y; myBikeMesh.visible = true; player.visible = true; player.position.y = 0.35; }
+  if (ridingVehicle === 'tractor') {
+    tractor.position.set(player.position.x, 0, player.position.z);
+    tractor.rotation.y = player.rotation.y; // Ahora el frente mira hacia donde avanzas
+    player.visible = false;
+  } else if (ridingVehicle === 'bike') {
+    myBikeMesh.position.set(player.position.x, 0, player.position.z);
+    myBikeMesh.rotation.y = player.rotation.y; myBikeMesh.visible = true; player.visible = true; player.position.y = 0.35;
+  }
 
-  // Baile automático en la Disco
   const inDisco = Math.hypot(player.position.x - 18, player.position.z - 4) < 6.5;
   if (inDisco && !ridingVehicle) {
     me.armL.rotation.x = -1.6 + Math.sin(worldT * 8) * 0.9; me.armR.rotation.x = -1.6 - Math.sin(worldT * 8) * 0.9;
@@ -688,7 +761,6 @@ function animate() {
   } else if (gymTimer > 0) { gymTimer--; me.armL.rotation.x = -2.2 + Math.sin(gymTimer * 0.35) * 0.8; me.armR.rotation.x = me.armL.rotation.x; }
   else { me.armL.rotation.x = moving ? -Math.sin(walkT) * 0.5 : 0; me.armR.rotation.x = moving ? Math.sin(walkT) * 0.5 : 0; }
 
-  // Botones de acción
   ctxAction = null; enterBtn.style.display = 'none';
   if (!ridingVehicle) {
     if (Math.hypot(player.position.x - tractor.position.x, player.position.z - tractor.position.z) < 5.5) {
