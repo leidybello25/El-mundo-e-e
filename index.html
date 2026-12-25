@@ -37,11 +37,12 @@
   .act { width: 88px; height: 48px; border-radius: 24px; border: 2px solid #fff; color: #fff; font-weight: bold; font-size: 12px; background: rgba(46,204,113,0.9); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   #enter-btn { display: none; position: fixed; bottom: 185px; left: 50%; transform: translateX(-50%); background: #ff5722; color: #fff; border: 3px solid #fff; border-radius: 24px; padding: 10px 18px; font-weight: bold; font-size: 13px; z-index: 25; cursor: pointer; }
   .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border: 3px solid #000; border-radius: 16px; padding: 16px; z-index: 35; width: 300px; max-height: 82vh; overflow-y: auto; text-align: center; }
-  .modal h3 { margin: 0 0 10px; }
+  .modal h3 { margin: 0 0 8px; }
   .shop-item { display: flex; justify-content: space-between; align-items: center; background: #f3f4f6; padding: 8px 10px; border-radius: 10px; margin: 6px 0; font-size: 13px; font-weight: bold; }
   .buy-btn { background: #2ecc71; color: #fff; border: 2px solid #000; border-radius: 8px; padding: 5px 10px; font-weight: bold; cursor: pointer; }
-  .row { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
-  .col { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #000; cursor: pointer; }
+  .row { display: flex; justify-content: center; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
+  .col { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #000; cursor: pointer; }
+  .opt-btn { background: #eee; border: 2px solid #333; border-radius: 8px; padding: 4px 8px; font-size: 11px; font-weight: bold; cursor: pointer; }
   #msg { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.82); color: #ffcc00; padding: 6px 14px; border-radius: 12px; font-size: 13px; font-weight: bold; display: none; z-index: 30; text-align: center; }
 </style>
 </head>
@@ -98,8 +99,27 @@
 </div>
 
 <div id="wardrobe" class="modal">
-  <h3>Galería de Ropa</h3>
-  <div>Camisa</div>
+  <h3>🎨 Personalizar Avatar</h3>
+  <div style="font-size:12px;font-weight:bold;">Cabello</div>
+  <div class="row">
+    <button class="opt-btn" onclick="setHair('none')">Sin</button>
+    <button class="opt-btn" onclick="setHair('short')">Corto</button>
+    <button class="opt-btn" onclick="setHair('long')">Largo</button>
+    <button class="opt-btn" onclick="setHair('ponytail')">Cola</button>
+  </div>
+  <div class="row">
+    <div class="col" style="background:#2c1e16" onclick="setCloth('hairCol','#2c1e16')"></div>
+    <div class="col" style="background:#8d5524" onclick="setCloth('hairCol','#8d5524')"></div>
+    <div class="col" style="background:#e6be8a" onclick="setCloth('hairCol','#e6be8a')"></div>
+    <div class="col" style="background:#d63031" onclick="setCloth('hairCol','#d63031')"></div>
+    <div class="col" style="background:#ff69b4" onclick="setCloth('hairCol','#ff69b4')"></div>
+  </div>
+  <div style="font-size:12px;font-weight:bold;">Accesorios</div>
+  <div class="row">
+    <button class="opt-btn" onclick="toggleGlasses()">🕶️ Gafas</button>
+    <button class="opt-btn" onclick="toggleBoots()">🥾 Botas</button>
+  </div>
+  <div style="font-size:12px;font-weight:bold;">Camisa</div>
   <div class="row">
     <div class="col" style="background:#3498db" onclick="setCloth('shirt','#3498db')"></div>
     <div class="col" style="background:#e74c3c" onclick="setCloth('shirt','#e74c3c')"></div>
@@ -107,21 +127,21 @@
     <div class="col" style="background:#f1c40f" onclick="setCloth('shirt','#f1c40f')"></div>
     <div class="col" style="background:#9b59b6" onclick="setCloth('shirt','#9b59b6')"></div>
   </div>
-  <div>Pantalón</div>
+  <div style="font-size:12px;font-weight:bold;">Pantalón</div>
   <div class="row">
     <div class="col" style="background:#2ecc71" onclick="setCloth('pants','#2ecc71')"></div>
     <div class="col" style="background:#34495e" onclick="setCloth('pants','#34495e')"></div>
     <div class="col" style="background:#e67e22" onclick="setCloth('pants','#e67e22')"></div>
     <div class="col" style="background:#1abc9c" onclick="setCloth('pants','#1abc9c')"></div>
   </div>
-  <div>Gorra</div>
+  <div style="font-size:12px;font-weight:bold;">Gorra</div>
   <div class="row">
     <div class="col" style="background:#e74c3c" onclick="setCloth('hat','#e74c3c')"></div>
     <div class="col" style="background:#000000" onclick="setCloth('hat','#000000')"></div>
     <div class="col" style="background:#ffffff" onclick="setCloth('hat','#ffffff')"></div>
     <div class="col" style="background:#ffcc00" onclick="setCloth('hat','#ffcc00')"></div>
   </div>
-  <button class="btn-top" style="margin-top:10px" onclick="closeModals()">Cerrar</button>
+  <button class="btn-top" style="margin-top:8px" onclick="closeModals()">Cerrar</button>
 </div>
 
 <div id="joystick"><div id="stick"></div></div>
@@ -142,7 +162,7 @@ let money = parseInt(localStorage.getItem('nene_money') || '60', 10);
 let invCorn = parseInt(localStorage.getItem('nene_corn') || '0', 10);
 let invBerry = parseInt(localStorage.getItem('nene_berry') || '0', 10);
 let moveSpeed = 0.17, hasSkates = false, topView = false, buildMode = 'place', gameStarted = false;
-let myColors = { shirt: '#3498db', pants: '#2ecc71', hat: '#e74c3c' };
+let myStyle = { shirt: '#3498db', pants: '#2ecc71', hat: '#e74c3c', hair: 'short', hairCol: '#2c1e16', glasses: false, boots: true };
 
 document.getElementById('playerNameInput').value = playerName;
 document.getElementById('money').textContent = money;
@@ -152,8 +172,7 @@ document.getElementById('invBerry').textContent = invBerry;
 function toggleTopView() {
   topView = !topView;
   const b = document.getElementById('camBtn');
-  b.classList.toggle('active', topView);
-  b.textContent = topView ? '🎮 Normal' : '🦅 Mapa';
+  b.classList.toggle('active', topView); b.textContent = topView ? '🎮 Normal' : '🦅 Mapa';
 }
 function updateInv() {
   document.getElementById('invCorn').textContent = invCorn;
@@ -172,14 +191,12 @@ function toggleBuildMode() {
 }
 function makeNameTag(text, bg = 'rgba(0,0,0,0.6)') {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = bg; ctx.fillRect(6, 8, 244, 48);
+  const ctx = c.getContext('2d'); ctx.fillStyle = bg; ctx.fillRect(6, 8, 244, 48);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 26px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text.slice(0, 18), 128, 32);
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) }));
   sp.scale.set(2.6, 0.65, 1); return sp;
 }
-
 function appendChat(sender, text, targetAvatar) {
   const log = document.getElementById('chat-log');
   const d = document.createElement('div'); d.innerHTML = `<b>${sender}:</b> ${text}`;
@@ -187,15 +204,14 @@ function appendChat(sender, text, targetAvatar) {
   if (targetAvatar) {
     if (targetAvatar._bubble) targetAvatar.remove(targetAvatar._bubble);
     targetAvatar._bubble = makeNameTag(text, 'rgba(52,152,219,0.92)');
-    targetAvatar._bubble.position.y = 3.95; targetAvatar.add(targetAvatar._bubble);
+    targetAvatar._bubble.position.y = 4.0; targetAvatar.add(targetAvatar._bubble);
     clearTimeout(targetAvatar._bt);
     targetAvatar._bt = setTimeout(() => { if (targetAvatar._bubble) { targetAvatar.remove(targetAvatar._bubble); targetAvatar._bubble = null; } }, 4500);
   }
 }
 function sendChat(overrideText) {
   const inp = document.getElementById('chat-in');
-  const txt = (overrideText || inp.value).trim();
-  if (!txt) return;
+  const txt = (overrideText || inp.value).trim(); if (!txt) return;
   db.ref('chat').push({ id: myId, name: playerName, text: txt, ts: Date.now() });
   if (!overrideText) inp.value = '';
 }
@@ -217,17 +233,14 @@ function toggleMic() {
   if (micOn) { recog.stop(); micOn = false; btn.classList.remove('on'); }
   else { try { recog.start(); micOn = true; btn.classList.add('on'); showMsg('🎤 Habla ahora...'); } catch(e){} }
 }
-
 function startGame() {
   playerName = document.getElementById('playerNameInput').value.trim() || 'Ñeñe';
   localStorage.setItem('nene_name', playerName);
   document.getElementById('hudName').textContent = playerName;
   if (window._myTag) player.remove(window._myTag);
-  window._myTag = makeNameTag(playerName); window._myTag.position.y = 3.25; player.add(window._myTag);
+  window._myTag = makeNameTag(playerName); window._myTag.position.y = 3.3; player.add(window._myTag);
   document.getElementById('loginScreen').style.display = 'none';
-  gameStarted = true;
-  db.ref('players/' + myId).onDisconnect().remove();
-  sendMyPos();
+  gameStarted = true; db.ref('players/' + myId).onDisconnect().remove(); sendMyPos();
 }
 
 const BLOCKS = [
@@ -239,8 +252,7 @@ const BLOCKS = [
 let selColor = BLOCKS[0].color;
 const bar = document.getElementById('block-bar');
 BLOCKS.forEach((b, i) => {
-  const d = document.createElement('div'); d.className = 'blk' + (i === 0 ? ' active' : '');
-  d.style.background = b.color;
+  const d = document.createElement('div'); d.className = 'blk' + (i === 0 ? ' active' : ''); d.style.background = b.color;
   d.onclick = () => { document.querySelectorAll('.blk').forEach(x => x.classList.remove('active')); d.classList.add('active'); selColor = b.color; };
   bar.appendChild(d);
 });
@@ -259,8 +271,7 @@ sun.position.set(25, 45, 20); sun.castShadow = true; scene.add(sun);
 
 function createGrassTexture() {
   const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = '#4c9e4f'; ctx.fillRect(0, 0, 256, 256);
+  const ctx = c.getContext('2d'); ctx.fillStyle = '#4c9e4f'; ctx.fillRect(0, 0, 256, 256);
   const shades = ['#3f8c42', '#5cb352', '#6bc458', '#357a38'];
   for (let i = 0; i < 2800; i++) { ctx.fillStyle = shades[Math.floor(Math.random() * shades.length)]; ctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 5); }
   const tex = new THREE.CanvasTexture(c); tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(35, 35);
@@ -268,6 +279,10 @@ function createGrassTexture() {
 }
 const ground = new THREE.Mesh(new THREE.BoxGeometry(300, 1, 300), new THREE.MeshLambertMaterial({ map: createGrassTexture() }));
 ground.position.y = -0.5; scene.add(ground);
+
+// Vía principal (para que patrulle el policía)
+const road = new THREE.Mesh(new THREE.BoxGeometry(100, 0.08, 6), new THREE.MeshLambertMaterial({ color: '#444' }));
+road.position.set(0, 0.04, 10); scene.add(road);
 
 // Río y puentes
 const river = new THREE.Mesh(new THREE.BoxGeometry(300, 0.25, 11), new THREE.MeshLambertMaterial({ color: '#1ca3ec', transparent: true, opacity: 0.82 }));
@@ -290,14 +305,13 @@ for (let i = 0; i < 40; i++) {
 // Granja
 const farmBase = new THREE.Mesh(new THREE.BoxGeometry(22, 0.12, 16), new THREE.MeshLambertMaterial({ color: '#6d4c41' }));
 farmBase.position.set(0, 0.06, -46); scene.add(farmBase);
-
 const scarecrow = new THREE.Group();
-const scPole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.4, 8), new THREE.MeshLambertMaterial({ color: '#8d6e63' })); scPole.position.y = 1.7;
-const scArms = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.22, 0.22), new THREE.MeshLambertMaterial({ color: '#8d6e63' })); scArms.position.y = 2.4;
-const scShirt = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.2, 0.5), new THREE.MeshLambertMaterial({ color: '#e67e22' })); scShirt.position.y = 2.1;
-const scHead = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), new THREE.MeshLambertMaterial({ color: '#f5deb3' })); scHead.position.y = 3.1;
+scarecrow.add(new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 3.4, 8), new THREE.MeshLambertMaterial({ color: '#8d6e63' }))).position.y = 1.7;
+const scA = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.22, 0.22), new THREE.MeshLambertMaterial({ color: '#8d6e63' })); scA.position.y = 2.4;
+const scS = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.2, 0.5), new THREE.MeshLambertMaterial({ color: '#e67e22' })); scS.position.y = 2.1;
+const scH = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), new THREE.MeshLambertMaterial({ color: '#f5deb3' })); scH.position.y = 3.1;
 const scHat = new THREE.Mesh(new THREE.ConeGeometry(0.75, 0.65, 10), new THREE.MeshLambertMaterial({ color: '#5d4037' })); scHat.position.y = 3.65;
-scarecrow.add(scPole, scArms, scShirt, scHead, scHat); scarecrow.position.set(0, 0.1, -46); scene.add(scarecrow);
+scarecrow.add(scA, scS, scH, scHat); scarecrow.position.set(0, 0.1, -46); scene.add(scarecrow);
 
 const tractor = new THREE.Group();
 const trBody = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.2, 3.6), new THREE.MeshLambertMaterial({ color: '#e74c3c' })); trBody.position.y = 1.0;
@@ -306,9 +320,7 @@ const trGlass = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.9, 1.85), new THREE.
 const trBed = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.0, 2.8), new THREE.MeshLambertMaterial({ color: '#f1c40f' })); trBed.position.set(0, 1.1, 3.3);
 const wGeo = new THREE.CylinderGeometry(0.65, 0.65, 0.5, 12); wGeo.rotateZ(Math.PI / 2);
 const wMat = new THREE.MeshLambertMaterial({ color: '#111' });
-[[-1.3, 0.65, -1.1], [1.3, 0.65, -1.1], [-1.3, 0.65, 1.1], [1.3, 0.65, 1.1], [-1.4, 0.65, 3.6], [1.4, 0.65, 3.6]].forEach(pos => {
-  const wh = new THREE.Mesh(wGeo, wMat); wh.position.set(...pos); tractor.add(wh);
-});
+[[-1.3, 0.65, -1.1], [1.3, 0.65, -1.1], [-1.3, 0.65, 1.1], [1.3, 0.65, 1.1], [-1.4, 0.65, 3.6], [1.4, 0.65, 3.6]].forEach(pos => { const wh = new THREE.Mesh(wGeo, wMat); wh.position.set(...pos); tractor.add(wh); });
 tractor.add(trBody, trCab, trGlass, trBed); tractor.position.set(-14, 0, -46); scene.add(tractor);
 
 const butterflies = [];
@@ -353,7 +365,7 @@ db.ref('farm').on('value', snap => {
   });
 });
 
-// Área de patinaje + vestidor
+// Área de patinaje + casillero
 const skateRink = new THREE.Mesh(new THREE.BoxGeometry(18, 0.12, 12), new THREE.MeshLambertMaterial({ color: '#b2ebf2' }));
 skateRink.position.set(0, 0.06, 22); scene.add(skateRink);
 const railMat = new THREE.MeshLambertMaterial({ color: '#ff4081' });
@@ -371,10 +383,116 @@ for (let step = 0; step < 3; step++) {
   bleacher.position.set(-18.2 - step * 2.2, ((step + 1) * 0.9) / 2, -6); scene.add(bleacher);
 }
 
+// Utilidades de Avatar más realista (esferas + cilindros + cabello + gafas + botas)
+function createSkateMesh() {
+  const sg = new THREE.Group();
+  const boot = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.24, 0.68), new THREE.MeshLambertMaterial({ color: '#ff4081' }));
+  boot.position.set(0, -0.34, 0.1);
+  const wG = new THREE.CylinderGeometry(0.11, 0.11, 0.46, 10); wG.rotateZ(Math.PI / 2);
+  [-0.14, 0.28].forEach(wz => { const wh = new THREE.Mesh(wG, new THREE.MeshLambertMaterial({ color: '#111' })); wh.position.set(0, -0.49, wz); sg.add(wh); });
+  sg.add(boot); sg.visible = false; return sg;
+}
+
+function createAvatar(style, nameText) {
+  const st = style || {};
+  const g = new THREE.Group();
+  const skinMat = new THREE.MeshLambertMaterial({ color: '#f3c6a5' });
+  // Cabeza redondeada con ojos y sonrisa
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.44, 16, 14), skinMat); head.position.y = 2.22;
+  const eyeMat = new THREE.MeshBasicMaterial({ color: '#111' });
+  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), eyeMat); eyeL.position.set(-0.16, 2.28, 0.38);
+  const eyeR = eyeL.clone(); eyeR.position.x = 0.16;
+  const smile = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.05, 0.05), new THREE.MeshBasicMaterial({ color: '#c0392b' })); smile.position.set(0, 2.08, 0.41);
+
+  // Gafas de sol
+  const glasses = new THREE.Group();
+  const gMat = new THREE.MeshLambertMaterial({ color: '#111' });
+  const gL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.15, 0.06), gMat); gL.position.set(-0.16, 2.28, 0.43);
+  const gR = gL.clone(); gR.position.x = 0.16;
+  const gBridge = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.04, 0.04), gMat); gBridge.position.set(0, 2.29, 0.44);
+  glasses.add(gL, gR, gBridge); glasses.visible = !!st.glasses;
+
+  // Cabello
+  const hairMat = new THREE.MeshLambertMaterial({ color: st.hairCol || '#2c1e16' });
+  const hairShort = new THREE.Mesh(new THREE.SphereGeometry(0.47, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+  hairShort.position.y = 2.25;
+  const hairLong = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.85, 12), hairMat);
+  hairLong.position.set(0, 1.98, -0.15);
+  const hairPony = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), hairMat);
+  hairPony.position.set(0, 2.15, -0.48);
+
+  // Gorra
+  const hMat = new THREE.MeshLambertMaterial({ color: st.hat || '#e74c3c' });
+  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.48, 0.24, 16), hMat); hat.position.y = 2.58;
+
+  // Torso, piernas y brazos redondeados
+  const sMat = new THREE.MeshLambertMaterial({ color: st.shirt || '#3498db' });
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.4, 1.0, 14), sMat); torso.position.y = 1.25;
+  const pMat = new THREE.MeshLambertMaterial({ color: st.pants || '#2ecc71' });
+  const lL = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.78, 12), pMat); lL.position.set(-0.22, 0.4, 0);
+  const lR = lL.clone(); lR.position.x = 0.22;
+
+  // Botas
+  const bootMat = new THREE.MeshLambertMaterial({ color: '#3e2723' });
+  const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.46), bootMat); bootL.position.set(0, -0.32, 0.08);
+  const bootR = bootL.clone();
+  lL.add(bootL); lR.add(bootR);
+  bootL.visible = st.boots !== false; bootR.visible = st.boots !== false;
+
+  // Patines
+  const skateL = createSkateMesh(); lL.add(skateL);
+  const skateR = createSkateMesh(); lR.add(skateR);
+
+  const aL = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.13, 0.85, 10), skinMat); aL.position.set(-0.56, 1.22, 0);
+  const aR = aL.clone(); aR.position.x = 0.56;
+
+  g.add(head, eyeL, eyeR, smile, glasses, hairShort, hairLong, hairPony, hat, torso, lL, lR, aL, aR);
+  if (nameText) { const tag = makeNameTag(nameText); tag.position.y = 3.3; g.add(tag); }
+
+  const av = { group: g, shirtMat: sMat, pantsMat: pMat, hatMat: hMat, hairMat, hairShort, hairLong, hairPony, glasses, bootL, bootR, legL: lL, legR: lR, armL: aL, armR: aR, skateL, skateR };
+  applyHair(av, st.hair || 'short');
+  return av;
+}
+function applyHair(av, h) {
+  av.hairShort.visible = (h === 'short' || h === 'long' || h === 'ponytail');
+  av.hairLong.visible = (h === 'long');
+  av.hairPony.visible = (h === 'ponytail');
+}
+
+function createPetMesh(color) {
+  const p = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.55, 1.05), new THREE.MeshLambertMaterial({ color })); body.position.y = 0.45;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.36, 12, 10), new THREE.MeshLambertMaterial({ color })); head.position.set(0, 0.82, 0.55);
+  p.add(body, head); return p;
+}
+
+// ==========================================
+// 👮 POLICÍA CON PERRITO PATRULLANDO LA VÍA
+// ==========================================
+const police = createAvatar({ shirt: '#1a237e', pants: '#0d47a1', hat: '#111', hair: 'short', glasses: true, boots: true }, '👮 Policía');
+police.group.position.set(-22, 0, 10); scene.add(police.group);
+const policeDog = createPetMesh('#795548');
+policeDog.position.set(-22, 0, 11.4); scene.add(policeDog);
+let policeDir = 1, policeWalk = 0;
+
+// ==========================================
+// 🧒 NIÑOS JUGANDO
+// ==========================================
+const kids = [
+  { x: -12, z: 3, s: '#ff4081', p: '#29b6f6', h: '#ffeb3b', n: 'Sofía', hair: 'ponytail' },
+  { x: -8, z: 5, s: '#ff9800', p: '#4caf50', h: '#e53935', n: 'Mateo', hair: 'short' },
+  { x: -4, z: 2, s: '#ab47bc', p: '#ffee58', h: '#fff', n: 'Camila', hair: 'long' }
+].map(k => {
+  const av = createAvatar({ shirt: k.s, pants: k.p, hat: k.h, hair: k.hair, hairCol: '#3e2723', boots: true }, k.n);
+  av.group.scale.set(0.72, 0.72, 0.72);
+  av.group.position.set(k.x, 0, k.z); scene.add(av.group);
+  return { ...av, angle: Math.random() * 6, timer: 50, walkT: Math.random() * 5 };
+});
+
+// Tiendas
 function makeSign(text, bg) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128;
-  const ctx = c.getContext('2d');
-  ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 128);
+  const ctx = c.getContext('2d'); ctx.fillStyle = bg; ctx.fillRect(0, 0, 512, 128);
   ctx.strokeStyle = '#fff'; ctx.lineWidth = 10; ctx.strokeRect(5, 5, 502, 118);
   ctx.fillStyle = '#fff'; ctx.font = 'bold 46px Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillText(text, 256, 64);
@@ -391,40 +509,6 @@ function buildStore(x, z, w, d, h, wallColor, roofColor, signText, signColor) {
   g.position.set(x, 0, z); scene.add(g); return g;
 }
 
-// Patines 3D para cada pie
-function createSkateMesh() {
-  const sg = new THREE.Group();
-  const boot = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.28, 0.72), new THREE.MeshLambertMaterial({ color: '#ff4081' }));
-  boot.position.set(0, -0.34, 0.1);
-  const wheelMat = new THREE.MeshLambertMaterial({ color: '#111111' });
-  const wG = new THREE.CylinderGeometry(0.11, 0.11, 0.5, 10); wG.rotateZ(Math.PI / 2);
-  [-0.14, 0.28].forEach(wz => {
-    const wh = new THREE.Mesh(wG, wheelMat); wh.position.set(0, -0.5, wz); sg.add(wh);
-  });
-  sg.add(boot); sg.visible = false;
-  return sg;
-}
-
-function createAvatar(sc, pc, hc, nameText) {
-  const g = new THREE.Group();
-  const h = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.8, 0.8), new THREE.MeshLambertMaterial({ color: '#f1c40f' })); h.position.y = 2.1;
-  const hMat = new THREE.MeshLambertMaterial({ color: hc });
-  const ht = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.35, 0.88), hMat); ht.position.y = 2.55;
-  const sMat = new THREE.MeshLambertMaterial({ color: sc });
-  const t = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.0, 0.5), sMat); t.position.y = 1.2;
-  const pMat = new THREE.MeshLambertMaterial({ color: pc });
-  const lL = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.75, 0.45), pMat); lL.position.set(-0.24, 0.37, 0);
-  const lR = lL.clone(); lR.position.x = 0.24;
-  const skateL = createSkateMesh(); lL.add(skateL);
-  const skateR = createSkateMesh(); lR.add(skateR);
-  const aL = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.9, 0.35), new THREE.MeshLambertMaterial({ color: '#f1c40f' })); aL.position.set(-0.68, 1.2, 0);
-  const aR = aL.clone(); aR.position.x = 0.68;
-  g.add(h, ht, t, lL, lR, aL, aR);
-  if (nameText) { const tag = makeNameTag(nameText); tag.position.y = 3.25; g.add(tag); }
-  return { group: g, shirtMat: sMat, pantsMat: pMat, hatMat: hMat, legL: lL, legR: lR, armL: aL, armR: aR, skateL, skateR };
-}
-
-// Tiendas
 const superM = buildStore(-28, 20, 14, 12, 6, '#fefefe', '#2ecc71', 'SUPERMERCADO', '#27ae60');
 const prodColors = ['#e74c3c', '#f1c40f', '#3498db', '#9b59b6', '#ff9800', '#2ecc71'];
 for (let sx of [-4.2, -1.2, 1.8]) {
@@ -434,24 +518,10 @@ for (let sx of [-4.2, -1.2, 1.8]) {
     box.position.set(sx, py, pz); superM.add(box);
   }
 }
-superM.add(createAvatar('#27ae60', '#2c3e50', '#fff', 'Cajero').group).position.set(4.5, 0.1, 2.0);
-
-function createPetMesh(color) {
-  const p = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 1.1), new THREE.MeshLambertMaterial({ color })); body.position.y = 0.5;
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.6, 0.6), new THREE.MeshLambertMaterial({ color })); head.position.set(0, 0.9, 0.6);
-  p.add(body, head); return p;
-}
 const petS = buildStore(28, 20, 14, 12, 6, '#fff3e0', '#ff9800', 'MASCOTAS', '#e65100');
 const d1 = createPetMesh('#d2691e'); d1.position.set(-4, 0.2, -2); petS.add(d1);
 const d2 = createPetMesh('#f5f5f5'); d2.position.set(-1.5, 0.2, -2); petS.add(d2);
-
 const sportS = buildStore(-28, -8, 14, 12, 6, '#e3f2fd', '#1976d2', 'DEPORTES', '#0d47a1');
-[-3.5, 0, 3.5].forEach(sx => {
-  const stand = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.8, 1.6), new THREE.MeshLambertMaterial({ color: '#263238' })); stand.position.set(sx, 0.4, -2); sportS.add(stand);
-  const b = new THREE.Mesh(new THREE.SphereGeometry(0.55, 14, 14), new THREE.MeshLambertMaterial({ color: sx === 0 ? '#f1c40f' : '#ff5722' })); b.position.set(sx, 1.35, -2); sportS.add(b);
-});
-
 const cineS = buildStore(28, -8, 16, 13, 6.5, '#2c2c54', '#c0392b', 'CINE ÑEÑE', '#8e44ad');
 const movieCanvas = document.createElement('canvas'); movieCanvas.width = 512; movieCanvas.height = 256;
 const mCtx = movieCanvas.getContext('2d'); const movieTex = new THREE.CanvasTexture(movieCanvas); let movieMode = 0;
@@ -470,8 +540,7 @@ for (let rz of [-2, 0.8]) for (let rx of [-4, 0, 4]) {
   const seat = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.1, 1.2), new THREE.MeshLambertMaterial({ color: '#b33939' })); seat.position.set(rx, 0.6, rz); cineS.add(seat);
 }
 
-let ctxAction = null;
-const enterBtn = document.getElementById('enter-btn');
+let ctxAction = null; const enterBtn = document.getElementById('enter-btn');
 const SHOPS = [
   { name: '🛒 Supermercado', x: -28, z: 24, items: [
     { label: '🌽 Vender 1 Maíz (+$15)', price: 0, action: () => { if (invCorn < 1) return showMsg('No tienes maíz'); invCorn--; updateInv(); addMoney(15); showMsg('💰 +$15'); } },
@@ -506,20 +575,28 @@ function openShopObj(s) {
   });
   openModal('shopModal');
 }
-
 const myPets = [];
-function spawnPet(color, msg) {
-  const p = createPetMesh(color); p.position.set(player.position.x + 2, 0, player.position.z + 2);
-  scene.add(p); myPets.push(p); showMsg(msg);
-}
+function spawnPet(color, msg) { const p = createPetMesh(color); p.position.set(player.position.x + 2, 0, player.position.z + 2); scene.add(p); myPets.push(p); showMsg(msg); }
 function openModal(id) { closeModals(); document.getElementById(id).style.display = 'block'; }
 function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
 function tp(x, z) { player.position.set(x, 0, z); closeModals(); }
 
-// Mi Avatar y multijugador
-const me = createAvatar(myColors.shirt, myColors.pants, myColors.hat, playerName);
-const player = me.group; const { shirtMat, pantsMat, hatMat, legL, legR, armL, armR, skateL, skateR } = me;
-player.position.set(0, 0, 8); scene.add(player);
+// Mi Avatar + Multijugador
+const me = createAvatar(myStyle, playerName);
+const player = me.group;
+player.position.set(0, 0, 14); scene.add(player);
+
+function setHair(h) { myStyle.hair = h; applyHair(me, h); sendMyPos(); }
+function toggleGlasses() { myStyle.glasses = !myStyle.glasses; me.glasses.visible = myStyle.glasses; sendMyPos(); }
+function toggleBoots() { myStyle.boots = !myStyle.boots; me.bootL.visible = myStyle.boots; me.bootR.visible = myStyle.boots; sendMyPos(); }
+function setCloth(part, col) {
+  myStyle[part] = col;
+  if (part === 'shirt') me.shirtMat.color.set(col);
+  if (part === 'pants') me.pantsMat.color.set(col);
+  if (part === 'hat') me.hatMat.color.set(col);
+  if (part === 'hairCol') me.hairMat.color.set(col);
+  sendMyPos();
+}
 
 const remotePlayers = {};
 function sendMyPos() {
@@ -527,7 +604,7 @@ function sendMyPos() {
   db.ref('players/' + myId).set({
     name: playerName, x: Number(player.position.x.toFixed(2)), y: Number(player.position.y.toFixed(2)),
     z: Number(player.position.z.toFixed(2)), ry: Number(player.rotation.y.toFixed(2)),
-    shirt: myColors.shirt, pants: myColors.pants, hat: myColors.hat, skates: hasSkates, ts: Date.now()
+    ...myStyle, skates: hasSkates, ts: Date.now()
   });
 }
 setInterval(sendMyPos, 150);
@@ -540,15 +617,15 @@ db.ref('players').on('value', snap => {
     if (id === myId) continue;
     const p = data[id];
     if (!remotePlayers[id]) {
-      const av = createAvatar(p.shirt || '#e91e63', p.pants || '#34495e', p.hat || '#fff', p.name || 'Jugador');
-      scene.add(av.group); remotePlayers[id] = av;
+      const av = createAvatar(p, p.name || 'Jugador'); scene.add(av.group); remotePlayers[id] = av;
     } else {
-      remotePlayers[id].shirtMat.color.set(p.shirt || '#e91e63');
-      remotePlayers[id].pantsMat.color.set(p.pants || '#34495e');
-      remotePlayers[id].hatMat.color.set(p.hat || '#fff');
+      const av = remotePlayers[id];
+      av.shirtMat.color.set(p.shirt || '#3498db'); av.pantsMat.color.set(p.pants || '#2ecc71');
+      av.hatMat.color.set(p.hat || '#e74c3c'); av.hairMat.color.set(p.hairCol || '#2c1e16');
+      applyHair(av, p.hair || 'short'); av.glasses.visible = !!p.glasses;
+      av.bootL.visible = p.boots !== false; av.bootR.visible = p.boots !== false;
     }
-    remotePlayers[id].skateL.visible = !!p.skates;
-    remotePlayers[id].skateR.visible = !!p.skates;
+    remotePlayers[id].skateL.visible = !!p.skates; remotePlayers[id].skateR.visible = !!p.skates;
     remotePlayers[id].group.position.set(p.x || 0, p.y || 0, p.z || 0);
     remotePlayers[id].group.rotation.y = p.ry || 0;
   }
@@ -582,24 +659,13 @@ renderer.domElement.addEventListener('pointerdown', e => {
     const hits = raycaster.intersectObjects([ground, ...placedMeshes], false);
     if (hits.length > 0) {
       const hit = hits[0], pos = hit.point.clone().add(hit.face.normal.clone().multiplyScalar(0.5));
-      const x = Math.round(pos.x), y = Math.max(0.5, Math.floor(pos.y) + 0.5), z = Math.round(pos.z);
-      db.ref('blocks/' + blockKey(x, y, z)).set({ x, y, z, color: selColor });
+      db.ref('blocks/' + blockKey(Math.round(pos.x), Math.max(0.5, Math.floor(pos.y) + 0.5), Math.round(pos.z))).set({ x: Math.round(pos.x), y: Math.max(0.5, Math.floor(pos.y) + 0.5), z: Math.round(pos.z), color: selColor });
       addMoney(10); showMsg('🔨 +$10');
     }
   }
 });
 
-function showMsg(t) {
-  const m = document.getElementById('msg'); m.textContent = t; m.style.display = 'block';
-  clearTimeout(window._mt); window._mt = setTimeout(() => m.style.display = 'none', 1500);
-}
-function setCloth(part, col) {
-  myColors[part] = col;
-  if (part === 'shirt') shirtMat.color.set(col);
-  if (part === 'pants') pantsMat.color.set(col);
-  if (part === 'hat') hatMat.color.set(col);
-  sendMyPos();
-}
+function showMsg(t) { const m = document.getElementById('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(window._mt); window._mt = setTimeout(() => m.style.display = 'none', 1500); }
 let gymTimer = 0; function doGym() { gymTimer = 90; showMsg('💪 ¡Entrenando!'); }
 let audioCtx = null, musicTimer = null;
 function toggleMusic() {
@@ -633,6 +699,26 @@ function animate() {
   requestAnimationFrame(animate);
   worldT += 0.02; drawMovieFrame(worldT);
 
+  // Policía patrullando la vía con su perrito
+  police.group.position.x += policeDir * 0.07;
+  if (police.group.position.x > 34) policeDir = -1;
+  if (police.group.position.x < -34) policeDir = 1;
+  police.group.rotation.y = policeDir > 0 ? Math.PI / 2 : -Math.PI / 2;
+  policeWalk += 0.16;
+  police.legL.rotation.x = Math.sin(policeWalk) * 0.5; police.legR.rotation.x = -Math.sin(policeWalk) * 0.5;
+  policeDog.position.x = police.group.position.x - policeDir * 1.6;
+  policeDog.rotation.y = police.group.rotation.y;
+
+  // Niños jugando
+  kids.forEach(k => {
+    if (--k.timer <= 0) { k.angle = Math.random() * Math.PI * 2; k.timer = 45 + Math.random() * 55; }
+    k.group.rotation.y = k.angle;
+    k.group.position.x += Math.sin(k.angle) * 0.07; k.group.position.z += Math.cos(k.angle) * 0.07;
+    if (Math.hypot(k.group.position.x + 8, k.group.position.z - 3) > 8) k.angle += Math.PI;
+    k.walkT += 0.25; k.legL.rotation.x = Math.sin(k.walkT) * 0.65; k.legR.rotation.x = -Math.sin(k.walkT) * 0.65;
+    k.group.position.y = Math.abs(Math.sin(k.walkT)) * 0.18;
+  });
+
   butterflies.forEach(bf => {
     const u = bf.userData; u.angle += Math.sin(worldT * 2 + u.phase) * 0.04;
     bf.position.x += Math.cos(u.angle) * 0.03; bf.position.z += Math.sin(u.angle) * 0.03;
@@ -641,8 +727,7 @@ function animate() {
     const flap = Math.sin(worldT * 12 + u.phase) * 0.9; u.wL.rotation.y = flap; u.wR.rotation.y = -flap;
   });
   birds.forEach(bd => {
-    const u = bd.userData; bd.position.x += u.speed;
-    if (bd.position.x > 25) bd.position.x = -25;
+    const u = bd.userData; bd.position.x += u.speed; if (bd.position.x > 25) bd.position.x = -25;
     const flap = Math.sin(worldT * 6 + u.phase) * 0.55; u.wL.rotation.z = flap; u.wR.rotation.z = -flap;
   });
 
@@ -655,8 +740,8 @@ function animate() {
     const ang = Math.atan2(mx, mz); player.rotation.y = ang;
     player.position.x = Math.max(-145, Math.min(145, player.position.x + Math.sin(ang) * curSpeed));
     player.position.z = Math.max(-145, Math.min(145, player.position.z + Math.cos(ang) * curSpeed));
-    walkT += 0.2; legL.rotation.x = Math.sin(walkT) * 0.6; legR.rotation.x = -Math.sin(walkT) * 0.6;
-  } else { legL.rotation.x = 0; legR.rotation.x = 0; }
+    walkT += 0.2; me.legL.rotation.x = Math.sin(walkT) * 0.6; me.legR.rotation.x = -Math.sin(walkT) * 0.6;
+  } else { me.legL.rotation.x = 0; me.legR.rotation.x = 0; }
 
   myPets.forEach((p, idx) => {
     const target = new THREE.Vector3(player.position.x - (idx + 1) * 1.6, 0, player.position.z - (idx + 1) * 1.2);
@@ -665,29 +750,14 @@ function animate() {
 
   ctxAction = null; enterBtn.style.display = 'none';
   if (Math.hypot(player.position.x + 10.5, player.position.z - 22) < 5.5) {
-    enterBtn.textContent = hasSkates ? '👟 QUITAR PATINES' : '🛼 PONERSE PATINES';
-    enterBtn.style.display = 'block';
-    ctxAction = () => {
-      hasSkates = !hasSkates;
-      skateL.visible = hasSkates;
-      skateR.visible = hasSkates;
-      sendMyPos();
-      showMsg(hasSkates ? '🛼 ¡Patines puestos!' : '👟 Patines guardados');
-    };
+    enterBtn.textContent = hasSkates ? '👟 QUITAR PATINES' : '🛼 PONERSE PATINES'; enterBtn.style.display = 'block';
+    ctxAction = () => { hasSkates = !hasSkates; me.skateL.visible = hasSkates; me.skateR.visible = hasSkates; sendMyPos(); showMsg(hasSkates ? '🛼 ¡Patines puestos!' : '👟 Patines guardados'); };
   } else if (Math.hypot(player.position.x + 14, player.position.z + 46) < 5.5) {
-    enterBtn.textContent = '🚜 COSECHAR CON TRACTOMULA';
-    enterBtn.style.display = 'block';
+    enterBtn.textContent = '🚜 COSECHAR CON TRACTOMULA'; enterBtn.style.display = 'block';
     ctxAction = () => {
       let c = 0;
-      PLOTS.forEach(p => {
-        const st = plotMeshes[p.id].data;
-        if (st && (Date.now() - st.ts) >= 20000) {
-          if (st.type === 'corn') invCorn++; else invBerry++;
-          db.ref('farm/' + p.id).remove(); c++;
-        }
-      });
-      updateInv();
-      showMsg(c > 0 ? `🚜 ¡La tractomula recogió ${c} cosechas!` : 'Aún no hay cosechas listas');
+      PLOTS.forEach(p => { const st = plotMeshes[p.id].data; if (st && (Date.now() - st.ts) >= 20000) { if (st.type === 'corn') invCorn++; else invBerry++; db.ref('farm/' + p.id).remove(); c++; } });
+      updateInv(); showMsg(c > 0 ? `🚜 ¡La tractomula recogió ${c} cosechas!` : 'Aún no hay cosechas listas');
     };
   } else {
     for (let p of PLOTS) {
@@ -695,34 +765,19 @@ function animate() {
         const st = plotMeshes[p.id].data;
         if (!st) {
           enterBtn.textContent = '🌱 SEMBRAR MAÍZ / FRESA'; enterBtn.style.display = 'block';
-          ctxAction = () => {
-            const type = Math.random() > 0.5 ? 'corn' : 'berry';
-            db.ref('farm/' + p.id).set({ type, ts: Date.now() });
-            showMsg(type === 'corn' ? '🌽 Sembraste Maíz (20s)' : '🍓 Sembraste Fresa (20s)');
-          };
+          ctxAction = () => { const type = Math.random() > 0.5 ? 'corn' : 'berry'; db.ref('farm/' + p.id).set({ type, ts: Date.now() }); showMsg(type === 'corn' ? '🌽 Sembraste Maíz (20s)' : '🍓 Sembraste Fresa (20s)'); };
         } else if ((Date.now() - st.ts) >= 20000) {
           enterBtn.textContent = st.type === 'corn' ? '🌽 COSECHAR MAÍZ' : '🍓 COSECHAR FRESA'; enterBtn.style.display = 'block';
-          ctxAction = () => {
-            if (st.type === 'corn') invCorn++; else invBerry++;
-            updateInv(); db.ref('farm/' + p.id).remove();
-            showMsg('🎉 ¡Cosechado! Llévalo al Supermercado');
-          };
+          ctxAction = () => { if (st.type === 'corn') invCorn++; else invBerry++; updateInv(); db.ref('farm/' + p.id).remove(); showMsg('🎉 ¡Cosechado! Llévalo al Supermercado'); };
         } else { enterBtn.textContent = '⏳ CRECIENDO...'; enterBtn.style.display = 'block'; }
         break;
       }
     }
-    if (!ctxAction) {
-      for (let s of SHOPS) {
-        if (Math.hypot(player.position.x - s.x, player.position.z - s.z) < 10) {
-          enterBtn.textContent = `🛍️ COMPRAR EN ${s.name.toUpperCase()}`; enterBtn.style.display = 'block';
-          ctxAction = () => openShopObj(s); break;
-        }
-      }
-    }
+    if (!ctxAction) for (let s of SHOPS) if (Math.hypot(player.position.x - s.x, player.position.z - s.z) < 10) { enterBtn.textContent = `🛍️ COMPRAR EN ${s.name.toUpperCase()}`; enterBtn.style.display = 'block'; ctxAction = () => openShopObj(s); break; }
   }
 
-  if (gymTimer > 0) { gymTimer--; armL.rotation.x = -2.2 + Math.sin(gymTimer * 0.35) * 0.8; armR.rotation.x = armL.rotation.x; }
-  else { armL.rotation.x = moving ? -Math.sin(walkT) * 0.5 : 0; armR.rotation.x = moving ? Math.sin(walkT) * 0.5 : 0; }
+  if (gymTimer > 0) { gymTimer--; me.armL.rotation.x = -2.2 + Math.sin(gymTimer * 0.35) * 0.8; me.armR.rotation.x = me.armL.rotation.x; }
+  else { me.armL.rotation.x = moving ? -Math.sin(walkT) * 0.5 : 0; me.armR.rotation.x = moving ? Math.sin(walkT) * 0.5 : 0; }
 
   vy -= 0.015; player.position.y += vy;
   const baseH = hasSkates ? 0.14 : 0;
@@ -734,21 +789,13 @@ function animate() {
   }
   ball.position.add(ballVel); ballVel.multiplyScalar(0.96);
 
-  if (topView) {
-    camera.position.lerp(new THREE.Vector3(0, 88, 22), 0.08);
-    camera.lookAt(0, 0, -8);
-  } else {
-    camera.position.lerp(new THREE.Vector3(player.position.x, player.position.y + 6.5, player.position.z + 11), 0.1);
-    camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z);
-  }
+  if (topView) { camera.position.lerp(new THREE.Vector3(0, 88, 22), 0.08); camera.lookAt(0, 0, -8); }
+  else { camera.position.lerp(new THREE.Vector3(player.position.x, player.position.y + 6.5, player.position.z + 11), 0.1); camera.lookAt(player.position.x, player.position.y + 1.5, player.position.z); }
   renderer.render(scene, camera);
 }
 animate();
 
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 </script>
 </body>
 </html>
