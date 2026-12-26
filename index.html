@@ -43,15 +43,15 @@
   .mode-btn.break-mode { background: #e74c3c; }
   #joystick { position: fixed; bottom: 68px; left: 16px; width: 104px; height: 104px; background: rgba(255,255,255,0.25); border: 2px solid rgba(255,255,255,0.7); border-radius: 50%; z-index: 10; }
   #stick { position: absolute; top: 27px; left: 27px; width: 50px; height: 50px; background: rgba(255,255,255,0.85); border-radius: 50%; pointer-events: none; }
-  #actions { position: fixed; bottom: 68px; right: 14px; display: flex; flex-direction: column; gap: 7px; z-index: 10; }
-  .act { width: 102px; height: 38px; border-radius: 20px; border: 2px solid #fff; color: #fff; font-weight: bold; font-size: 11px; background: rgba(46,204,113,0.92); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #actions { position: fixed; bottom: 68px; right: 14px; display: flex; flex-direction: column; gap: 6px; z-index: 10; }
+  .act { width: 104px; height: 36px; border-radius: 20px; border: 2px solid #fff; color: #fff; font-weight: bold; font-size: 11px; background: rgba(46,204,113,0.92); display: flex; align-items: center; justify-content: center; cursor: pointer; }
   #shootBtn { display: none; background: #263238; border-color: #ffeb3b; }
-  #enter-btn { display: none; position: fixed; bottom: 185px; left: 50%; transform: translateX(-50%); background: #ff5722; color: #fff; border: 3px solid #fff; border-radius: 24px; padding: 10px 18px; font-weight: bold; font-size: 13px; z-index: 25; cursor: pointer; }
+  #enter-btn { display: none; position: fixed; bottom: 195px; left: 50%; transform: translateX(-50%); background: #ff5722; color: #fff; border: 3px solid #fff; border-radius: 24px; padding: 10px 18px; font-weight: bold; font-size: 13px; z-index: 25; cursor: pointer; }
   #exit-veh { display: none; position: fixed; bottom: 170px; right: 14px; background: #e74c3c; color: #fff; border: 2px solid #fff; border-radius: 20px; padding: 8px 14px; font-weight: bold; font-size: 12px; z-index: 25; cursor: pointer; }
-  .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border: 3px solid #000; border-radius: 16px; padding: 16px; z-index: 35; width: 310px; max-height: 82vh; overflow-y: auto; text-align: center; }
+  .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border: 3px solid #000; border-radius: 16px; padding: 16px; z-index: 35; width: 315px; max-height: 82vh; overflow-y: auto; text-align: center; }
   .modal h3 { margin: 0 0 8px; }
-  .shop-item { display: flex; justify-content: space-between; align-items: center; background: #f3f4f6; padding: 8px 10px; border-radius: 10px; margin: 6px 0; font-size: 12px; font-weight: bold; }
-  .buy-btn { background: #2ecc71; color: #fff; border: 2px solid #000; border-radius: 8px; padding: 5px 10px; font-weight: bold; cursor: pointer; }
+  .shop-item { display: flex; justify-content: space-between; align-items: center; background: #f3f4f6; padding: 8px 10px; border-radius: 10px; margin: 6px 0; font-size: 12px; font-weight: bold; text-align: left; }
+  .buy-btn { background: #2ecc71; color: #fff; border: 2px solid #000; border-radius: 8px; padding: 5px 10px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
   .row { display: flex; justify-content: center; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
   .col { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #000; cursor: pointer; }
   .opt-btn { background: #eee; border: 2px solid #333; border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: bold; cursor: pointer; }
@@ -66,7 +66,7 @@
 <div id="loginScreen">
   <div class="login-box">
     <h2>🌍 El Mundo de Ñeñe</h2>
-    <p style="margin:4px 0;font-size:13px;color:#555;">Edición Realista Online</p>
+    <p style="margin:4px 0;font-size:13px;color:#555;">Edición Realista + Zombis</p>
     <input id="playerNameInput" type="text" maxlength="16" value="Lady">
     <button onclick="startGame()">▶ ENTRAR AL JUEGO</button>
   </div>
@@ -80,7 +80,7 @@
     <button id="dayBtn" class="btn-top" onclick="cycleTimeOfDay()">🌞 Mañana</button>
     <button id="camBtn" class="btn-top" onclick="toggleTopView()">🦅 Mapa</button>
     <button class="btn-top" onclick="openModal('mapModal')">🗺️ Ir</button>
-    <button class="btn-top" onclick="openWardrobe()">👕 Ropa</button>
+    <button class="btn-top" onclick="openWardrobe()">👕 Ropa / Skins</button>
     <button class="btn-top" onclick="openModal('discoModal')">🪩 Disco</button>
   </div>
 </div>
@@ -159,7 +159,7 @@
 </div>
 
 <div id="wardrobe" class="modal">
-  <h3>🎨 Ropa y Armario</h3>
+  <h3>🎨 Ropa, Base y Skins</h3>
   <div class="row">
     <button class="opt-btn" onclick="toggleHat()">🧢 Gorro</button>
     <button class="opt-btn" onclick="toggleJacket()">🧥 Chaqueta</button>
@@ -167,17 +167,10 @@
     <button class="opt-btn" onclick="toggleBoots()">🥾 Botas</button>
   </div>
   <div class="row">
-    <div class="col" style="background:#1a1a1a" onclick="setCloth('jacketCol','#1a1a1a')"></div>
-    <div class="col" style="background:#c0392b" onclick="setCloth('jacketCol','#c0392b')"></div>
-    <div class="col" style="background:#2980b9" onclick="setCloth('jacketCol','#2980b9')"></div>
-    <div class="col" style="background:#8e44ad" onclick="setCloth('jacketCol','#8e44ad')"></div>
-    <div class="col" style="background:#e67e22" onclick="setCloth('jacketCol','#e67e22')"></div>
-  </div>
-  <div class="row">
     <button class="opt-btn" onclick="setHair('none')">Sin</button>
-    <button class="opt-btn" onclick="setHair('short')">Corto</button>
-    <button class="opt-btn" onclick="setHair('long')">Largo</button>
-    <button class="opt-btn" onclick="setHair('ponytail')">Cola</button>
+    <button class="opt-btn" onclick="setHair('short')">👨 Corto</button>
+    <button class="opt-btn" onclick="setHair('long')">👧 Largo</button>
+    <button class="opt-btn" onclick="setHair('ponytail')">👧 Cola</button>
   </div>
   <div class="row">
     <div class="col" style="background:#3498db" onclick="setCloth('shirt','#3498db')"></div>
@@ -187,6 +180,9 @@
     <div class="col" style="background:#9b59b6" onclick="setCloth('shirt','#9b59b6')"></div>
   </div>
   <hr>
+  <h4 style="margin:6px 0">⭐ Skins Especiales ($3,500 - $8,000)</h4>
+  <div id="skinShopList"></div>
+  <hr>
   <h4 style="margin:6px 0">🎒 Mi Galería / Armario</h4>
   <div id="closetList" style="font-size:12px;"></div>
   <button class="btn-top" style="margin-top:8px" onclick="closeModals()">Cerrar</button>
@@ -195,6 +191,7 @@
 <div id="joystick"><div id="stick"></div></div>
 <div id="actions">
   <div id="shootBtn" class="act" ontouchstart="shoot()" onclick="shoot()">🔫 DISPARAR</div>
+  <div class="act" style="background:#795548" ontouchstart="swingStick()" onclick="swingStick()">🪵 PALO</div>
   <div class="act" style="background:#e53935" ontouchstart="punch()" onclick="punch()">🥊 PELEAR</div>
   <div class="act" style="background:#9c27b0" onclick="camYaw += Math.PI/2">GIRAR</div>
   <div class="act" ontouchstart="jump()" onclick="jump()">SALTAR</div>
@@ -212,7 +209,7 @@ const db = firebase.database();
 let myId = localStorage.getItem('nene_uid');
 if (!myId) { myId = 'p_' + Math.random().toString(36).slice(2, 10); localStorage.setItem('nene_uid', myId); }
 let playerName = localStorage.getItem('nene_name') || 'Lady';
-let money = parseInt(localStorage.getItem('nene_money') || '100', 10);
+let money = parseFloat(localStorage.getItem('nene_money') || '100');
 let invCorn = parseInt(localStorage.getItem('nene_corn') || '0', 10);
 let invBerry = parseInt(localStorage.getItem('nene_berry') || '0', 10);
 let moveSpeed = parseFloat(localStorage.getItem('nene_speed') || '0.48');
@@ -220,8 +217,9 @@ if (moveSpeed < 0.48) { moveSpeed = 0.48; localStorage.setItem('nene_speed', '0.
 let hasSkates = localStorage.getItem('nene_skates') === 'true';
 let ownedMotos = JSON.parse(localStorage.getItem('nene_motos') || '[]');
 let ownedCars = JSON.parse(localStorage.getItem('nene_cars') || '[]');
+let ownedSkins = JSON.parse(localStorage.getItem('nene_skins') || '[]');
 let ownedGun = localStorage.getItem('nene_gun') || '';
-let myStyle = JSON.parse(localStorage.getItem('nene_style') || 'null') || { shirt: '#3498db', pants: '#2ecc71', hat: '#e74c3c', showHat: false, hair: 'short', hairCol: '#2c1e16', glasses: false, boots: true, jacket: false, jacketCol: '#1a1a1a' };
+let myStyle = JSON.parse(localStorage.getItem('nene_style') || 'null') || { shirt: '#3498db', pants: '#2ecc71', hat: '#e74c3c', showHat: false, hair: 'short', hairCol: '#2c1e16', glasses: false, boots: true, jacket: false, jacketCol: '#1a1a1a', skinId: '' };
 let savedPos = JSON.parse(localStorage.getItem('nene_pos') || 'null') || { x: 0, z: 14 };
 let savedPets = JSON.parse(localStorage.getItem('nene_pets') || '[]');
 let topView = false, buildMode = 'place', gameStarted = false, ridingVehicle = null, myCoasterSeat = -1, isNight = false;
@@ -229,16 +227,22 @@ let timePhase = 0;
 let pendingInvite = null, lastHorrorScare = 0, horrorKeyReady = true, sittingAtBazar = false, activeBikeIdx = -1;
 let parkedMotoId = localStorage.getItem('nene_parked_moto') || '';
 let parkedCarId = localStorage.getItem('nene_parked_car') || '';
-let punchTimer = 0, caveChestReady = true, lastWolfBite = 0;
+let punchTimer = 0, stickTimer = 0, caveChestReady = true, lastWolfBite = 0, lastZombieBite = 0;
+
+// SKINS COMPRABLES ($3,500 a $8,000)
+const SPECIAL_SKINS = [
+  { id: 'boy_sport', name: 'Chico Deportivo (Azul/Naranja)', price: 3500, shirt: '#1c2e4a', pants: '#1a237e', jacket: true, jacketCol: '#ff6d00', hair: 'short', hairCol: '#5d4037', showHat: true, hat: '#ff6d00', glasses: false },
+  { id: 'girl_sport', name: 'Chica Deportiva (Turquesa/Arco)', price: 4500, shirt: '#00838f', pants: '#0d47a1', jacket: true, jacketCol: '#eceff1', hair: 'ponytail', hairCol: '#6d4c41', showHat: true, hat: '#00acc1', glasses: false },
+  { id: 'girl_armor', name: 'Guerrera Armadura (Blanco/Turquesa)', price: 6500, shirt: '#cfd8dc', pants: '#eceff1', jacket: true, jacketCol: '#00838f', hair: 'ponytail', hairCol: '#6d4c41', showHat: true, hat: '#00bcd4', glasses: false },
+  { id: 'mecha', name: 'Soldado Mecha (Gris Completo)', price: 8000, shirt: '#78909c', pants: '#546e7a', jacket: true, jacketCol: '#90a4ae', hair: 'none', hairCol: '#37474f', showHat: true, hat: '#607d8b', glasses: true }
+];
 
 // SISTEMA POLICIAL / CÁRCEL
 let policeState = 'patrol';
 let inJail = false;
 const bullets = [];
 
-function updateGunUI() {
-  document.getElementById('shootBtn').style.display = ownedGun ? 'flex' : 'none';
-}
+function updateGunUI() { document.getElementById('shootBtn').style.display = ownedGun ? 'flex' : 'none'; }
 updateGunUI();
 
 // EMOCIONES
@@ -275,10 +279,11 @@ function toggleChat() {
   document.getElementById('chatToggleBtn').classList.toggle('active', cb.classList.contains('open'));
 }
 function syncUserProfile() {
-  db.ref('users/' + myId).update({ name: playerName, money, invCorn, invBerry, moveSpeed, hasSkates, style: myStyle, pets: savedPets, ownedMotos, ownedCars, ownedGun });
+  db.ref('users/' + myId).update({ name: playerName, money, invCorn, invBerry, moveSpeed, hasSkates, style: myStyle, pets: savedPets, ownedMotos, ownedCars, ownedSkins, ownedGun });
 }
+function formatMoney(v) { return Number.isInteger(v) ? String(v) : v.toFixed(1); }
 document.getElementById('playerNameInput').value = playerName;
-document.getElementById('money').textContent = money;
+document.getElementById('money').textContent = formatMoney(money);
 document.getElementById('invCorn').textContent = invCorn;
 document.getElementById('invBerry').textContent = invBerry;
 function saveStyle() { localStorage.setItem('nene_style', JSON.stringify(myStyle)); syncUserProfile(); }
@@ -422,8 +427,8 @@ setInterval(() => { applyTimeOfDay(timePhase + 1); }, 30 * 60 * 1000);
 
 function toggleTopView() { topView = !topView; const b = document.getElementById('camBtn'); b.classList.toggle('active', topView); b.textContent = topView ? '🎮 Normal' : '🦅 Mapa'; }
 function updateInv() { document.getElementById('invCorn').textContent = invCorn; document.getElementById('invBerry').textContent = invBerry; localStorage.setItem('nene_corn', String(invCorn)); localStorage.setItem('nene_berry', String(invBerry)); syncUserProfile(); }
-function addMoney(amt) { money = Math.max(0, money + amt); document.getElementById('money').textContent = money; localStorage.setItem('nene_money', String(money)); syncUserProfile(); }
-function toggleBuildMode() { const b = document.getElementById('modeBtn'); if (buildMode === 'place') { buildMode = 'break'; b.textContent = '⛏️ ROMPER'; b.classList.add('break-mode'); } else { buildMode = 'place'; b.textContent = '🔨 PONER'; b.classList.remove('break-mode'); } }
+function addMoney(amt) { money = Math.max(0, Math.round((money + amt) * 10) / 10); document.getElementById('money').textContent = formatMoney(money); localStorage.setItem('nene_money', String(money)); syncUserProfile(); }
+function toggleBuildMode() { const b = document.getElementById('modeBtn'); if (buildMode === 'place') { buildMode = 'break'; b.textContent = '⛏️ ROMPER ($1)'; b.classList.add('break-mode'); } else { buildMode = 'place'; b.textContent = '🔨 PONER'; b.classList.remove('break-mode'); } }
 function makeNameTag(text, bg = 'rgba(0,0,0,0.68)') {
   const c = document.createElement('canvas'); c.width = 256; c.height = 64;
   const ctx = c.getContext('2d'); ctx.fillStyle = bg; ctx.fillRect(4, 8, 248, 48);
@@ -433,13 +438,10 @@ function makeNameTag(text, bg = 'rgba(0,0,0,0.68)') {
 function setAvatarSpeech(av, text, bg = 'rgba(25,118,210,0.92)') {
   if (av.speechSprite) { av.group.remove(av.speechSprite); av.speechSprite = null; }
   if (!text) return;
-  const sp = makeNameTag(text, bg);
-  sp.position.y = 4.2; av.group.add(sp); av.speechSprite = sp;
+  const sp = makeNameTag(text, bg); sp.position.y = 4.2; av.group.add(sp); av.speechSprite = sp;
 }
 function flashNpcEmotion(av, text, bg = 'rgba(0,0,0,0.8)', ms = 4000) {
-  setAvatarSpeech(av, text, bg);
-  clearTimeout(av._emoT);
-  av._emoT = setTimeout(() => setAvatarSpeech(av, null), ms);
+  setAvatarSpeech(av, text, bg); clearTimeout(av._emoT); av._emoT = setTimeout(() => setAvatarSpeech(av, null), ms);
 }
 function startGame() {
   playerName = document.getElementById('playerNameInput').value.trim() || 'Lady';
@@ -491,31 +493,34 @@ const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 52
 const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
-// ⛰️ MONTAÑAS SÓLIDAS
 const MOUNTAINS = [
   { x: -108, z: -22, r: 18, h: 22 }, { x: -124, z: -8, r: 22, h: 28 },
   { x: -116, z: 12, r: 16, h: 20 }, { x: -102, z: -48, r: 14, h: 18 }
 ];
 const blockMap = {}, placedMeshes = [], wallBoxes = [];
 function addWallBox(cx, cz, w, d) { wallBoxes.push({ minX: cx - w/2 - 0.55, maxX: cx + w/2 + 0.55, minZ: cz - d/2 - 0.55, maxZ: cz + d/2 + 0.55 }); }
+function hasBlockUnder(nx, nz) {
+  for (let b of placedMeshes) { if (Math.abs(nx - b.position.x) < 0.95 && Math.abs(nz - b.position.z) < 0.95) return true; }
+  return false;
+}
 function getGroundHeightAt(x, z, currentY) {
   let maxH = hasSkates ? 0.14 : 0;
-  for (let b of placedMeshes) { if (Math.abs(x - b.position.x) < 0.7 && Math.abs(z - b.position.z) < 0.7) { const top = b.position.y + 0.5; if (top <= currentY + 0.65 && top > maxH) maxH = top; } }
+  for (let b of placedMeshes) {
+    if (Math.abs(x - b.position.x) < 0.85 && Math.abs(z - b.position.z) < 0.85) {
+      const top = b.position.y + 0.5;
+      if (top <= currentY + 1.25 && top > maxH) maxH = top;
+    }
+  }
   return maxH;
 }
 function isBlocked(nx, nz, currentY) {
+  // Permite cruzar el agua si hay un bloque de construcción debajo
   if (nz > -45 && nz < -31) {
     const onBridge = Math.abs(nx) < 5 || Math.abs(nx - 48) < 5 || Math.abs(nx + 48) < 5;
-    if (!onBridge) return true;
+    if (!onBridge && !hasBlockUnder(nx, nz)) return true;
   }
   for (let m of MOUNTAINS) if (Math.hypot(nx - m.x, nz - m.z) < m.r - 1.2) return true;
   for (let w of wallBoxes) if (nx > w.minX && nx < w.maxX && nz > w.minZ && nz < w.maxZ) return true;
-  for (let b of placedMeshes) {
-    if (Math.abs(nx - b.position.x) < 0.62 && Math.abs(nz - b.position.z) < 0.62) {
-      const top = b.position.y + 0.5, bottom = b.position.y - 0.5;
-      if (bottom < currentY + 1.85 && top > currentY + 0.4) return true;
-    }
-  }
   return false;
 }
 
@@ -582,7 +587,6 @@ function createLuxuryCarMesh(color) {
   c.add(body, hood, cabin, roof, hl1, hl2); return c;
 }
 
-// 🥊 RING DE BOXEO
 const ring = new THREE.Group();
 const ringFloor = new THREE.Mesh(new THREE.BoxGeometry(10, 0.4, 10), new THREE.MeshLambertMaterial({ color: '#1e88e5' })); ringFloor.position.y = 0.2; ring.add(ringFloor);
 [[-4.8, -4.8], [4.8, -4.8], [-4.8, 4.8], [4.8, 4.8]].forEach(p => { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 3.4, 8), new THREE.MeshLambertMaterial({ color: '#e53935' })); post.position.set(p[0], 1.7, p[1]); ring.add(post); });
@@ -713,17 +717,50 @@ function createAvatar(style, nameText) {
   const aL = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.105, 0.82, 12), skinMat); aL.position.set(-0.54, 1.26, 0);
   const handL = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 10), skinMat); handL.position.y = -0.44; aL.add(handL);
   const aR = aL.clone(); aR.position.x = 0.54;
+  // Palo de madera en mano derecha (visible al golpear)
+  const stickMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 1.55, 8), new THREE.MeshLambertMaterial({ color: '#795548' }));
+  stickMesh.position.set(0, -0.42, 0.45); stickMesh.rotation.x = Math.PI / 2; stickMesh.visible = false; aR.add(stickMesh);
 
   g.add(neck, head, earL, earR, eWL, eWR, pupilL, pupilR, glintL, glintR, browL, browR, cheekL, cheekR, nose, mouth, glasses, hairShort, hairLong, hairPony, hat, torso, shoulder, jacket, lL, lR, aL, aR);
   if (st.belly) { const belly = new THREE.Mesh(new THREE.SphereGeometry(0.54, 12, 12), sMat); belly.position.set(0, 1.1, 0.28); g.add(belly); }
   if (nameText) { const tag = makeNameTag(nameText); tag.position.y = 3.45; g.add(tag); }
-  const av = { group: g, shirtMat: sMat, pantsMat: pMat, hat, hairShort, hairLong, hairPony, glasses, jacket, jacketMat: jMat, bootL, bootR, legL: lL, legR: lR, armL: aL, armR: aR, speechSprite: null, lastEmo: '' };
+  const av = { group: g, shirtMat: sMat, pantsMat: pMat, hat, hairShort, hairLong, hairPony, glasses, jacket, jacketMat: jMat, bootL, bootR, legL: lL, legR: lR, armL: aL, armR: aR, stickMesh, speechSprite: null, lastEmo: '' };
   applyHair(av, st.hair || 'short'); return av;
 }
 function applyHair(av, h) { av.hairShort.visible = (h !== 'none'); av.hairLong.visible = (h === 'long'); av.hairPony.visible = (h === 'ponytail'); }
 
+// 🧟‍♂️ ZOMBIS LEGO
+const zombies = [];
+const zombieSpawns = [[28, 42], [-30, 50], [10, 82], [-10, -18], [52, -10]];
+zombieSpawns.forEach(pos => {
+  const z = createAvatar({ skin: '#9ccc65', shirt: '#6a1b9a', pants: '#546e7a', hair: 'short', hairCol: '#5d4037', boots: false }, '🧟‍♂️ Zombi');
+  z.armL.rotation.x = -1.45; z.armR.rotation.x = -1.45;
+  z.group.position.set(pos[0], 0, pos[1]);
+  z.homeX = pos[0]; z.homeZ = pos[1]; z.hp = 2; z.alive = true;
+  scene.add(z.group); zombies.push(z);
+});
+
 const boxerNPC = createAvatar({ shirt: '#d32f2f', pants: '#111', hair: 'short' }, '🥊 Bot Boxeador');
 boxerNPC.group.position.set(20.2, 0.4, 28); scene.add(boxerNPC.group);
+
+function swingStick() {
+  if (ridingVehicle || inJail) return;
+  stickTimer = 18; me.stickMesh.visible = true;
+  let hitAny = false;
+  zombies.forEach(z => {
+    if (z.alive && Math.hypot(player.position.x - z.group.position.x, player.position.z - z.group.position.z) < 4.2) {
+      z.hp--; hitAny = true;
+      const ang = Math.atan2(z.group.position.x - player.position.x, z.group.position.z - player.position.z);
+      z.group.position.x += Math.sin(ang) * 2.2; z.group.position.z += Math.cos(ang) * 2.2;
+      if (z.hp <= 0) {
+        z.alive = false; z.group.visible = false; addMoney(5);
+        showMsg('🪵 ¡Eliminaste al zombi! +$5');
+        setTimeout(() => { z.alive = true; z.hp = 2; z.group.position.set(z.homeX, 0, z.homeZ); z.group.visible = true; }, 18000);
+      } else showMsg('🪵 ¡Golpe al zombi!');
+    }
+  });
+  if (!hitAny) showMsg('🪵 ¡Zas! (acércate a un zombi)');
+}
 
 function punch() {
   if (ridingVehicle || inJail) return;
@@ -739,14 +776,12 @@ function punch() {
   } else {
     wolves.forEach(w => {
       if (Math.hypot(pPos.x - w.position.x, pPos.z - w.position.z) < 3.6) {
-        w.userData.scared = 180;
-        addMoney(3); showMsg('💥 ¡Espantaste al lobo! 😨 +$3');
+        w.userData.scared = 180; addMoney(3); showMsg('💥 ¡Espantaste al lobo! 😨 +$3');
       }
     });
   }
 }
 
-// 🔫 DISPARAR
 function shoot() {
   if (!ownedGun || ridingVehicle || inJail) return;
   const b = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: '#ffeb3b' }));
@@ -807,11 +842,9 @@ function buildStore(x, z, w, d, h, wallColor, roofColor, signText, signColor) {
   return g;
 }
 
-// 🔫 TIENDA DE ARMAS
 const gunShop = buildStore(-64, 12, 12, 10, 5.0, '#263238', '#37474f', 'TIENDA DE ARMAS', '#ff6f00');
 addVendor(-64, 10.5, '#ff6f00', 'Armero');
 
-// 🚘 CONCESIONARIO DE CARROS ELEGANTES ($8,000+)
 const carShop = buildStore(-18, 22, 18, 12, 5.4, '#eceff1', '#1a237e', 'AUTOS DE LUJO', '#0d47a1');
 const LUX_CARS = [
   { id: 'sedan', name: 'Sedán Ejecutivo', price: 8000, color: '#263238', speed: 0.78, x: -5.5 },
@@ -983,7 +1016,6 @@ function listHouseForSale(id) {
   db.ref(`houses/${id}`).update({ forSale: true, price: pr }); closeModals(); showMsg(`💲 ¡Casa en venta por $${pr}!`);
 }
 
-// 🚓 COMANDO DE POLICÍA + PATRULLA CON POLICÍA AL VOLANTE
 buildStore(-18, -56, 14, 11, 5.5, '#e3f2fd', '#0d47a1', 'COMANDO DE POLICÍA', '#1565c0');
 const jailBars = new THREE.Mesh(new THREE.BoxGeometry(10, 4.2, 0.25), new THREE.MeshBasicMaterial({ color: '#263238', wireframe: true }));
 jailBars.position.set(-18, 2.1, -51); scene.add(jailBars);
@@ -1166,7 +1198,24 @@ function openShopObj(s) {
   });
   openModal('shopModal');
 }
+function equipSkin(id) {
+  const sk = SPECIAL_SKINS.find(x => x.id === id); if (!sk) return;
+  if (!ownedSkins.includes(id)) {
+    if (money < sk.price) return showMsg(`Necesitas $${sk.price}`);
+    addMoney(-sk.price); ownedSkins.push(id); localStorage.setItem('nene_skins', JSON.stringify(ownedSkins));
+  }
+  myStyle.shirt = sk.shirt; myStyle.pants = sk.pants; myStyle.jacket = sk.jacket; myStyle.jacketCol = sk.jacketCol;
+  myStyle.hair = sk.hair; myStyle.hairCol = sk.hairCol; myStyle.showHat = sk.showHat; myStyle.hat = sk.hat; myStyle.glasses = sk.glasses; myStyle.skinId = id;
+  me.shirtMat.color.set(sk.shirt); me.pantsMat.color.set(sk.pants); me.jacket.visible = sk.jacket; me.jacketMat.color.set(sk.jacketCol);
+  me.hat.visible = sk.showHat; me.hat.material.color.set(sk.hat); me.glasses.visible = sk.glasses; applyHair(me, sk.hair);
+  saveStyle(); sendMyPos(); openWardrobe(); showMsg(`⭐ ¡Skin equipada: ${sk.name}!`);
+}
 function openWardrobe() {
+  const sl = document.getElementById('skinShopList');
+  sl.innerHTML = SPECIAL_SKINS.map(sk => {
+    const owned = ownedSkins.includes(sk.id);
+    return `<div class="shop-item"><span>${sk.name}</span><button class="buy-btn" onclick="equipSkin('${sk.id}')">${owned ? 'USAR' : '$' + sk.price}</button></div>`;
+  }).join('');
   const cl = document.getElementById('closetList');
   let html = '';
   if (!ownedMotos.length && !ownedCars.length && !savedPets.length) html = '<i>Aún no tienes compras en tu armario.</i>';
@@ -1262,8 +1311,21 @@ addEventListener('pointerup', e => {
   if (!draggingCam) return; draggingCam = false;
   if (movedDist < 8 && e.target === renderer.domElement) {
     pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = -(e.clientY / innerHeight) * 2 + 1; raycaster.setFromCamera(pointer, camera);
-    if (buildMode === 'break') { const hits = raycaster.intersectObjects(placedMeshes, false); if (hits.length > 0 && hits[0].object.userData.bkey) db.ref('blocks/' + hits[0].object.userData.bkey).remove(); }
-    else { const hits = raycaster.intersectObjects([ground, ...placedMeshes], false); if (hits.length > 0) { const hit = hits[0], pos = hit.point.clone().add(hit.face.normal.clone().multiplyScalar(0.5)); db.ref('blocks/' + blockKey(Math.round(pos.x), Math.max(0.5, Math.floor(pos.y) + 0.5), Math.round(pos.z))).set({ x: Math.round(pos.x), y: Math.max(0.5, Math.floor(pos.y) + 0.5), z: Math.round(pos.z), color: selColor }); addMoney(2); showMsg('🔨 +$2'); } }
+    if (buildMode === 'break') {
+      const hits = raycaster.intersectObjects(placedMeshes, false);
+      if (hits.length > 0 && hits[0].object.userData.bkey) {
+        if (money < 1) return showMsg('⛏️ Necesitas $1 para quitar un bloque');
+        addMoney(-1); db.ref('blocks/' + hits[0].object.userData.bkey).remove();
+        showMsg('⛏️ Bloque quitado (-$1)');
+      }
+    } else {
+      const hits = raycaster.intersectObjects([ground, ...placedMeshes], false);
+      if (hits.length > 0) {
+        const hit = hits[0], pos = hit.point.clone().add(hit.face.normal.clone().multiplyScalar(0.5));
+        db.ref('blocks/' + blockKey(Math.round(pos.x), Math.max(0.5, Math.floor(pos.y) + 0.5), Math.round(pos.z))).set({ x: Math.round(pos.x), y: Math.max(0.5, Math.floor(pos.y) + 0.5), z: Math.round(pos.z), color: selColor });
+        addMoney(2); showMsg('🔨 +$2');
+      }
+    }
   }
 });
 
@@ -1276,6 +1338,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'Space') jump();
   if (e.code === 'KeyF') punch();
+  if (e.code === 'KeyE') swingStick();
   if (e.code === 'KeyG') shoot();
 });
 addEventListener('keyup', e => keys[e.code] = false);
@@ -1293,6 +1356,24 @@ let copPatrolIdx = 0;
 function animate() {
   requestAnimationFrame(animate);
   worldT += 0.02; dogChaseT += 0.006;
+
+  // IA ZOMBIS
+  zombies.forEach((z, idx) => {
+    if (!z.alive) return;
+    const dz = Math.hypot(player.position.x - z.group.position.x, player.position.z - z.group.position.z);
+    if (gameStarted && !inJail && !ridingVehicle && dz < 16) {
+      z.group.lookAt(player.position.x, 0, player.position.z);
+      const ang = Math.atan2(player.position.x - z.group.position.x, player.position.z - z.group.position.z);
+      z.group.position.x += Math.sin(ang) * 0.055; z.group.position.z += Math.cos(ang) * 0.055;
+      z.legL.rotation.x = Math.sin(worldT * 7 + idx) * 0.45; z.legR.rotation.x = -Math.sin(worldT * 7 + idx) * 0.45;
+      if (dz < 1.8 && Date.now() - lastZombieBite > 2000) {
+        lastZombieBite = Date.now(); addMoney(-0.5);
+        showMsg('🧟‍♂️ ¡Te tocó un zombi! -$0.5 (usa 🪵 PALO)');
+      }
+    } else {
+      z.legL.rotation.x = 0; z.legR.rotation.x = 0;
+    }
+  });
 
   // Balas y detección de disparo a otro jugador
   for (let i = bullets.length - 1; i >= 0; i--) {
@@ -1334,7 +1415,6 @@ function animate() {
     setTimeout(() => { caveChestReady = true; caveChest.visible = true; }, 25000);
   }
 
-  // Mendigo
   const distBeggar = Math.hypot(player.position.x - beggar.group.position.x, player.position.z - beggar.group.position.z);
   if (distBeggar < 4.5) beggarSawPlayer = true;
   else if (beggarSawPlayer && distBeggar > 6.0) {
@@ -1342,7 +1422,6 @@ function animate() {
     beggarSawPlayer = false; beggarPaid = false;
   }
 
-  // Lobos
   wolves.forEach((w, i) => {
     const dw = Math.hypot(player.position.x - w.position.x, player.position.z - w.position.z);
     if (w.userData.scared > 0) {
@@ -1411,7 +1490,6 @@ function animate() {
   donkeys.forEach((d, i) => { d.userData.tail.rotation.z = Math.sin(worldT * 5 + i) * 0.3; });
   freeDogs.forEach((d, idx) => { const a = dogChaseT - idx * 0.45; const tx = Math.cos(a) * 44, tz = 22 + Math.sin(a * 1.5) * 32; d.position.x = THREE.MathUtils.lerp(d.position.x, tx, 0.04); d.position.z = THREE.MathUtils.lerp(d.position.z, tz, 0.04); d.lookAt(tx, 0, tz); d.userData.tail.rotation.z = Math.sin(worldT * 8) * 0.4; });
 
-  // IA POLICIAL
   if (policeState === 'chasing') {
     copDriver.group.visible = true; copNPC.group.visible = false;
     policeCar.lookAt(player.position.x, 0, player.position.z);
@@ -1524,7 +1602,8 @@ function animate() {
   if (myEmoAnim === 'shake' && Date.now() < myEmotionUntil) player.rotation.z = Math.sin(worldT * 28) * 0.09;
   else player.rotation.z = 0;
 
-  if (punchTimer > 0) { punchTimer--; me.armR.rotation.x = -1.6 - Math.sin(punchTimer * 0.6) * 0.6; }
+  if (stickTimer > 0) { stickTimer--; me.armR.rotation.x = -1.7 + Math.sin(stickTimer * 0.5) * 0.9; if (stickTimer === 0) me.stickMesh.visible = false; }
+  else if (punchTimer > 0) { punchTimer--; me.armR.rotation.x = -1.6 - Math.sin(punchTimer * 0.6) * 0.6; }
   else if (gymTimer > 0) { gymTimer--; me.armL.rotation.x = -2.2 + Math.sin(gymTimer * 0.35) * 0.8; me.armR.rotation.x = me.armL.rotation.x; }
   else if (!onDiscoPad) { me.armL.rotation.x = 0; me.armR.rotation.x = 0; }
 
