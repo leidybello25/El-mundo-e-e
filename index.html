@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>El Mundo de Ñeñe (Online)</title>
+<title>El Mundo de Ñeñe (Realismo Online)</title>
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
   body { margin: 0; overflow: hidden; background: #87CEEB; font-family: Arial, sans-serif; }
@@ -14,6 +14,8 @@
   #hud-top { position: fixed; top: 6px; left: 6px; right: 6px; display: flex; flex-direction: column; gap: 5px; pointer-events: none; z-index: 20; }
   .badge { background: rgba(0,0,0,0.78); color: #fff; padding: 6px 10px; border-radius: 16px; font-size: 11px; font-weight: bold; pointer-events: auto; align-self: flex-start; }
   .money { color: #ffeb3b; } .online { color: #2ecc71; }
+  .wanted { background: #d50000; color: #fff; padding: 2px 8px; border-radius: 10px; margin-left: 4px; display: none; animation: blink 0.6s infinite alternate; }
+  @keyframes blink { from { opacity: 1; } to { opacity: 0.4; } }
   .top-btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-start; pointer-events: auto; }
   .btn-top { background: #ffcc00; border: 2px solid #000; border-radius: 10px; padding: 5px 8px; font-weight: bold; font-size: 11px; cursor: pointer; }
   .btn-top.active { background: #2ecc71; color: #fff; }
@@ -39,11 +41,12 @@
   .mode-btn.break-mode { background: #e74c3c; }
   #joystick { position: fixed; bottom: 68px; left: 16px; width: 104px; height: 104px; background: rgba(255,255,255,0.25); border: 2px solid rgba(255,255,255,0.7); border-radius: 50%; z-index: 10; }
   #stick { position: absolute; top: 27px; left: 27px; width: 50px; height: 50px; background: rgba(255,255,255,0.85); border-radius: 50%; pointer-events: none; }
-  #actions { position: fixed; bottom: 68px; right: 14px; display: flex; flex-direction: column; gap: 8px; z-index: 10; }
-  .act { width: 92px; height: 42px; border-radius: 22px; border: 2px solid #fff; color: #fff; font-weight: bold; font-size: 12px; background: rgba(46,204,113,0.9); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #actions { position: fixed; bottom: 68px; right: 14px; display: flex; flex-direction: column; gap: 7px; z-index: 10; }
+  .act { width: 102px; height: 38px; border-radius: 20px; border: 2px solid #fff; color: #fff; font-weight: bold; font-size: 11px; background: rgba(46,204,113,0.92); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  #shootBtn { display: none; background: #263238; border-color: #ffeb3b; }
   #enter-btn { display: none; position: fixed; bottom: 185px; left: 50%; transform: translateX(-50%); background: #ff5722; color: #fff; border: 3px solid #fff; border-radius: 24px; padding: 10px 18px; font-weight: bold; font-size: 13px; z-index: 25; cursor: pointer; }
   #exit-veh { display: none; position: fixed; bottom: 170px; right: 14px; background: #e74c3c; color: #fff; border: 2px solid #fff; border-radius: 20px; padding: 8px 14px; font-weight: bold; font-size: 12px; z-index: 25; cursor: pointer; }
-  .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border: 3px solid #000; border-radius: 16px; padding: 16px; z-index: 35; width: 305px; max-height: 82vh; overflow-y: auto; text-align: center; }
+  .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border: 3px solid #000; border-radius: 16px; padding: 16px; z-index: 35; width: 310px; max-height: 82vh; overflow-y: auto; text-align: center; }
   .modal h3 { margin: 0 0 8px; }
   .shop-item { display: flex; justify-content: space-between; align-items: center; background: #f3f4f6; padding: 8px 10px; border-radius: 10px; margin: 6px 0; font-size: 12px; font-weight: bold; }
   .buy-btn { background: #2ecc71; color: #fff; border: 2px solid #000; border-radius: 8px; padding: 5px 10px; font-weight: bold; cursor: pointer; }
@@ -61,14 +64,14 @@
 <div id="loginScreen">
   <div class="login-box">
     <h2>🌍 El Mundo de Ñeñe</h2>
-    <p style="margin:4px 0;font-size:13px;color:#555;">Multijugador en Vivo</p>
+    <p style="margin:4px 0;font-size:13px;color:#555;">Edición Realista Online</p>
     <input id="playerNameInput" type="text" maxlength="16" value="Lady">
     <button onclick="startGame()">▶ ENTRAR AL JUEGO</button>
   </div>
 </div>
 
 <div id="hud-top">
-  <div class="badge">👤 <span id="hudName">Lady</span> | <span class="money">💰$<span id="money">100</span></span> | 🌽<span id="invCorn">0</span> 🍓<span id="invBerry">0</span> | <span class="online">●<span id="onlineCount">1</span></span></div>
+  <div class="badge">👤 <span id="hudName">Lady</span> | <span class="money">💰$<span id="money">100</span></span> | 🌽<span id="invCorn">0</span> 🍓<span id="invBerry">0</span> | <span class="online">●<span id="onlineCount">1</span></span><span id="wantedBadge" class="wanted">🚨 SE BUSCA</span></div>
   <div class="top-btns">
     <button id="emoToggleBtn" class="btn-top" onclick="toggleEmojiBar()">😀 Emociones</button>
     <button id="chatToggleBtn" class="btn-top" onclick="toggleChat()">💬 Chat</button>
@@ -108,6 +111,9 @@
 
 <div id="mapModal" class="modal">
   <h3>🗺️ Ir a un lugar</h3>
+  <div class="shop-item"><span>🚘 Concesionario Carros Elegantes</span><button class="buy-btn" onclick="tp(-18, 22)">Ir</button></div>
+  <div class="shop-item"><span>🔫 Tienda de Armas</span><button class="buy-btn" onclick="tp(-64, 16)">Ir</button></div>
+  <div class="shop-item"><span>🚓 Comando de Policía (Cárcel)</span><button class="buy-btn" onclick="tp(-18, -48)">Ir</button></div>
   <div class="shop-item"><span>🥊 Ring de Boxeo (Pelea)</span><button class="buy-btn" onclick="tp(18, 28)">Ir</button></div>
   <div class="shop-item"><span>⛰️ Montañas, Cueva y Lobos</span><button class="buy-btn" onclick="tp(-88, -14)">Ir</button></div>
   <div class="shop-item"><span>🌻 Campo de Girasoles</span><button class="buy-btn" onclick="tp(-85, 22)">Ir</button></div>
@@ -118,7 +124,6 @@
   <div class="shop-item"><span>🌳 Parque y Bicicletas</span><button class="buy-btn" onclick="tp(-20, 34)">Ir</button></div>
   <div class="shop-item"><span>🏘️ Residencial (Categorías)</span><button class="buy-btn" onclick="tp(-44, 75)">Ir</button></div>
   <div class="shop-item"><span>🌽 Granja, Vacas y Burritos</span><button class="buy-btn" onclick="tp(0, -64)">Ir</button></div>
-  <div class="shop-item"><span>🚓 Estación de Policía</span><button class="buy-btn" onclick="tp(-18, -48)">Ir</button></div>
   <div class="shop-item"><span>🚒 Estación de Bomberos</span><button class="buy-btn" onclick="tp(-46, -47)">Ir</button></div>
   <div class="shop-item"><span>💪 Gimnasio (Pesas)</span><button class="buy-btn" onclick="tp(18, -48)">Ir</button></div>
   <div class="shop-item"><span>🛒 Supermercado</span><button class="buy-btn" onclick="tp(-42, 38)">Ir</button></div>
@@ -180,13 +185,14 @@
     <div class="col" style="background:#9b59b6" onclick="setCloth('shirt','#9b59b6')"></div>
   </div>
   <hr>
-  <h4 style="margin:6px 0">🎒 Mi Galería / Armario (Motos y Mascotas)</h4>
+  <h4 style="margin:6px 0">🎒 Mi Galería / Armario</h4>
   <div id="closetList" style="font-size:12px;"></div>
   <button class="btn-top" style="margin-top:8px" onclick="closeModals()">Cerrar</button>
 </div>
 
 <div id="joystick"><div id="stick"></div></div>
 <div id="actions">
+  <div id="shootBtn" class="act" ontouchstart="shoot()" onclick="shoot()">🔫 DISPARAR</div>
   <div class="act" style="background:#e53935" ontouchstart="punch()" onclick="punch()">🥊 PELEAR</div>
   <div class="act" style="background:#9c27b0" onclick="camYaw += Math.PI/2">GIRAR</div>
   <div class="act" ontouchstart="jump()" onclick="jump()">SALTAR</div>
@@ -211,6 +217,8 @@ let moveSpeed = parseFloat(localStorage.getItem('nene_speed') || '0.48');
 if (moveSpeed < 0.48) { moveSpeed = 0.48; localStorage.setItem('nene_speed', '0.48'); }
 let hasSkates = localStorage.getItem('nene_skates') === 'true';
 let ownedMotos = JSON.parse(localStorage.getItem('nene_motos') || '[]');
+let ownedCars = JSON.parse(localStorage.getItem('nene_cars') || '[]');
+let ownedGun = localStorage.getItem('nene_gun') || '';
 let myStyle = JSON.parse(localStorage.getItem('nene_style') || 'null') || { shirt: '#3498db', pants: '#2ecc71', hat: '#e74c3c', showHat: false, hair: 'short', hairCol: '#2c1e16', glasses: false, boots: true, jacket: false, jacketCol: '#1a1a1a' };
 let savedPos = JSON.parse(localStorage.getItem('nene_pos') || 'null') || { x: 0, z: 14 };
 let savedPets = JSON.parse(localStorage.getItem('nene_pets') || '[]');
@@ -218,7 +226,18 @@ let topView = false, buildMode = 'place', gameStarted = false, ridingVehicle = n
 let timePhase = 0;
 let pendingInvite = null, lastHorrorScare = 0, horrorKeyReady = true, sittingAtBazar = false, activeBikeIdx = -1;
 let parkedMotoId = localStorage.getItem('nene_parked_moto') || '';
+let parkedCarId = localStorage.getItem('nene_parked_car') || '';
 let punchTimer = 0, caveChestReady = true, lastWolfBite = 0;
+
+// SISTEMA POLICIAL / CÁRCEL
+let policeState = 'patrol'; // 'patrol' | 'chasing' | 'transporting'
+let inJail = false;
+const bullets = [];
+
+function updateGunUI() {
+  document.getElementById('shootBtn').style.display = ownedGun ? 'flex' : 'none';
+}
+updateGunUI();
 
 // EMOCIONES
 const EMOJIS = ['😃','😅','🥹','🥲','🤣','😘','🤨','😜','🤓','😎','🥳','😒','🥸','😫','☹️','😡','😢','😨','🥵','🤬','😶‍🌫️','😓','🫢'];
@@ -254,7 +273,7 @@ function toggleChat() {
   document.getElementById('chatToggleBtn').classList.toggle('active', cb.classList.contains('open'));
 }
 function syncUserProfile() {
-  db.ref('users/' + myId).update({ name: playerName, money, invCorn, invBerry, moveSpeed, hasSkates, style: myStyle, pets: savedPets, ownedMotos });
+  db.ref('users/' + myId).update({ name: playerName, money, invCorn, invBerry, moveSpeed, hasSkates, style: myStyle, pets: savedPets, ownedMotos, ownedCars, ownedGun });
 }
 document.getElementById('playerNameInput').value = playerName;
 document.getElementById('money').textContent = money;
@@ -424,7 +443,7 @@ function startGame() {
   playerName = document.getElementById('playerNameInput').value.trim() || 'Lady';
   localStorage.setItem('nene_name', playerName); document.getElementById('hudName').textContent = playerName;
   if (window._myTag) player.remove(window._myTag);
-  window._myTag = makeNameTag(playerName); window._myTag.position.y = 3.35; player.add(window._myTag);
+  window._myTag = makeNameTag(playerName); window._myTag.position.y = 3.45; player.add(window._myTag);
   document.getElementById('loginScreen').style.display = 'none'; gameStarted = true;
   db.ref('players/' + myId).onDisconnect().remove(); syncUserProfile(); sendMyPos();
 }
@@ -470,7 +489,7 @@ const camera = new THREE.PerspectiveCamera(65, innerWidth / innerHeight, 0.1, 52
 const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setSize(innerWidth, innerHeight); renderer.shadowMap.enabled = true;
 document.body.appendChild(renderer.domElement);
 
-// ⛰️ MONTAÑAS SÓLIDAS (NO SE ATRAVIESAN)
+// ⛰️ MONTAÑAS SÓLIDAS
 const MOUNTAINS = [
   { x: -108, z: -22, r: 18, h: 22 }, { x: -124, z: -8, r: 22, h: 28 },
   { x: -116, z: 12, r: 16, h: 20 }, { x: -102, z: -48, r: 14, h: 18 }
@@ -487,9 +506,7 @@ function isBlocked(nx, nz, currentY) {
     const onBridge = Math.abs(nx) < 5 || Math.abs(nx - 48) < 5 || Math.abs(nx + 48) < 5;
     if (!onBridge) return true;
   }
-  for (let m of MOUNTAINS) {
-    if (Math.hypot(nx - m.x, nz - m.z) < m.r - 1.2) return true;
-  }
+  for (let m of MOUNTAINS) if (Math.hypot(nx - m.x, nz - m.z) < m.r - 1.2) return true;
   for (let w of wallBoxes) if (nx > w.minX && nx < w.maxX && nz > w.minZ && nz < w.maxZ) return true;
   for (let b of placedMeshes) {
     if (Math.abs(nx - b.position.x) < 0.62 && Math.abs(nz - b.position.z) < 0.62) {
@@ -547,7 +564,23 @@ for (let i = 0; i < 22; i++) {
   sf.add(stem, petals, center); sf.position.set(-76 - Math.random() * 26, 0, 8 + Math.random() * 34); scene.add(sf);
 }
 
-// 🥊 RING DE BOXEO CON CUERDAS
+// 🚘 MESH DE CARRO ELEGANTE
+function createLuxuryCarMesh(color) {
+  const c = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.72, 4.6), new THREE.MeshStandardMaterial({ color, metalness: 0.55, roughness: 0.25 })); body.position.y = 0.72;
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.25, 1.4), new THREE.MeshStandardMaterial({ color, metalness: 0.6, roughness: 0.2 })); hood.position.set(0, 1.08, 1.35);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.72, 2.1), new THREE.MeshStandardMaterial({ color: '#111', metalness: 0.4, roughness: 0.15, transparent: true, opacity: 0.72 })); cabin.position.set(0, 1.38, -0.15);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.98, 0.12, 1.8), new THREE.MeshStandardMaterial({ color, metalness: 0.6, roughness: 0.25 })); roof.position.set(0, 1.76, -0.2);
+  const wG = new THREE.CylinderGeometry(0.38, 0.38, 0.3, 14); wG.rotateZ(Math.PI / 2);
+  const tireMat = new THREE.MeshLambertMaterial({ color: '#111' });
+  [[-1.12, 0.4, 1.45], [1.12, 0.4, 1.45], [-1.12, 0.4, -1.45], [1.12, 0.4, -1.45]].forEach(p => { const w = new THREE.Mesh(wG, tireMat); w.position.set(...p); c.add(w); });
+  const hMat = new THREE.MeshBasicMaterial({ color: '#fffde7' });
+  const hl1 = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.1), hMat); hl1.position.set(-0.72, 0.82, 2.31);
+  const hl2 = hl1.clone(); hl2.position.x = 0.72;
+  c.add(body, hood, cabin, roof, hl1, hl2); return c;
+}
+
+// 🥊 RING DE BOXEO
 const ring = new THREE.Group();
 const ringFloor = new THREE.Mesh(new THREE.BoxGeometry(10, 0.4, 10), new THREE.MeshLambertMaterial({ color: '#1e88e5' })); ringFloor.position.y = 0.2; ring.add(ringFloor);
 [[-4.8, -4.8], [4.8, -4.8], [-4.8, 4.8], [4.8, 4.8]].forEach(p => { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 3.4, 8), new THREE.MeshLambertMaterial({ color: '#e53935' })); post.position.set(p[0], 1.7, p[1]); ring.add(post); });
@@ -623,51 +656,66 @@ function createMotoMesh(color) {
   m.add(body, seat, barH, lamp, wF, wB); return m;
 }
 
+// 👤 AVATAR CON ROSTRO Y CUERPO MÁS REALISTAS
 function createAvatar(style, nameText) {
   const st = style || {}; const g = new THREE.Group();
-  const skinMat = new THREE.MeshLambertMaterial({ color: st.skin || '#f3c6a5' }); const darkMat = new THREE.MeshBasicMaterial({ color: '#111' });
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.22, 10), skinMat); neck.position.y = 1.82;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.43, 18, 16), skinMat); head.position.y = 2.22;
-  const earL = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), skinMat); earL.position.set(-0.41, 2.2, 0);
-  const earR = earL.clone(); earR.position.x = 0.41;
-  const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), darkMat); eyeL.position.set(-0.15, 2.28, 0.37);
-  const eyeR = eyeL.clone(); eyeR.position.x = 0.15;
-  const browGeo = new THREE.BoxGeometry(0.14, 0.03, 0.04);
-  const browL = new THREE.Mesh(browGeo, darkMat); browL.position.set(-0.15, 2.38, 0.37);
-  const browR = browL.clone(); browR.position.x = 0.15;
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), skinMat); nose.position.set(0, 2.18, 0.42);
-  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.035, 0.04), new THREE.MeshBasicMaterial({ color: '#c62828' })); mouth.position.set(0, 2.07, 0.38);
+  const skinMat = new THREE.MeshStandardMaterial({ color: st.skin || '#f3c6a5', roughness: 0.65 });
+  const whiteMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
+  const darkMat = new THREE.MeshBasicMaterial({ color: '#111' });
+  const cheekMat = new THREE.MeshBasicMaterial({ color: '#ef9a9a', transparent: true, opacity: 0.45 });
+
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.24, 12), skinMat); neck.position.y = 1.84;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.41, 22, 18), skinMat); head.position.y = 2.24; head.scale.set(0.95, 1.05, 0.98);
+  const earL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinMat); earL.position.set(-0.39, 2.22, 0);
+  const earR = earL.clone(); earR.position.x = 0.39;
+
+  // Ojos realistas (esclerótica + iris + brillo)
+  const eWL = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), whiteMat); eWL.position.set(-0.14, 2.30, 0.34); eWL.scale.set(1.0, 0.85, 0.6);
+  const eWR = eWL.clone(); eWR.position.x = 0.14;
+  const pupilL = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), darkMat); pupilL.position.set(-0.14, 2.30, 0.385);
+  const pupilR = pupilL.clone(); pupilR.position.x = 0.14;
+  const glintL = new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 6), whiteMat); glintL.position.set(-0.125, 2.318, 0.42);
+  const glintR = glintL.clone(); glintR.position.x = 0.155;
+
+  const browGeo = new THREE.BoxGeometry(0.14, 0.028, 0.04);
+  const browL = new THREE.Mesh(browGeo, new THREE.MeshBasicMaterial({ color: st.hairCol || '#2c1e16' })); browL.position.set(-0.14, 2.40, 0.36);
+  const browR = browL.clone(); browR.position.x = 0.14;
+  const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), cheekMat); cheekL.position.set(-0.23, 2.16, 0.33); cheekL.scale.set(1, 0.6, 0.3);
+  const cheekR = cheekL.clone(); cheekR.position.x = 0.23;
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), skinMat); nose.position.set(0, 2.20, 0.405); nose.scale.set(0.85, 1.1, 1.0);
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.036, 0.04), new THREE.MeshBasicMaterial({ color: '#c62828' })); mouth.position.set(0, 2.09, 0.375);
 
   const glasses = new THREE.Group(); const gMat = new THREE.MeshLambertMaterial({ color: '#111' });
-  const gL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.15, 0.06), gMat); gL.position.set(-0.15, 2.28, 0.42);
-  const gR = gL.clone(); gR.position.x = 0.15; glasses.add(gL, gR); glasses.visible = !!st.glasses;
+  const gL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.15, 0.06), gMat); gL.position.set(-0.14, 2.30, 0.42);
+  const gR = gL.clone(); gR.position.x = 0.14; glasses.add(gL, gR); glasses.visible = !!st.glasses;
 
   const hairMat = new THREE.MeshLambertMaterial({ color: st.hairCol || '#2c1e16' });
-  const hairShort = new THREE.Mesh(new THREE.SphereGeometry(0.46, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat); hairShort.position.y = 2.25;
-  const hairLong = new THREE.Mesh(new THREE.CylinderGeometry(0.41, 0.45, 0.85, 12), hairMat); hairLong.position.set(0, 1.98, -0.15);
-  const hairPony = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), hairMat); hairPony.position.set(0, 2.15, -0.48);
-  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.47, 0.22, 16), new THREE.MeshLambertMaterial({ color: st.hat || '#e74c3c' }));
-  hat.position.y = 2.57; hat.visible = !!st.showHat;
+  const hairShort = new THREE.Mesh(new THREE.SphereGeometry(0.44, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat); hairShort.position.y = 2.28;
+  const hairLong = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.44, 0.88, 12), hairMat); hairLong.position.set(0, 2.0, -0.15);
+  const hairPony = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), hairMat); hairPony.position.set(0, 2.18, -0.46);
+  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.46, 0.22, 16), new THREE.MeshLambertMaterial({ color: st.hat || '#e74c3c' }));
+  hat.position.y = 2.59; hat.visible = !!st.showHat;
 
-  const sMat = new THREE.MeshLambertMaterial({ color: st.shirt || '#3498db' });
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.38, 1.0, 14), sMat); torso.position.y = 1.25;
+  const sMat = new THREE.MeshStandardMaterial({ color: st.shirt || '#3498db', roughness: 0.7 });
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 1.02, 16), sMat); torso.position.y = 1.26;
+  const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.08, 12), sMat); shoulder.rotation.z = Math.PI / 2; shoulder.position.y = 1.66;
   const jMat = new THREE.MeshLambertMaterial({ color: st.jacketCol || '#1a1a1a' });
-  const jacket = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.44, 0.96, 14), jMat); jacket.position.y = 1.25; jacket.visible = !!st.jacket;
+  const jacket = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.39, 0.98, 16), jMat); jacket.position.y = 1.26; jacket.visible = !!st.jacket;
 
-  const pMat = new THREE.MeshLambertMaterial({ color: st.pants || '#2ecc71' });
-  const lL = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.78, 12), pMat); lL.position.set(-0.21, 0.4, 0);
-  const lR = lL.clone(); lR.position.x = 0.21;
+  const pMat = new THREE.MeshStandardMaterial({ color: st.pants || '#2ecc71', roughness: 0.75 });
+  const lL = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.135, 0.8, 14), pMat); lL.position.set(-0.19, 0.4, 0);
+  const lR = lL.clone(); lR.position.x = 0.19;
   const bootMat = new THREE.MeshLambertMaterial({ color: '#3e2723' });
-  const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.22, 0.44), bootMat); bootL.position.set(0, -0.32, 0.08);
+  const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.44), bootMat); bootL.position.set(0, -0.34, 0.08);
   const bootR = bootL.clone(); lL.add(bootL); lR.add(bootR);
 
-  const aL = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.12, 0.82, 10), skinMat); aL.position.set(-0.56, 1.25, 0);
-  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), skinMat); handL.position.y = -0.44; aL.add(handL);
-  const aR = aL.clone(); aR.position.x = 0.56;
+  const aL = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.105, 0.82, 12), skinMat); aL.position.set(-0.54, 1.26, 0);
+  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 10), skinMat); handL.position.y = -0.44; aL.add(handL);
+  const aR = aL.clone(); aR.position.x = 0.54;
 
-  g.add(neck, head, earL, earR, eyeL, eyeR, browL, browR, nose, mouth, glasses, hairShort, hairLong, hairPony, hat, torso, jacket, lL, lR, aL, aR);
+  g.add(neck, head, earL, earR, eWL, eWR, pupilL, pupilR, glintL, glintR, browL, browR, cheekL, cheekR, nose, mouth, glasses, hairShort, hairLong, hairPony, hat, torso, shoulder, jacket, lL, lR, aL, aR);
   if (st.belly) { const belly = new THREE.Mesh(new THREE.SphereGeometry(0.54, 12, 12), sMat); belly.position.set(0, 1.1, 0.28); g.add(belly); }
-  if (nameText) { const tag = makeNameTag(nameText); tag.position.y = 3.35; g.add(tag); }
+  if (nameText) { const tag = makeNameTag(nameText); tag.position.y = 3.45; g.add(tag); }
   const av = { group: g, shirtMat: sMat, pantsMat: pMat, hat, hairShort, hairLong, hairPony, glasses, jacket, jacketMat: jMat, bootL, bootR, legL: lL, legR: lR, armL: aL, armR: aR, speechSprite: null, lastEmo: '' };
   applyHair(av, st.hair || 'short'); return av;
 }
@@ -677,7 +725,7 @@ const boxerNPC = createAvatar({ shirt: '#d32f2f', pants: '#111', hair: 'short' }
 boxerNPC.group.position.set(20.2, 0.4, 28); scene.add(boxerNPC.group);
 
 function punch() {
-  if (ridingVehicle) return;
+  if (ridingVehicle || inJail) return;
   punchTimer = 14;
   const pPos = player.position;
   if (Math.hypot(pPos.x - 14.8, pPos.z - 28) < 3.0) {
@@ -695,6 +743,18 @@ function punch() {
       }
     });
   }
+}
+
+// 🔫 DISPARAR
+function shoot() {
+  if (!ownedGun || ridingVehicle || inJail) return;
+  const b = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: '#ffeb3b' }));
+  b.position.set(player.position.x, player.position.y + 1.5, player.position.z);
+  const vx = Math.sin(player.rotation.y) * 1.15;
+  const vz = Math.cos(player.rotation.y) * 1.15;
+  b.userData = { vx, vz, life: 55 };
+  scene.add(b); bullets.push(b);
+  showMsg(ownedGun === 'rifle' ? '💥 ¡RÁFAGA!' : '🔫 ¡PUM!');
 }
 
 const clouds = [];
@@ -745,6 +805,26 @@ function buildStore(x, z, w, d, h, wallColor, roofColor, signText, signColor) {
   addWallBox(x, z - d/2, w, 0.4); addWallBox(x - w/2, z, 0.4, d); addWallBox(x + w/2, z, 0.4, d);
   return g;
 }
+
+// 🔫 TIENDA DE ARMAS
+const gunShop = buildStore(-64, 12, 12, 10, 5.0, '#263238', '#37474f', 'TIENDA DE ARMAS', '#ff6f00');
+addVendor(-64, 10.5, '#ff6f00', 'Armero');
+
+// 🚘 CONCESIONARIO DE CARROS ELEGANTES ($8,000+)
+const carShop = buildStore(-18, 22, 18, 12, 5.4, '#eceff1', '#1a237e', 'AUTOS DE LUJO', '#0d47a1');
+const LUX_CARS = [
+  { id: 'sedan', name: 'Sedán Ejecutivo', price: 8000, color: '#263238', speed: 0.78, x: -5.5 },
+  { id: 'sport', name: 'Deportivo V8', price: 15000, color: '#c62828', speed: 0.92, x: 0 },
+  { id: 'suv',   name: 'SUV Blindada', price: 22000, color: '#ffd600', speed: 0.86, x: 5.5 }
+];
+LUX_CARS.forEach(lc => {
+  const cm = createLuxuryCarMesh(lc.color); cm.position.set(lc.x, 0.15, -1); cm.rotation.y = Math.PI; carShop.add(cm);
+  const t = makeNameTag(`${lc.name} $${lc.price}`, 'rgba(13,71,161,0.9)'); t.position.set(lc.x, 2.8, -1); carShop.add(t);
+});
+const myCarMesh = createLuxuryCarMesh('#263238');
+myCarMesh.visible = !!parkedCarId;
+if (parkedCarId) { const lc = LUX_CARS.find(x => x.id === parkedCarId); if (lc) myCarMesh.children[0].material.color.set(lc.color); myCarMesh.position.set(savedPos.x + 3.5, 0, savedPos.z); }
+scene.add(myCarMesh);
 
 const motoShop = buildStore(-18, -10, 14, 11, 5.2, '#212121', '#d32f2f', 'CONCESIONARIO MOTOS', '#b71c1c');
 const MOTOS = [
@@ -902,14 +982,23 @@ function listHouseForSale(id) {
   db.ref(`houses/${id}`).update({ forSale: true, price: pr }); closeModals(); showMsg(`💲 ¡Casa en venta por $${pr}!`);
 }
 
-buildStore(-18, -56, 14, 11, 5.5, '#e3f2fd', '#0d47a1', 'ESTACIÓN DE POLICÍA', '#1565c0');
+// 🚓 COMANDO DE POLICÍA + PATRULLA CON POLICÍA AL VOLANTE
+buildStore(-18, -56, 14, 11, 5.5, '#e3f2fd', '#0d47a1', 'COMANDO DE POLICÍA', '#1565c0');
+const jailBars = new THREE.Mesh(new THREE.BoxGeometry(10, 4.2, 0.25), new THREE.MeshBasicMaterial({ color: '#263238', wireframe: true }));
+jailBars.position.set(-18, 2.1, -51); scene.add(jailBars);
+
 const policeCar = new THREE.Group();
-const pcBody = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.0, 4.4), new THREE.MeshLambertMaterial({ color: '#111' })); pcBody.position.y = 0.8;
-const pcTop = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.85, 2.2), new THREE.MeshLambertMaterial({ color: '#fff' })); pcTop.position.set(0, 1.65, -0.2);
-const sirenRed = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.25, 0.35), new THREE.MeshBasicMaterial({ color: '#ff1744' })); sirenRed.position.set(-0.45, 2.2, -0.2);
-const sirenBlue = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.25, 0.35), new THREE.MeshBasicMaterial({ color: '#2979ff' })); sirenBlue.position.set(0.45, 2.2, -0.2);
-const carHeadlight = new THREE.SpotLight('#fffde7', 0, 26, Math.PI / 5, 0.5); carHeadlight.position.set(0, 1.2, 2.2); carHeadlight.target.position.set(0, 0, 10);
-policeCar.add(pcBody, pcTop, sirenRed, sirenBlue, carHeadlight, carHeadlight.target); policeCar.position.set(-18, 0, -47); scene.add(policeCar);
+const pcBody = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.9, 4.8), new THREE.MeshStandardMaterial({ color: '#111', metalness: 0.3, roughness: 0.4 })); pcBody.position.y = 0.78;
+const pcTop = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.85, 2.8), new THREE.MeshLambertMaterial({ color: '#ffffff', transparent: true, opacity: 0.42 })); pcTop.position.set(0, 1.62, -0.15);
+const sirenRed = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.25, 0.35), new THREE.MeshBasicMaterial({ color: '#ff1744' })); sirenRed.position.set(-0.45, 2.18, -0.15);
+const sirenBlue = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.25, 0.35), new THREE.MeshBasicMaterial({ color: '#2979ff' })); sirenBlue.position.set(0.45, 2.18, -0.15);
+const carHeadlight = new THREE.SpotLight('#fffde7', 0, 26, Math.PI / 5, 0.5); carHeadlight.position.set(0, 1.2, 2.4); carHeadlight.target.position.set(0, 0, 10);
+// Policía visible en el volante
+const copDriver = createAvatar({ shirt: '#1565c0', pants: '#0d47a1', hat: '#0d47a1', showHat: true, hair: 'short' }, '');
+copDriver.group.scale.set(0.68, 0.68, 0.68); copDriver.group.position.set(-0.45, 0.65, 0.65); copDriver.group.visible = false;
+policeCar.add(pcBody, pcTop, sirenRed, sirenBlue, carHeadlight, carHeadlight.target, copDriver.group);
+policeCar.position.set(-18, 0, -47); scene.add(policeCar);
+
 const copNPC = createAvatar({ shirt: '#1565c0', pants: '#0d47a1', hat: '#0d47a1', showHat: true, hair: 'short' }, '👮 Policía');
 copNPC.group.position.set(0, 0, 12); scene.add(copNPC.group);
 
@@ -958,7 +1047,7 @@ const register = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.7), new THREE.
 buildStore(42, 30, 16, 13, 6, '#fff3e0', '#ff9800', 'VETERINARIA', '#e65100');
 const vetTable = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.1, 1.4), new THREE.MeshLambertMaterial({ color: '#e0f7fa' })); vetTable.position.set(42, 0.6, 28); scene.add(vetTable);
 
-const addVendor = (x, z, shirt, label) => { const v = createAvatar({ shirt, pants: '#222', hair: 'short' }, label); v.group.position.set(x, 0.1, z); scene.add(v.group); };
+function addVendor(x, z, shirt, label) { const v = createAvatar({ shirt, pants: '#222', hair: 'short' }, label); v.group.position.set(x, 0.1, z); scene.add(v.group); }
 addVendor(-42, 32.0, '#2ecc71', 'Cajero'); addVendor(42, 32.5, '#ff9800', 'Vet.');
 addVendor(-18, -6.5, '#e53935', 'Vendedor'); addVendor(18, -51.5, '#e64a19', 'Coach');
 
@@ -1002,7 +1091,34 @@ function spawnMyMoto(id) {
   myMotoMesh.children[0].material.color.set(mt.color); myMotoMesh.visible = true;
   closeModals(); showMsg(`🏍️ ¡Conduces ${mt.name}!`);
 }
+function spawnMyCar(id) {
+  const lc = LUX_CARS.find(x => x.id === id); if (!lc) return;
+  parkedCarId = id; localStorage.setItem('nene_parked_car', id);
+  ridingVehicle = 'car:' + lc.id; exitVehBtn.style.display = 'block';
+  myCarMesh.children[0].material.color.set(lc.color); myCarMesh.visible = true;
+  closeModals(); showMsg(`🚘 ¡Conduces ${lc.name}!`);
+}
 const SHOPS = [
+  { name: '🔫 Tienda de Armas', x: -64, z: 16, items: [
+    { label: 'Pistola 9mm ($120)', price: 0, action: () => {
+      if (ownedGun !== 'pistol') { if (money < 120) return showMsg('Necesitas $120'); addMoney(-120); ownedGun = 'pistol'; localStorage.setItem('nene_gun', 'pistol'); updateGunUI(); syncUserProfile(); }
+      closeModals(); showMsg('🔫 ¡Pistola equipada! Usa DISPARAR');
+    }},
+    { label: 'Rifle Táctico ($250)', price: 0, action: () => {
+      if (ownedGun !== 'rifle') { if (money < 250) return showMsg('Necesitas $250'); addMoney(-250); ownedGun = 'rifle'; localStorage.setItem('nene_gun', 'rifle'); updateGunUI(); syncUserProfile(); }
+      closeModals(); showMsg('🔫 ¡Rifle equipado! Usa DISPARAR');
+    }}
+  ]},
+  { name: '🚘 Autos de Lujo', x: -18, z: 22, items: LUX_CARS.map(lc => ({
+    label: `${lc.name} (${ownedCars.includes(lc.id) ? 'USAR' : '$' + lc.price})`, price: 0,
+    action: () => {
+      if (!ownedCars.includes(lc.id)) {
+        if (money < lc.price) return showMsg(`Necesitas $${lc.price}`);
+        addMoney(-lc.price); ownedCars.push(lc.id); localStorage.setItem('nene_cars', JSON.stringify(ownedCars)); syncUserProfile();
+      }
+      spawnMyCar(lc.id);
+    }
+  }))},
   { name: '🏍️ Concesionario Motos', x: -18, z: -6, items: MOTOS.map(mt => ({
     label: `${mt.name} (${ownedMotos.includes(mt.id) ? 'USAR' : '$' + mt.price})`, price: 0,
     action: () => {
@@ -1035,6 +1151,7 @@ const SHOPS = [
 ];
 function handleContextAction() { if (ctxAction) ctxAction(); }
 function exitVehicle() {
+  if (ridingVehicle === 'arrested') return;
   ridingVehicle = null; myCoasterSeat = -1; activeBikeIdx = -1;
   exitVehBtn.style.display = 'none'; player.visible = true; player.position.y = 0; sendMyPos();
 }
@@ -1052,7 +1169,11 @@ function openShopObj(s) {
 function openWardrobe() {
   const cl = document.getElementById('closetList');
   let html = '';
-  if (!ownedMotos.length && !savedPets.length) html = '<i>Aún no tienes compras en tu armario.</i>';
+  if (!ownedMotos.length && !ownedCars.length && !savedPets.length) html = '<i>Aún no tienes compras en tu armario.</i>';
+  ownedCars.forEach(id => {
+    const lc = LUX_CARS.find(x => x.id === id);
+    if (lc) html += `<div class="shop-item"><span>🚘 ${lc.name}</span><button class="buy-btn" onclick="spawnMyCar('${id}')">Sacar</button></div>`;
+  });
   ownedMotos.forEach(id => {
     const mt = MOTOS.find(x => x.id === id);
     if (mt) html += `<div class="shop-item"><span>🏍️ ${mt.name}</span><button class="buy-btn" onclick="spawnMyMoto('${id}')">Sacar</button></div>`;
@@ -1063,7 +1184,7 @@ function openWardrobe() {
 }
 function openModal(id) { closeModals(); document.getElementById(id).style.display = 'block'; }
 function closeModals() { document.querySelectorAll('.modal').forEach(m => m.style.display = 'none'); }
-function tp(x, z) { player.position.set(x, 0, z); closeModals(); }
+function tp(x, z) { if (inJail) return showMsg('🔒 Estás en el comando. Paga la multa de $80.'); player.position.set(x, 0, z); closeModals(); }
 
 const me = createAvatar(myStyle, playerName); const player = me.group;
 player.position.set(savedPos.x, 0, savedPos.z); scene.add(player);
@@ -1148,13 +1269,14 @@ addEventListener('pointerup', e => {
 
 function showMsg(t) { const m = document.getElementById('msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(window._mt); window._mt = setTimeout(() => m.style.display = 'none', 2600); }
 let gymTimer = 0, vy = 0, onGround = true, walkT = 0, worldT = 0;
-function jump() { if (onGround && !ridingVehicle) { vy = 0.25; onGround = false; } }
+function jump() { if (onGround && !ridingVehicle && !inJail) { vy = 0.25; onGround = false; } }
 const keys = {};
 addEventListener('keydown', e => {
   if (document.activeElement.tagName === 'INPUT') return;
   keys[e.code] = true;
   if (e.code === 'Space') jump();
   if (e.code === 'KeyF') punch();
+  if (e.code === 'KeyG') shoot();
 });
 addEventListener('keyup', e => keys[e.code] = false);
 let joyX = 0, joyY = 0; const joy = document.getElementById('joystick'), stick = document.getElementById('stick');
@@ -1172,13 +1294,34 @@ function animate() {
   requestAnimationFrame(animate);
   worldT += 0.02; dogChaseT += 0.006;
 
+  // Balas y detección de disparo a otro jugador
+  for (let i = bullets.length - 1; i >= 0; i--) {
+    const b = bullets[i];
+    b.position.x += b.userData.vx; b.position.z += b.userData.vz; b.userData.life--;
+    let hit = false;
+    for (let id of Object.keys(remotePlayers)) {
+      const rp = remotePlayers[id];
+      if (rp.group.visible && Math.hypot(b.position.x - rp.group.position.x, b.position.z - rp.group.position.z) < 1.3) {
+        hit = true;
+        if (policeState === 'patrol' && !inJail) {
+          policeState = 'chasing';
+          document.getElementById('wantedBadge').style.display = 'inline';
+          showMsg('🚨 ¡Le disparaste a un jugador! La policía te persigue');
+          flashNpcEmotion(copNPC, '😡🚨 ¡ALTO!', 'rgba(183,28,28,0.95)', 4000);
+        }
+        break;
+      }
+    }
+    if (hit || b.userData.life <= 0) { scene.remove(b); bullets.splice(i, 1); }
+  }
+
   carHeadlight.intensity = isNight ? 2.8 : 0;
   sirenRed.material.color.set(Math.sin(worldT * 10) > 0 ? '#ff1744' : '#330000');
   sirenBlue.material.color.set(Math.sin(worldT * 10) > 0 ? '#001133' : '#2979ff');
   swingPivots.forEach((p, i) => { p.rotation.x = Math.sin(worldT * 2.4 + i * 1.4) * 0.55; });
 
   discoTiles.forEach((tile, idx) => { tile.material.color.setHSL(((worldT * 0.25) + idx * 0.08) % 1, 1, 0.55); });
-  const onDiscoPad = !ridingVehicle && Math.abs(player.position.x) < 6.4 && Math.abs(player.position.z - 62) < 6.4;
+  const onDiscoPad = !ridingVehicle && !inJail && Math.abs(player.position.x) < 6.4 && Math.abs(player.position.z - 62) < 6.4;
 
   scrCtx.fillStyle = '#0d47a1'; scrCtx.fillRect(0, 0, 256, 128);
   scrCtx.fillStyle = '#ffeb3b'; scrCtx.beginPath(); scrCtx.arc(128 + Math.sin(worldT * 2) * 70, 64, 18, 0, Math.PI * 2); scrCtx.fill();
@@ -1191,38 +1334,34 @@ function animate() {
     setTimeout(() => { caveChestReady = true; caveChest.visible = true; }, 25000);
   }
 
-  // Reacción del mendigo
+  // Mendigo
   const distBeggar = Math.hypot(player.position.x - beggar.group.position.x, player.position.z - beggar.group.position.z);
-  if (distBeggar < 4.5) { beggarSawPlayer = true; }
+  if (distBeggar < 4.5) beggarSawPlayer = true;
   else if (beggarSawPlayer && distBeggar > 6.0) {
     if (!beggarPaid) flashNpcEmotion(beggar, '😒 ¡Miserable!', 'rgba(183,28,28,0.9)', 4000);
     beggarSawPlayer = false; beggarPaid = false;
   }
 
-  // Lobos: persiguen, muerden o huyen
+  // Lobos
   wolves.forEach((w, i) => {
     const dw = Math.hypot(player.position.x - w.position.x, player.position.z - w.position.z);
     if (w.userData.scared > 0) {
       w.userData.scared--;
       const ang = Math.atan2(w.position.x - player.position.x, w.position.z - player.position.z);
-      w.position.x += Math.sin(ang) * 0.14; w.position.z += Math.cos(ang) * 0.14;
-      w.rotation.y = ang;
-    } else if (gameStarted && dw < 11) {
+      w.position.x += Math.sin(ang) * 0.14; w.position.z += Math.cos(ang) * 0.14; w.rotation.y = ang;
+    } else if (gameStarted && !inJail && dw < 11) {
       w.lookAt(player.position.x, 0, player.position.z);
       const ang = Math.atan2(player.position.x - w.position.x, player.position.z - w.position.z);
       w.position.x += Math.sin(ang) * 0.085; w.position.z += Math.cos(ang) * 0.085;
       if (dw < 1.9 && Date.now() - lastWolfBite > 2500) {
-        lastWolfBite = Date.now();
-        addMoney(-5);
+        lastWolfBite = Date.now(); addMoney(-5);
         showMsg('🐺 ¡Te mordió un lobo! -$5 (usa PELEAR)');
         player.position.x += Math.sin(ang) * 2.5;
       }
     } else {
       const tx = w.userData.homeX + Math.sin(worldT * 0.6 + i * 2) * 5;
       const tz = w.userData.homeZ + Math.cos(worldT * 0.5 + i * 2) * 4;
-      w.position.x = THREE.MathUtils.lerp(w.position.x, tx, 0.02);
-      w.position.z = THREE.MathUtils.lerp(w.position.z, tz, 0.02);
-      w.lookAt(tx, 0, tz);
+      w.position.x = THREE.MathUtils.lerp(w.position.x, tx, 0.02); w.position.z = THREE.MathUtils.lerp(w.position.z, tz, 0.02); w.lookAt(tx, 0, tz);
     }
     w.userData.tail.rotation.z = Math.sin(worldT * 7 + i) * 0.35;
   });
@@ -1272,22 +1411,51 @@ function animate() {
   donkeys.forEach((d, i) => { d.userData.tail.rotation.z = Math.sin(worldT * 5 + i) * 0.3; });
   freeDogs.forEach((d, idx) => { const a = dogChaseT - idx * 0.45; const tx = Math.cos(a) * 44, tz = 22 + Math.sin(a * 1.5) * 32; d.position.x = THREE.MathUtils.lerp(d.position.x, tx, 0.04); d.position.z = THREE.MathUtils.lerp(d.position.z, tz, 0.04); d.lookAt(tx, 0, tz); d.userData.tail.rotation.z = Math.sin(worldT * 8) * 0.4; });
 
-  const carAway = policeCar.position.distanceTo(copHome) > 4;
-  if (carAway && ridingVehicle !== 'policeCar') {
-    copNPC.group.lookAt(policeCar.position.x, 0, policeCar.position.z);
-    copNPC.group.position.lerp(new THREE.Vector3(policeCar.position.x, 0, policeCar.position.z), 0.02);
-    copNPC.legL.rotation.x = Math.sin(worldT * 10) * 0.5; copNPC.legR.rotation.x = -Math.sin(worldT * 10) * 0.5;
-    if (copNPC.group.position.distanceTo(policeCar.position) < 3.2) {
-      policeCar.lookAt(copHome.x, 0, copHome.z); policeCar.position.lerp(copHome, 0.018); copNPC.group.position.copy(policeCar.position);
+  // IA POLICIAL: PATRULLA -> PERSECUCIÓN -> ARRESTO EN PATRULLA -> COMANDO
+  if (policeState === 'chasing') {
+    copDriver.group.visible = true; copNPC.group.visible = false;
+    policeCar.lookAt(player.position.x, 0, player.position.z);
+    const ang = Math.atan2(player.position.x - policeCar.position.x, player.position.z - policeCar.position.z);
+    policeCar.position.x += Math.sin(ang) * 0.38; policeCar.position.z += Math.cos(ang) * 0.38;
+    if (policeCar.position.distanceTo(player.position) < 3.5) {
+      policeState = 'transporting'; ridingVehicle = 'arrested';
+      showMsg('🚔 ¡Arrestado! Te llevan al Comando...');
+    }
+  } else if (policeState === 'transporting') {
+    copDriver.group.visible = true; copNPC.group.visible = false;
+    policeCar.lookAt(copHome.x, 0, copHome.z);
+    const ang = Math.atan2(copHome.x - policeCar.position.x, copHome.z - policeCar.position.z);
+    policeCar.position.x += Math.sin(ang) * 0.42; policeCar.position.z += Math.cos(ang) * 0.42;
+    // Jugador sentado y visible en la parte de atrás de la patrulla
+    const backOffset = new THREE.Vector3(0, 0.65, -1.1).applyAxisAngle(new THREE.Vector3(0, 1, 0), policeCar.rotation.y);
+    player.position.copy(policeCar.position).add(backOffset);
+    player.rotation.y = policeCar.rotation.y; player.scale.set(0.68, 0.68, 0.68); player.visible = true;
+    if (policeCar.position.distanceTo(copHome) < 3.8) {
+      policeState = 'patrol'; ridingVehicle = null; inJail = true;
+      player.scale.set(1, 1, 1); player.position.set(-18, 0, -54);
+      document.getElementById('wantedBadge').style.display = 'none';
+      copDriver.group.visible = false; copNPC.group.visible = true;
+      showMsg('🔒 Encerrado en el Comando. Paga la multa de $80');
     }
   } else {
-    const pTarget = copPatrol[copPatrolIdx];
-    if (copNPC.group.position.distanceTo(pTarget) < 1.8) copPatrolIdx = (copPatrolIdx + 1) % copPatrol.length;
-    else {
-      copNPC.group.lookAt(pTarget.x, 0, pTarget.z);
-      const ang = Math.atan2(pTarget.x - copNPC.group.position.x, pTarget.z - copNPC.group.position.z);
-      copNPC.group.position.x += Math.sin(ang) * 0.065; copNPC.group.position.z += Math.cos(ang) * 0.065;
-      copNPC.legL.rotation.x = Math.sin(worldT * 8) * 0.45; copNPC.legR.rotation.x = -Math.sin(worldT * 8) * 0.45;
+    copDriver.group.visible = (ridingVehicle !== 'policeCar' && policeCar.position.distanceTo(copHome) > 4);
+    copNPC.group.visible = !copDriver.group.visible;
+    const carAway = policeCar.position.distanceTo(copHome) > 4;
+    if (carAway && ridingVehicle !== 'policeCar') {
+      copNPC.group.lookAt(policeCar.position.x, 0, policeCar.position.z);
+      copNPC.group.position.lerp(new THREE.Vector3(policeCar.position.x, 0, policeCar.position.z), 0.02);
+      if (copNPC.group.position.distanceTo(policeCar.position) < 3.2) {
+        policeCar.lookAt(copHome.x, 0, copHome.z); policeCar.position.lerp(copHome, 0.018); copNPC.group.position.copy(policeCar.position);
+      }
+    } else {
+      const pTarget = copPatrol[copPatrolIdx];
+      if (copNPC.group.position.distanceTo(pTarget) < 1.8) copPatrolIdx = (copPatrolIdx + 1) % copPatrol.length;
+      else {
+        copNPC.group.lookAt(pTarget.x, 0, pTarget.z);
+        const ang = Math.atan2(pTarget.x - copNPC.group.position.x, pTarget.z - copNPC.group.position.z);
+        copNPC.group.position.x += Math.sin(ang) * 0.065; copNPC.group.position.z += Math.cos(ang) * 0.065;
+        copNPC.legL.rotation.x = Math.sin(worldT * 8) * 0.45; copNPC.legR.rotation.x = -Math.sin(worldT * 8) * 0.45;
+      }
     }
   }
 
@@ -1309,12 +1477,14 @@ function animate() {
   coasterCars.forEach((car, idx) => { const t = (coasterT - idx * 0.025 + 1) % 1; const cp = coasterCurve.getPointAt(t), ct = coasterCurve.getTangentAt(t); car.position.copy(cp); car.lookAt(cp.clone().add(ct)); });
   fishes.forEach(f => { f.position.x += f.userData.speed * f.userData.dir; if (f.position.x > 40) f.userData.dir = -1; if (f.position.x < -40) f.userData.dir = 1; f.rotation.y = f.userData.dir > 0 ? 0 : Math.PI; });
 
-  if (ridingVehicle === 'coaster') {
+  if (ridingVehicle === 'arrested') {
+    // Controlado por la patrulla
+  } else if (ridingVehicle === 'coaster') {
     const seatIdx = myCoasterSeat >= 0 ? myCoasterSeat : 0;
     const t = (coasterT - seatIdx * 0.025 + 1) % 1;
     const cp = coasterCurve.getPointAt(t), ct = coasterCurve.getTangentAt(t);
     player.position.copy(cp).add(new THREE.Vector3(0, 0.4, 0)); player.rotation.y = Math.atan2(ct.x, ct.z);
-  } else {
+  } else if (!inJail) {
     let mx = joyX, mz = joyY;
     if (keys.KeyW || keys.ArrowUp) mz -= 1; if (keys.KeyS || keys.ArrowDown) mz += 1;
     if (keys.KeyA || keys.ArrowLeft) mx -= 1; if (keys.KeyD || keys.ArrowRight) mx += 1;
@@ -1323,6 +1493,7 @@ function animate() {
     if (ridingVehicle === 'tractor' || ridingVehicle === 'policeCar' || ridingVehicle === 'fireTruck') curSpeed = 0.62;
     else if (ridingVehicle === 'bike') curSpeed = 0.54;
     else if (ridingVehicle && ridingVehicle.startsWith('moto:')) { const mt = MOTOS.find(x => 'moto:' + x.id === ridingVehicle); curSpeed = mt ? mt.speed : 0.68; }
+    else if (ridingVehicle && ridingVehicle.startsWith('car:')) { const lc = LUX_CARS.find(x => 'car:' + x.id === ridingVehicle); curSpeed = lc ? lc.speed : 0.85; }
     if (moving) {
       sittingAtBazar = false;
       const ang = Math.atan2(mx, mz) + camYaw; player.rotation.y = ang;
@@ -1338,6 +1509,7 @@ function animate() {
     else if (ridingVehicle === 'fireTruck') { fireTruck.position.set(player.position.x, 0, player.position.z); fireTruck.rotation.y = player.rotation.y; player.visible = false; }
     else if (ridingVehicle === 'bike' && activeBikeIdx >= 0) { bikes[activeBikeIdx].position.set(player.position.x, 0, player.position.z); bikes[activeBikeIdx].rotation.y = player.rotation.y; player.visible = true; player.position.y = 0.35; }
     else if (ridingVehicle && ridingVehicle.startsWith('moto:')) { myMotoMesh.position.set(player.position.x, 0, player.position.z); myMotoMesh.rotation.y = player.rotation.y; myMotoMesh.visible = true; player.visible = true; player.position.y = 0.4; }
+    else if (ridingVehicle && ridingVehicle.startsWith('car:')) { myCarMesh.position.set(player.position.x, 0, player.position.z); myCarMesh.rotation.y = player.rotation.y; myCarMesh.visible = true; player.visible = false; }
     else {
       vy -= 0.015; player.position.y += vy;
       const baseH = getGroundHeightAt(player.position.x, player.position.z, player.position.y);
@@ -1358,8 +1530,18 @@ function animate() {
   else if (!onDiscoPad) { me.armL.rotation.x = 0; me.armR.rotation.x = 0; }
 
   ctxAction = null; enterBtn.style.display = 'none';
-  if (!ridingVehicle) {
-    if (myMotoMesh.visible && Math.hypot(player.position.x - myMotoMesh.position.x, player.position.z - myMotoMesh.position.z) < 3.2) {
+  if (inJail) {
+    enterBtn.textContent = '💰 PAGAR MULTA ($80) Y SALIR'; enterBtn.style.display = 'block';
+    ctxAction = () => {
+      if (money < 80) return showMsg('Necesitas $80 para salir');
+      addMoney(-80); inJail = false; player.position.set(-18, 0, -44);
+      showMsg('✅ ¡Multa pagada! Ya eres libre');
+    };
+  } else if (!ridingVehicle) {
+    if (myCarMesh.visible && Math.hypot(player.position.x - myCarMesh.position.x, player.position.z - myCarMesh.position.z) < 4.0) {
+      enterBtn.textContent = '🚘 SUBIRME A MI CARRO'; enterBtn.style.display = 'block';
+      ctxAction = () => { ridingVehicle = 'car:' + (parkedCarId || 'sedan'); exitVehBtn.style.display = 'block'; sendMyPos(); };
+    } else if (myMotoMesh.visible && Math.hypot(player.position.x - myMotoMesh.position.x, player.position.z - myMotoMesh.position.z) < 3.2) {
       enterBtn.textContent = '🏍️ SUBIRME A MI MOTO'; enterBtn.style.display = 'block';
       ctxAction = () => { ridingVehicle = 'moto:' + (parkedMotoId || 'sport'); exitVehBtn.style.display = 'block'; sendMyPos(); };
     } else if (distBeggar < 4.0) {
