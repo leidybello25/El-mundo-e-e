@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>El Mundo de Ñeñe (Realismo Online)</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1e88e5">
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
   body { margin: 0; overflow: hidden; background: #87CEEB; font-family: Arial, sans-serif; }
@@ -230,7 +232,7 @@ let parkedCarId = localStorage.getItem('nene_parked_car') || '';
 let punchTimer = 0, caveChestReady = true, lastWolfBite = 0;
 
 // SISTEMA POLICIAL / CÁRCEL
-let policeState = 'patrol'; // 'patrol' | 'chasing' | 'transporting'
+let policeState = 'patrol';
 let inJail = false;
 const bullets = [];
 
@@ -669,7 +671,6 @@ function createAvatar(style, nameText) {
   const earL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinMat); earL.position.set(-0.39, 2.22, 0);
   const earR = earL.clone(); earR.position.x = 0.39;
 
-  // Ojos realistas (esclerótica + iris + brillo)
   const eWL = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), whiteMat); eWL.position.set(-0.14, 2.30, 0.34); eWL.scale.set(1.0, 0.85, 0.6);
   const eWR = eWL.clone(); eWR.position.x = 0.14;
   const pupilL = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), darkMat); pupilL.position.set(-0.14, 2.30, 0.385);
@@ -993,7 +994,6 @@ const pcTop = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.85, 2.8), new THREE.M
 const sirenRed = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.25, 0.35), new THREE.MeshBasicMaterial({ color: '#ff1744' })); sirenRed.position.set(-0.45, 2.18, -0.15);
 const sirenBlue = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.25, 0.35), new THREE.MeshBasicMaterial({ color: '#2979ff' })); sirenBlue.position.set(0.45, 2.18, -0.15);
 const carHeadlight = new THREE.SpotLight('#fffde7', 0, 26, Math.PI / 5, 0.5); carHeadlight.position.set(0, 1.2, 2.4); carHeadlight.target.position.set(0, 0, 10);
-// Policía visible en el volante
 const copDriver = createAvatar({ shirt: '#1565c0', pants: '#0d47a1', hat: '#0d47a1', showHat: true, hair: 'short' }, '');
 copDriver.group.scale.set(0.68, 0.68, 0.68); copDriver.group.position.set(-0.45, 0.65, 0.65); copDriver.group.visible = false;
 policeCar.add(pcBody, pcTop, sirenRed, sirenBlue, carHeadlight, carHeadlight.target, copDriver.group);
@@ -1411,7 +1411,7 @@ function animate() {
   donkeys.forEach((d, i) => { d.userData.tail.rotation.z = Math.sin(worldT * 5 + i) * 0.3; });
   freeDogs.forEach((d, idx) => { const a = dogChaseT - idx * 0.45; const tx = Math.cos(a) * 44, tz = 22 + Math.sin(a * 1.5) * 32; d.position.x = THREE.MathUtils.lerp(d.position.x, tx, 0.04); d.position.z = THREE.MathUtils.lerp(d.position.z, tz, 0.04); d.lookAt(tx, 0, tz); d.userData.tail.rotation.z = Math.sin(worldT * 8) * 0.4; });
 
-  // IA POLICIAL: PATRULLA -> PERSECUCIÓN -> ARRESTO EN PATRULLA -> COMANDO
+  // IA POLICIAL
   if (policeState === 'chasing') {
     copDriver.group.visible = true; copNPC.group.visible = false;
     policeCar.lookAt(player.position.x, 0, player.position.z);
@@ -1426,7 +1426,6 @@ function animate() {
     policeCar.lookAt(copHome.x, 0, copHome.z);
     const ang = Math.atan2(copHome.x - policeCar.position.x, copHome.z - policeCar.position.z);
     policeCar.position.x += Math.sin(ang) * 0.42; policeCar.position.z += Math.cos(ang) * 0.42;
-    // Jugador sentado y visible en la parte de atrás de la patrulla
     const backOffset = new THREE.Vector3(0, 0.65, -1.1).applyAxisAngle(new THREE.Vector3(0, 1, 0), policeCar.rotation.y);
     player.position.copy(policeCar.position).add(backOffset);
     player.rotation.y = policeCar.rotation.y; player.scale.set(0.68, 0.68, 0.68); player.visible = true;
@@ -1620,6 +1619,9 @@ function animate() {
 }
 animate();
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>
+<script>
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
 </script>
 </body>
 </html>
