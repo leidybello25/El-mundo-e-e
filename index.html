@@ -49,12 +49,15 @@
   #enter-btn { display: none; position: fixed; bottom: 195px; left: 50%; transform: translateX(-50%); background: #ff5722; color: #fff; border: 3px solid #fff; border-radius: 24px; padding: 10px 18px; font-weight: bold; font-size: 13px; z-index: 25; cursor: pointer; }
   #exit-veh { display: none; position: fixed; bottom: 170px; right: 14px; background: #e74c3c; color: #fff; border: 2px solid #fff; border-radius: 20px; padding: 8px 14px; font-weight: bold; font-size: 12px; z-index: 25; cursor: pointer; }
   .modal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; border: 3px solid #000; border-radius: 16px; padding: 16px; z-index: 35; width: 315px; max-height: 82vh; overflow-y: auto; text-align: center; }
+  /* Panel de Ropa / Skins / Accesorios a un lado para no tapar al avatar */
+  #wardrobe { top: 64px; left: auto; right: 10px; transform: none; width: 255px; max-height: calc(100vh - 140px); padding: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.35); }
   .modal h3 { margin: 0 0 8px; }
   .shop-item { display: flex; justify-content: space-between; align-items: center; background: #f3f4f6; padding: 8px 10px; border-radius: 10px; margin: 6px 0; font-size: 12px; font-weight: bold; text-align: left; }
   .buy-btn { background: #2ecc71; color: #fff; border: 2px solid #000; border-radius: 8px; padding: 5px 10px; font-weight: bold; cursor: pointer; flex-shrink: 0; }
   .row { display: flex; justify-content: center; gap: 6px; margin: 6px 0; flex-wrap: wrap; }
   .col { width: 26px; height: 26px; border-radius: 50%; border: 2px solid #000; cursor: pointer; }
   .opt-btn { background: #eee; border: 2px solid #333; border-radius: 8px; padding: 5px 9px; font-size: 11px; font-weight: bold; cursor: pointer; }
+  .opt-btn.on { background: #ffcc00; border-color: #000; }
   #msg { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.88); color: #ffcc00; padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: bold; display: none; z-index: 30; text-align: center; max-width: 86vw; }
   #scareOverlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 200; align-items: center; justify-content: center; flex-direction: column; color: #ff1744; font-size: 80px; }
 </style>
@@ -166,6 +169,7 @@
     <button class="opt-btn" onclick="toggleGlasses()">🕶️ Gafas</button>
     <button class="opt-btn" onclick="toggleBoots()">🥾 Botas</button>
   </div>
+  <div style="font-size:11px;color:#666;margin:4px 0;">Cabello</div>
   <div class="row">
     <button class="opt-btn" onclick="setHair('none')">Sin</button>
     <button class="opt-btn" onclick="setHair('short')">👨 Corto</button>
@@ -180,8 +184,36 @@
     <div class="col" style="background:#9b59b6" onclick="setCloth('shirt','#9b59b6')"></div>
   </div>
   <hr>
-  <h4 style="margin:6px 0">⭐ Skins Especiales ($3,500 - $8,000)</h4>
+  <h4 style="margin:6px 0">⭐ Skins Especiales (GRATIS - Prueba)</h4>
   <div id="skinShopList"></div>
+  <hr>
+  <h4 style="margin:6px 0">🎒 Accesorios LEGO</h4>
+  <div style="font-size:11px;color:#666;margin:4px 0;">Cabeza</div>
+  <div class="row">
+    <button class="opt-btn acc-btn" data-k="head" data-v="visor" onclick="setAcc('head','visor')">🧢 Visera</button>
+    <button class="opt-btn acc-btn" data-k="head" data-v="headphones" onclick="setAcc('head','headphones')">🎧 Audífonos</button>
+    <button class="opt-btn acc-btn" data-k="head" data-v="helmet" onclick="setAcc('head','helmet')">🪖 Casco</button>
+    <button class="opt-btn acc-btn" data-k="head" data-v="glasses" onclick="setAcc('head','glasses')">🕶️ Gafas</button>
+  </div>
+  <div style="font-size:11px;color:#666;margin:4px 0;">Hombros</div>
+  <div class="row">
+    <button class="opt-btn acc-btn" data-k="shoulders" data-v="sport" onclick="setAcc('shoulders','sport')">🟧 Deportivas</button>
+    <button class="opt-btn acc-btn" data-k="shoulders" data-v="armor" onclick="setAcc('shoulders','armor')">🛡️ Armadura</button>
+  </div>
+  <div style="font-size:11px;color:#666;margin:4px 0;">Espalda</div>
+  <div class="row">
+    <button class="opt-btn acc-btn" data-k="back" data-v="backpack" onclick="setAcc('back','backpack')">🎒 Mochila</button>
+    <button class="opt-btn acc-btn" data-k="back" data-v="jetpack" onclick="setAcc('back','jetpack')">🚀 Propulsor</button>
+    <button class="opt-btn acc-btn" data-k="back" data-v="cape" onclick="setAcc('back','cape')">🦸 Capa</button>
+  </div>
+  <div style="font-size:11px;color:#666;margin:4px 0;">Arma / Mano</div>
+  <div class="row">
+    <button class="opt-btn acc-btn" data-k="weapon" data-v="rifle" onclick="setAcc('weapon','rifle')">🔫 Rifle</button>
+    <button class="opt-btn acc-btn" data-k="weapon" data-v="bow" onclick="setAcc('weapon','bow')">🏹 Arco</button>
+    <button class="opt-btn acc-btn" data-k="weapon" data-v="stick" onclick="setAcc('weapon','stick')">🪵 Palo</button>
+    <button class="opt-btn acc-btn" data-k="weapon" data-v="sword" onclick="setAcc('weapon','sword')">⚔️ Espada</button>
+  </div>
+  <button class="opt-btn" style="margin-top:4px" onclick="clearAcc()">Quitar accesorios</button>
   <hr>
   <h4 style="margin:6px 0">🎒 Mi Galería / Armario</h4>
   <div id="closetList" style="font-size:12px;"></div>
@@ -231,10 +263,11 @@ let punchTimer = 0, stickTimer = 0, caveChestReady = true, lastWolfBite = 0, las
 
 // SKINS COMPRABLES ($3,500 a $8,000)
 const SPECIAL_SKINS = [
-  { id: 'boy_sport', name: 'Chico Deportivo (Azul/Naranja)', price: 3500, shirt: '#1c2e4a', pants: '#1a237e', jacket: true, jacketCol: '#ff6d00', hair: 'short', hairCol: '#5d4037', showHat: true, hat: '#ff6d00', glasses: false },
-  { id: 'girl_sport', name: 'Chica Deportiva (Turquesa/Arco)', price: 4500, shirt: '#00838f', pants: '#0d47a1', jacket: true, jacketCol: '#eceff1', hair: 'ponytail', hairCol: '#6d4c41', showHat: true, hat: '#00acc1', glasses: false },
-  { id: 'girl_armor', name: 'Guerrera Armadura (Blanco/Turquesa)', price: 6500, shirt: '#cfd8dc', pants: '#eceff1', jacket: true, jacketCol: '#00838f', hair: 'ponytail', hairCol: '#6d4c41', showHat: true, hat: '#00bcd4', glasses: false },
-  { id: 'mecha', name: 'Soldado Mecha (Gris Completo)', price: 8000, shirt: '#78909c', pants: '#546e7a', jacket: true, jacketCol: '#90a4ae', hair: 'none', hairCol: '#37474f', showHat: true, hat: '#607d8b', glasses: true }
+  { id: 'boy_sport', name: 'Chico Deportivo (Azul/Naranja)', price: 0, shirt: '#1c2e4a', pants: '#1a237e', jacket: true, jacketCol: '#ff6d00', hair: 'short', hairCol: '#5d4037', showHat: true, hat: '#ff6d00', glasses: false },
+  { id: 'girl_sport', name: 'Chica Deportiva (Turquesa/Arco)', price: 0, shirt: '#00838f', pants: '#0d47a1', jacket: true, jacketCol: '#eceff1', hair: 'ponytail', hairCol: '#6d4c41', showHat: true, hat: '#00acc1', glasses: false },
+  { id: 'girl_armor', name: 'Guerrera Armadura (Blanco/Turquesa)', price: 0, shirt: '#cfd8dc', pants: '#eceff1', jacket: true, jacketCol: '#00838f', hair: 'ponytail', hairCol: '#6d4c41', showHat: true, hat: '#00bcd4', glasses: false },
+  { id: 'mecha', name: 'Soldado Mecha (Gris Completo)', price: 0, shirt: '#78909c', pants: '#546e7a', jacket: true, jacketCol: '#90a4ae', hair: 'none', hairCol: '#37474f', showHat: true, hat: '#607d8b', glasses: true },
+  { id: 'zombie', name: 'Zombi LEGO (Verde/Morado)', price: 0, shirt: '#6a1b9a', pants: '#546e7a', jacket: false, jacketCol: '#8bc34a', hair: 'none', hairCol: '#5d4037', showHat: false, hat: '#33691e', glasses: false }
 ];
 
 // SISTEMA POLICIAL / CÁRCEL
@@ -662,72 +695,265 @@ function createMotoMesh(color) {
   m.add(body, seat, barH, lamp, wF, wB); return m;
 }
 
-// 👤 AVATAR CON ROSTRO Y CUERPO MÁS REALISTAS
+// 🧱 AVATAR ESTILO LEGO
+const legoPlastic = (col) => new THREE.MeshStandardMaterial({ color: col, roughness: 0.25, metalness: 0.05 });
+
+function makeLegoFaceTex(kind, st) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const ctx = c.getContext('2d');
+  const isGirl = (kind === 'girl_sport' || kind === 'girl_armor');
+  const isZombie = (kind === 'zombie');
+
+  ctx.fillStyle = isZombie ? '#8bc34a' : (st && st.skin ? st.skin : '#ffd500');
+  ctx.fillRect(0, 0, 512, 256);
+
+  const grad = ctx.createLinearGradient(0, 0, 0, 256);
+  grad.addColorStop(0, 'rgba(255,255,255,0.14)');
+  grad.addColorStop(0.75, 'rgba(0,0,0,0)');
+  grad.addColorStop(1, 'rgba(0,0,0,0.16)');
+  ctx.fillStyle = grad; ctx.fillRect(0, 0, 512, 256);
+
+  if (!isZombie) {
+    ctx.fillStyle = 'rgba(255, 100, 80, 0.28)';
+    ctx.beginPath(); ctx.ellipse(172, 148, 22, 12, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(340, 148, 22, 12, 0, 0, Math.PI * 2); ctx.fill();
+  }
+  if (isGirl) {
+    ctx.strokeStyle = '#00bcd4'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(140, 134); ctx.lineTo(186, 142); ctx.moveTo(372, 134); ctx.lineTo(326, 142); ctx.stroke();
+    ctx.strokeStyle = '#e53935'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(144, 150); ctx.lineTo(182, 156); ctx.moveTo(368, 150); ctx.lineTo(330, 156); ctx.stroke();
+  }
+  const eyeY = 104, lx = 208, rx = 304;
+  ctx.fillStyle = isZombie ? '#1b5e20' : '#111111';
+  ctx.beginPath(); ctx.ellipse(lx, eyeY, 17, 22, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(rx, eyeY, 17, 22, 0, 0, Math.PI * 2); ctx.fill();
+  if (isGirl) {
+    ctx.strokeStyle = '#111'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(lx - 18, eyeY - 12); ctx.lineTo(lx - 26, eyeY - 22);
+    ctx.moveTo(rx + 18, eyeY - 12); ctx.lineTo(rx + 26, eyeY - 22); ctx.stroke();
+  }
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath(); ctx.arc(lx - 6, eyeY - 8, 6.5, 0, Math.PI * 2); ctx.arc(rx - 6, eyeY - 8, 6.5, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(lx + 6, eyeY + 8, 3, 0, Math.PI * 2); ctx.arc(rx + 6, eyeY + 8, 3, 0, Math.PI * 2); ctx.fill();
+
+  ctx.strokeStyle = isZombie ? '#33691e' : '#3e2723';
+  ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath();
+  if (isZombie) { ctx.moveTo(182, 68); ctx.lineTo(232, 80); ctx.moveTo(330, 68); ctx.lineTo(280, 80); }
+  else if (kind === 'boy_sport' || kind === 'mecha') { ctx.moveTo(182, 74); ctx.lineTo(230, 68); ctx.moveTo(330, 74); ctx.lineTo(282, 68); }
+  else { ctx.moveTo(182, 72); ctx.quadraticCurveTo(208, 60, 232, 72); ctx.moveTo(280, 72); ctx.quadraticCurveTo(304, 60, 330, 72); }
+  ctx.stroke();
+
+  if (isZombie) {
+    ctx.fillStyle = '#263238'; ctx.fillRect(216, 156, 80, 34);
+    ctx.fillStyle = '#eceff1'; ctx.fillRect(228, 156, 14, 13); ctx.fillRect(268, 156, 14, 13); ctx.fillRect(248, 178, 14, 12);
+    ctx.strokeStyle = '#33691e'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(336, 118); ctx.lineTo(364, 162); ctx.stroke();
+  } else {
+    ctx.strokeStyle = '#111111'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(256, 142, 42, 0.28, Math.PI - 0.28); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.beginPath();
+    ctx.moveTo(222, 162); ctx.lineTo(290, 162); ctx.arc(256, 150, 36, 0.3, Math.PI - 0.3);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+function makeLegoTorsoTex(type, baseCol, accentCol) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = baseCol || '#1c2e4a'; ctx.fillRect(0, 0, 256, 256);
+  if (type === 'boy_sport') {
+    ctx.fillStyle = accentCol || '#ff6d00'; ctx.fillRect(0, 68, 256, 44);
+    ctx.fillStyle = '#eceff1'; ctx.fillRect(118, 0, 20, 256);
+    ctx.fillStyle = '#37474f'; ctx.fillRect(124, 0, 8, 256);
+    ctx.fillStyle = '#263238'; ctx.fillRect(40, 144, 48, 68); ctx.fillRect(168, 144, 48, 68);
+  } else if (type === 'girl_sport') {
+    ctx.fillStyle = '#eceff1'; ctx.fillRect(0, 60, 256, 36); ctx.fillRect(0, 192, 256, 32);
+    ctx.fillStyle = '#00bcd4'; ctx.fillRect(116, 0, 24, 256);
+    ctx.fillStyle = '#37474f'; ctx.fillRect(124, 0, 8, 256);
+  } else if (type === 'girl_armor' || type === 'mecha') {
+    ctx.fillStyle = '#455a64'; ctx.fillRect(28, 28, 200, 200);
+    ctx.fillStyle = baseCol || '#eceff1'; ctx.fillRect(44, 40, 168, 76); ctx.fillRect(52, 132, 152, 80);
+    ctx.fillStyle = accentCol || '#00838f'; ctx.fillRect(92, 60, 72, 36);
+    ctx.fillStyle = '#263238'; ctx.fillRect(0, 112, 256, 16);
+  } else if (type === 'zombie') {
+    ctx.fillStyle = '#3949ab'; ctx.fillRect(72, 20, 112, 236);
+    ctx.fillStyle = '#8bc34a'; ctx.beginPath(); ctx.arc(128, 96, 28, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#1b5e20'; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(40, 164); ctx.lineTo(96, 192); ctx.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+}
+
+let userAcc = JSON.parse(localStorage.getItem('nene_acc') || '{"head":"visor","shoulders":"sport","back":"","weapon":"rifle"}');
+
+function rebuildAvatarAcc(av, acc) {
+  if (!av || !av.accGroup) return;
+  const g = av.accGroup;
+  while (g.children.length) g.remove(g.children[0]);
+  const cfg = acc || {};
+  const addBox = (w, h, d, col, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), legoPlastic(col));
+    m.position.set(x, y, z); m.castShadow = true; g.add(m); return m;
+  };
+  if (cfg.head === 'visor') {
+    addBox(0.94, 0.14, 0.90, '#ff6d00', 0, 2.54, 0.05);
+  } else if (cfg.head === 'headphones') {
+    addBox(0.92, 0.12, 0.18, '#37474f', 0, 2.70, 0);
+    addBox(0.18, 0.34, 0.28, '#38bdf8', -0.46, 2.28, 0);
+    addBox(0.18, 0.34, 0.28, '#38bdf8', 0.46, 2.28, 0);
+  } else if (cfg.head === 'helmet') {
+    addBox(1.06, 0.84, 0.98, '#78909c', 0, 2.38, -0.04);
+    addBox(0.06, 0.65, 0.06, '#cfd8dc', -0.45, 2.86, -0.2);
+  } else if (cfg.head === 'glasses') {
+    addBox(0.32, 0.18, 0.08, '#111111', -0.18, 2.30, 0.41);
+    addBox(0.32, 0.18, 0.08, '#111111', 0.18, 2.30, 0.41);
+    addBox(0.14, 0.05, 0.06, '#111111', 0, 2.32, 0.41);
+  }
+  if (cfg.shoulders === 'sport') {
+    addBox(0.32, 0.30, 0.38, '#ff6d00', -0.62, 1.66, 0);
+    addBox(0.32, 0.30, 0.38, '#ff6d00', 0.62, 1.66, 0);
+  } else if (cfg.shoulders === 'armor') {
+    addBox(0.46, 0.46, 0.58, '#00acc1', -0.72, 1.66, 0);
+    addBox(0.46, 0.46, 0.58, '#00acc1', 0.72, 1.66, 0);
+  }
+  if (cfg.back === 'backpack') {
+    addBox(0.76, 0.82, 0.38, '#795548', 0, 1.32, -0.52);
+    addBox(0.56, 0.32, 0.12, '#a1887f', 0, 1.15, -0.74);
+  } else if (cfg.back === 'jetpack') {
+    addBox(0.28, 0.78, 0.30, '#90a4ae', -0.22, 1.34, -0.50);
+    addBox(0.28, 0.78, 0.30, '#90a4ae', 0.22, 1.34, -0.50);
+    const fL = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.35, 8), new THREE.MeshBasicMaterial({ color: '#ff9800' }));
+    fL.position.set(-0.22, 0.80, -0.50); fL.rotation.x = Math.PI; g.add(fL);
+    const fR = fL.clone(); fR.position.x = 0.22; g.add(fR);
+  } else if (cfg.back === 'cape') {
+    const cape = addBox(0.92, 1.35, 0.08, '#dc2626', 0, 1.08, -0.44);
+    cape.rotation.x = 0.14;
+  }
+  if (cfg.weapon === 'rifle') {
+    addBox(0.18, 0.24, 1.45, '#546e7a', 0.64, 1.05, 0.72);
+    const core = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.55), new THREE.MeshBasicMaterial({ color: '#ff6d00' }));
+    core.position.set(0.64, 1.05, 1.1); g.add(core);
+  } else if (cfg.weapon === 'bow') {
+    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.06, 8, 20, Math.PI), legoPlastic('#546e7a'));
+    bow.position.set(0.66, 1.15, 0.55); bow.rotation.y = Math.PI / 2; g.add(bow);
+    const str = new THREE.Mesh(new THREE.BoxGeometry(0.03, 1.28, 0.03), new THREE.MeshBasicMaterial({ color: '#ff6d00' }));
+    str.position.set(0.66, 1.15, 0.55); g.add(str);
+  } else if (cfg.weapon === 'stick') {
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 1.6, 8), legoPlastic('#795548'));
+    stick.position.set(0.64, 1.05, 0.65); stick.rotation.x = Math.PI / 2; g.add(stick);
+  } else if (cfg.weapon === 'sword') {
+    addBox(0.10, 0.10, 0.34, '#3e2723', 0.64, 1.05, 0.22);
+    addBox(0.36, 0.08, 0.08, '#ffd500', 0.64, 1.05, 0.42);
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.16, 1.25), new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.8, roughness: 0.2 }));
+    blade.position.set(0.64, 1.05, 1.06); g.add(blade);
+  }
+}
+
+function setAcc(slot, val) {
+  userAcc[slot] = (userAcc[slot] === val) ? '' : val;
+  localStorage.setItem('nene_acc', JSON.stringify(userAcc));
+  rebuildAvatarAcc(me, userAcc);
+  updateAccButtons();
+}
+function clearAcc() {
+  userAcc = { head: '', shoulders: '', back: '', weapon: '' };
+  localStorage.setItem('nene_acc', JSON.stringify(userAcc));
+  rebuildAvatarAcc(me, userAcc);
+  updateAccButtons();
+}
+function updateAccButtons() {
+  document.querySelectorAll('.acc-btn').forEach(b => {
+    b.classList.toggle('on', userAcc[b.dataset.k] === b.dataset.v);
+  });
+}
+
 function createAvatar(style, nameText) {
   const st = style || {}; const g = new THREE.Group();
-  const skinMat = new THREE.MeshStandardMaterial({ color: st.skin || '#f3c6a5', roughness: 0.65 });
-  const whiteMat = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-  const darkMat = new THREE.MeshBasicMaterial({ color: '#111' });
-  const cheekMat = new THREE.MeshBasicMaterial({ color: '#ef9a9a', transparent: true, opacity: 0.45 });
+  const skinId = st.skinId || '';
+  const isZombie = skinId === 'zombie' || (nameText && nameText.includes('Zombi'));
+  const faceKind = isZombie ? 'zombie' : (skinId || 'boy_sport');
+  const headMat = new THREE.MeshStandardMaterial({ map: makeLegoFaceTex(faceKind, st), roughness: 0.24 });
+  const head = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.40, 0.72, 32), headMat);
+  head.position.y = 2.26; head.rotation.y = Math.PI; head.castShadow = true;
+  const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.15, 20), headMat);
+  stud.position.y = 2.66;
 
-  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 0.24, 12), skinMat); neck.position.y = 1.84;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.41, 22, 18), skinMat); head.position.y = 2.24; head.scale.set(0.95, 1.05, 0.98);
-  const earL = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), skinMat); earL.position.set(-0.39, 2.22, 0);
-  const earR = earL.clone(); earR.position.x = 0.39;
+  // Cabello mejorado (corto, largo y cola de caballo visible)
+  const hairMat = legoPlastic(st.hairCol || '#4e342e');
+  const hairShort = new THREE.Mesh(new THREE.SphereGeometry(0.44, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.50), hairMat);
+  hairShort.position.y = 2.38;
 
-  const eWL = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), whiteMat); eWL.position.set(-0.14, 2.30, 0.34); eWL.scale.set(1.0, 0.85, 0.6);
-  const eWR = eWL.clone(); eWR.position.x = 0.14;
-  const pupilL = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), darkMat); pupilL.position.set(-0.14, 2.30, 0.385);
-  const pupilR = pupilL.clone(); pupilR.position.x = 0.14;
-  const glintL = new THREE.Mesh(new THREE.SphereGeometry(0.015, 6, 6), whiteMat); glintL.position.set(-0.125, 2.318, 0.42);
-  const glintR = glintL.clone(); glintR.position.x = 0.155;
+  const hairLong = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.48, 0.92, 16), hairMat);
+  hairLong.position.set(0, 2.08, -0.14);
 
-  const browGeo = new THREE.BoxGeometry(0.14, 0.028, 0.04);
-  const browL = new THREE.Mesh(browGeo, new THREE.MeshBasicMaterial({ color: st.hairCol || '#2c1e16' })); browL.position.set(-0.14, 2.40, 0.36);
-  const browR = browL.clone(); browR.position.x = 0.14;
-  const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.065, 8, 8), cheekMat); cheekL.position.set(-0.23, 2.16, 0.33); cheekL.scale.set(1, 0.6, 0.3);
-  const cheekR = cheekL.clone(); cheekR.position.x = 0.23;
-  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), skinMat); nose.position.set(0, 2.20, 0.405); nose.scale.set(0.85, 1.1, 1.0);
-  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.036, 0.04), new THREE.MeshBasicMaterial({ color: '#c62828' })); mouth.position.set(0, 2.09, 0.375);
+  const hairPony = new THREE.Group();
+  const ponyTop = new THREE.Mesh(new THREE.SphereGeometry(0.44, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.52), hairMat);
+  ponyTop.position.set(0, 2.40, 0);
+  const ponyTail = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.72, 12), hairMat);
+  ponyTail.position.set(0, 2.08, -0.50);
+  ponyTail.rotation.x = 0.35;
+  const ponyBand = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.035, 8, 16), legoPlastic('#00bcd4'));
+  ponyBand.position.set(0, 2.38, -0.38);
+  ponyBand.rotation.x = Math.PI / 2 - 0.35;
+  hairPony.add(ponyTop, ponyTail, ponyBand);
 
-  const glasses = new THREE.Group(); const gMat = new THREE.MeshLambertMaterial({ color: '#111' });
+  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.46, 0.22, 16), legoPlastic(st.hat || '#e74c3c'));
+  hat.position.y = 2.59; hat.visible = !!st.showHat;
+  const glasses = new THREE.Group(); const gMat = legoPlastic('#111');
   const gL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.15, 0.06), gMat); gL.position.set(-0.14, 2.30, 0.42);
   const gR = gL.clone(); gR.position.x = 0.14; glasses.add(gL, gR); glasses.visible = !!st.glasses;
 
-  const hairMat = new THREE.MeshLambertMaterial({ color: st.hairCol || '#2c1e16' });
-  const hairShort = new THREE.Mesh(new THREE.SphereGeometry(0.44, 16, 14, 0, Math.PI * 2, 0, Math.PI * 0.56), hairMat); hairShort.position.y = 2.28;
-  const hairLong = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.44, 0.88, 12), hairMat); hairLong.position.set(0, 2.0, -0.15);
-  const hairPony = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), hairMat); hairPony.position.set(0, 2.18, -0.46);
-  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.46, 0.22, 16), new THREE.MeshLambertMaterial({ color: st.hat || '#e74c3c' }));
-  hat.position.y = 2.59; hat.visible = !!st.showHat;
+  const sMat = new THREE.MeshStandardMaterial({ color: st.shirt || '#1c2e4a', roughness: 0.28 });
+  if (skinId && ['boy_sport','girl_sport','girl_armor','mecha','zombie'].includes(skinId)) {
+    sMat.map = makeLegoTorsoTex(skinId, st.shirt, st.jacketCol);
+    sMat.color.set('#fff');
+  } else if (isZombie) {
+    sMat.map = makeLegoTorsoTex('zombie', '#6a1b9a', '#8bc34a');
+    sMat.color.set('#fff');
+  }
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.42, 0.98, 4), sMat);
+  torso.rotation.y = Math.PI / 4; torso.scale.set(1.26, 1, 0.72); torso.position.y = 1.30; torso.castShadow = true;
 
-  const sMat = new THREE.MeshStandardMaterial({ color: st.shirt || '#3498db', roughness: 0.7 });
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.34, 1.02, 16), sMat); torso.position.y = 1.26;
-  const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 1.08, 12), sMat); shoulder.rotation.z = Math.PI / 2; shoulder.position.y = 1.66;
-  const jMat = new THREE.MeshLambertMaterial({ color: st.jacketCol || '#1a1a1a' });
-  const jacket = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.39, 0.98, 16), jMat); jacket.position.y = 1.26; jacket.visible = !!st.jacket;
+  const jMat = legoPlastic(st.jacketCol || '#1a1a1a');
+  const jacket = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.01), jMat);
+  jacket.visible = !!st.jacket;
 
-  const pMat = new THREE.MeshStandardMaterial({ color: st.pants || '#2ecc71', roughness: 0.75 });
-  const lL = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.135, 0.8, 14), pMat); lL.position.set(-0.19, 0.4, 0);
-  const lR = lL.clone(); lR.position.x = 0.19;
-  const bootMat = new THREE.MeshLambertMaterial({ color: '#3e2723' });
-  const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.44), bootMat); bootL.position.set(0, -0.34, 0.08);
-  const bootR = bootL.clone(); lL.add(bootL); lR.add(bootR);
+  const pMat = legoPlastic(st.pants || '#1f2937');
+  const lL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.82, 0.44), pMat);
+  lL.position.set(-0.22, 0.41, 0); lL.castShadow = true;
+  const kneeL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.16, 0.12), legoPlastic('#455a64'));
+  kneeL.position.set(0, 0.04, 0.21); lL.add(kneeL);
+  const bootL = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.20, 0.56), legoPlastic('#37474f'));
+  bootL.position.set(0, -0.32, 0.08); bootL.visible = st.boots !== false; lL.add(bootL);
+  const lR = lL.clone(); lR.position.x = 0.22;
+  const bootR = lR.children[1];
 
-  const aL = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.105, 0.82, 12), skinMat); aL.position.set(-0.54, 1.26, 0);
-  const handL = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 10), skinMat); handL.position.y = -0.44; aL.add(handL);
-  const aR = aL.clone(); aR.position.x = 0.54;
-  // Palo de madera en mano derecha (visible al golpear)
-  const stickMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 1.55, 8), new THREE.MeshLambertMaterial({ color: '#795548' }));
+  const aL = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.74, 0.30), sMat);
+  aL.position.set(-0.62, 1.34, 0); aL.castShadow = true;
+  const jointL = new THREE.Mesh(new THREE.SphereGeometry(0.15, 12, 12), legoPlastic('#263238'));
+  jointL.position.y = 0.33; aL.add(jointL);
+  const handMat = legoPlastic(isZombie ? '#8bc34a' : '#ffd500');
+  const handL = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.048, 8, 16, Math.PI * 1.45), handMat);
+  handL.position.set(0, -0.44, 0.04); handL.rotation.z = Math.PI * 0.78; aL.add(handL);
+  const aR = aL.clone(); aR.position.x = 0.62;
+
+  const stickMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.07, 1.55, 8), legoPlastic('#795548'));
   stickMesh.position.set(0, -0.42, 0.45); stickMesh.rotation.x = Math.PI / 2; stickMesh.visible = false; aR.add(stickMesh);
 
-  g.add(neck, head, earL, earR, eWL, eWR, pupilL, pupilR, glintL, glintR, browL, browR, cheekL, cheekR, nose, mouth, glasses, hairShort, hairLong, hairPony, hat, torso, shoulder, jacket, lL, lR, aL, aR);
+  const accGroup = new THREE.Group();
+  g.add(head, stud, hairShort, hairLong, hairPony, hat, glasses, torso, jacket, lL, lR, aL, aR, accGroup);
   if (st.belly) { const belly = new THREE.Mesh(new THREE.SphereGeometry(0.54, 12, 12), sMat); belly.position.set(0, 1.1, 0.28); g.add(belly); }
   if (nameText) { const tag = makeNameTag(nameText); tag.position.y = 3.45; g.add(tag); }
-  const av = { group: g, shirtMat: sMat, pantsMat: pMat, hat, hairShort, hairLong, hairPony, glasses, jacket, jacketMat: jMat, bootL, bootR, legL: lL, legR: lR, armL: aL, armR: aR, stickMesh, speechSprite: null, lastEmo: '' };
-  applyHair(av, st.hair || 'short'); return av;
+
+  const av = { group: g, headMat, handMat, shirtMat: sMat, pantsMat: pMat, hat, hairMat, hairShort, hairLong, hairPony, glasses, jacket, jacketMat: jMat, bootL, bootR, legL: lL, legR: lR, armL: aL, armR: aR, stickMesh, accGroup, speechSprite: null, lastEmo: '' };
+  applyHair(av, st.hair || (isZombie ? 'none' : 'short'));
+  return av;
 }
-function applyHair(av, h) { av.hairShort.visible = (h !== 'none'); av.hairLong.visible = (h === 'long'); av.hairPony.visible = (h === 'ponytail'); }
+function applyHair(av, h) {
+  av.hairShort.visible = (h === 'short');
+  av.hairLong.visible = (h === 'long');
+  av.hairPony.visible = (h === 'ponytail');
+}
 
 // 🧟‍♂️ ZOMBIS LEGO
 const zombies = [];
@@ -1206,9 +1432,18 @@ function equipSkin(id) {
   }
   myStyle.shirt = sk.shirt; myStyle.pants = sk.pants; myStyle.jacket = sk.jacket; myStyle.jacketCol = sk.jacketCol;
   myStyle.hair = sk.hair; myStyle.hairCol = sk.hairCol; myStyle.showHat = sk.showHat; myStyle.hat = sk.hat; myStyle.glasses = sk.glasses; myStyle.skinId = id;
-  me.shirtMat.color.set(sk.shirt); me.pantsMat.color.set(sk.pants); me.jacket.visible = sk.jacket; me.jacketMat.color.set(sk.jacketCol);
-  me.hat.visible = sk.showHat; me.hat.material.color.set(sk.hat); me.glasses.visible = sk.glasses; applyHair(me, sk.hair);
-  saveStyle(); sendMyPos(); openWardrobe(); showMsg(`⭐ ¡Skin equipada: ${sk.name}!`);
+  const isGirl = (id === 'girl_sport' || id === 'girl_armor');
+  const isZombie = (id === 'zombie');
+  me.headMat.map = makeLegoFaceTex(id, myStyle); me.headMat.needsUpdate = true;
+  me.handMat.color.set(isZombie ? '#8bc34a' : '#ffd500');
+  me.shirtMat.map = makeLegoTorsoTex(id, sk.shirt, sk.jacketCol);
+  me.shirtMat.color.set('#fff'); me.shirtMat.needsUpdate = true;
+  me.pantsMat.color.set(sk.pants); me.jacket.visible = sk.jacket; me.jacketMat.color.set(sk.jacketCol);
+  me.hat.visible = false; me.glasses.visible = false;
+  me.hairMat.color.set(sk.hairCol || '#4e342e');
+  applyHair(me, isZombie ? 'none' : (isGirl ? 'ponytail' : sk.hair));
+  rebuildAvatarAcc(me, userAcc);
+  saveStyle(); sendMyPos(); openWardrobe(); showMsg(`⭐ ¡Skin LEGO equipada: ${sk.name}!`);
 }
 function openWardrobe() {
   const sl = document.getElementById('skinShopList');
@@ -1236,6 +1471,7 @@ function closeModals() { document.querySelectorAll('.modal').forEach(m => m.styl
 function tp(x, z) { if (inJail) return showMsg('🔒 Estás en el comando. Paga la multa de $80.'); player.position.set(x, 0, z); closeModals(); }
 
 const me = createAvatar(myStyle, playerName); const player = me.group;
+rebuildAvatarAcc(me, userAcc); updateAccButtons();
 player.position.set(savedPos.x, 0, savedPos.z); scene.add(player);
 function toggleHat() { myStyle.showHat = !myStyle.showHat; me.hat.visible = myStyle.showHat; saveStyle(); sendMyPos(); }
 function setHair(h) { myStyle.hair = h; applyHair(me, h); saveStyle(); sendMyPos(); }
@@ -1269,6 +1505,8 @@ db.ref('players').on('value', snap => {
     if (!remotePlayers[id]) { const av = createAvatar(p, p.name || 'Jugador'); scene.add(av.group); remotePlayers[id] = av; }
     const rp = remotePlayers[id];
     rp.group.position.set(p.x || 0, p.y || 0, p.z || 0); rp.group.rotation.y = p.ry || 0;
+    if (rp.bowGroup) rp.bowGroup.visible = (p.skinId === 'girl_sport' || p.skinId === 'girl_armor');
+    if (rp.weaponGroup) rp.weaponGroup.visible = (p.skinId === 'boy_sport');
     if ((p.emo || '') !== rp.lastEmo) { rp.lastEmo = p.emo || ''; setAvatarSpeech(rp, rp.lastEmo || null, 'rgba(0,0,0,0.78)'); }
     if (p.veh === 'policeCar') { policeCar.position.set(p.x, 0, p.z); policeCar.rotation.y = p.ry; rp.group.visible = false; }
     else if (p.veh === 'fireTruck') { fireTruck.position.set(p.x, 0, p.z); fireTruck.rotation.y = p.ry; rp.group.visible = false; }
