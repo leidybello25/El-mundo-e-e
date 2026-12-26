@@ -1,19 +1,316 @@
-<!-- Botón y ventana flotante -->
-<div id="radio-box" style="position:fixed; bottom:15px; right:15px; z-index:999; background:#111; padding:8px; border-radius:10px; color:#fff; font-family:sans-serif;">
-  <button onclick="toggleRadio()" style="cursor:pointer; background:#ffcc00; border:none; padding:5px 10px; border-radius:5px; font-weight:bold;">
-    🎵 Radio
-  </button>
-  <div id="yt-player" style="display:none; margin-top:8px;">
-    <iframe width="260" height="146"
-      src="https://www.youtube.com/embed/TU_ID_DE_VIDEO?autoplay=0&loop=1"
-      frameborder="0" allow="autoplay; encrypted-media" allowfullscreen>
-    </iframe>
-  </div>
-</div>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Mundo de Ñeñe</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { overflow: hidden; font-family: system-ui, -apple-system, sans-serif; background: #1e293b; color: #fff; }
+    canvas { display: block; width: 100vw; height: 100vh; }
 
-<script>
-  function toggleRadio() {
-    const p = document.getElementById('yt-player');
-    p.style.display = p.style.display === 'none' ? 'block' : 'none';
-  }
-</script>
+    /* Barra superior HUD */
+    #hud {
+      position: fixed; top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: center;
+      pointer-events: none; z-index: 100;
+    }
+    .panel {
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255,255,255,0.15);
+      padding: 8px 14px; border-radius: 12px;
+      display: flex; align-items: center; gap: 12px;
+      backdrop-filter: blur(6px);
+    }
+    .coins { font-weight: bold; color: #fbbf24; font-size: 1.05rem; }
+    button.btn {
+      cursor: pointer; border: none; border-radius: 8px;
+      padding: 6px 12px; font-weight: 600; font-size: 0.9rem;
+      background: #334155; color: #fff; transition: 0.15s;
+    }
+    button.btn:hover { background: #475569; }
+    button.btn.active { background: #f59e0b; color: #0f172a; }
+
+    /* Barra inferior de herramientas */
+    #toolbar {
+      position: fixed; bottom: 15px; left: 50%; transform: translateX(-50%);
+      z-index: 100;
+    }
+
+    /* Radio de YouTube - Grandes Éxitos 80s */
+    #radio-box {
+      position: fixed; bottom: 15px; right: 15px; z-index: 9999;
+      background: #0f172a; padding: 8px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+    }
+    #radio-btn {
+      cursor: pointer; background: #ffcc00; color: #000;
+      border: none; padding: 6px 12px; border-radius: 8px; font-weight: bold;
+      width: 100%;
+    }
+    #yt-player { display: none; margin-top: 8px; border-radius: 8px; overflow: hidden; }
+
+    /* Notificación rápida */
+    #toast {
+      position: fixed; top: 70px; left: 50%; transform: translateX(-50%);
+      background: #10b981; color: #052e16; font-weight: bold;
+      padding: 8px 16px; border-radius: 20px; display: none; z-index: 200;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HUD Superior -->
+  <div id="hud">
+    <div class="panel">
+      <strong>El Mundo de Ñeñe</strong>
+      <span class="coins">🪙 <span id="coin-count">500</span></span>
+      <button class="btn" onclick="earnCoins()">+100 Construir</button>
+    </div>
+    <div class="panel">
+      <button class="btn" id="btn-armor" onclick="toggleArmor()">🛡️ Armadura</button>
+      <button class="btn" id="btn-sport" onclick="buySkin('sport', 150)">👟 Ropa (150🪙)</button>
+    </div>
+  </div>
+
+  <!-- Notificación -->
+  <div id="toast"></div>
+
+  <!-- Barra de Construcción y Grafitis -->
+  <div id="toolbar" class="panel">
+    <button class="btn active" id="tool-block" onclick="setTool('block')">🧱 Bloque (10🪙)</button>
+    <button class="btn" id="tool-neon" onclick="setTool('neon')">✨ Neón (30🪙)</button>
+    <button class="btn" id="tool-graffiti" onclick="setTool('graffiti')">🎨 Grafiti (100🪙)</button>
+  </div>
+
+  <!-- Radio de YouTube 80s -->
+  <div id="radio-box">
+    <button id="radio-btn" onclick="toggleRadio()">🎵 Radio 80s</button>
+    <div id="yt-player">
+      <iframe width="260" height="146"
+        src="https://www.youtube.com/embed/22vG8VVDrkU?list=RD22vG8VVDrkU&autoplay=0&loop=1"
+        title="Éxitos Inolvidables De Los 80"
+        frameborder="0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen>
+      </iframe>
+    </div>
+  </div>
+
+  <!-- Three.js desde CDN -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+
+  <script>
+    // --- ESTADO DEL JUGADOR (se guarda en localStorage; conecta aquí tu Firebase si deseas) ---
+    const state = {
+      coins: Number(localStorage.getItem('nene_coins') ?? 500),
+      hasLegacyArmor: localStorage.getItem('nene_legacy_armor') === 'true', // Déjalo en true para jugadores antiguos
+      ownsSport: localStorage.getItem('nene_sport') === 'true',
+      tool: 'block'
+    };
+
+    function saveState() {
+      localStorage.setItem('nene_coins', state.coins);
+      localStorage.setItem('nene_legacy_armor', state.hasLegacyArmor);
+      localStorage.setItem('nene_sport', state.ownsSport);
+      updateHUD();
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isError ? '#ef4444' : '#10b981';
+      t.style.color = isError ? '#fff' : '#052e16';
+      t.style.display = 'block';
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.style.display = 'none', 2200);
+    }
+
+    function updateHUD() {
+      document.getElementById('coin-count').textContent = state.coins;
+      const armorBtn = document.getElementById('btn-armor');
+      armorBtn.textContent = state.hasLegacyArmor ? '🛡️ Armadura (Tuya)' : '🛡️ Armadura (1500🪙)';
+      const sportBtn = document.getElementById('btn-sport');
+      sportBtn.textContent = state.ownsSport ? '👟 Ropa (Tuya)' : '👟 Ropa (150🪙)';
+    }
+
+    function earnCoins() {
+      state.coins += 100;
+      saveState();
+      showToast('+100 monedas ganadas');
+    }
+
+    function toggleArmor() {
+      if (state.hasLegacyArmor) {
+        showToast('Armadura heredada equipada gratis');
+        return;
+      }
+      if (state.coins >= 1500) {
+        state.coins -= 1500;
+        state.hasLegacyArmor = true;
+        saveState();
+        showToast('¡Compraste la Armadura!');
+      } else {
+        showToast('Necesitas 1500 monedas', true);
+      }
+    }
+
+    function buySkin(name, price) {
+      if (state.ownsSport) {
+        showToast('Ropa deportiva equipada');
+        return;
+      }
+      if (state.coins >= price) {
+        state.coins -= price;
+        state.ownsSport = true;
+        saveState();
+        showToast('¡Compraste la Ropa Deportiva!');
+      } else {
+        showToast(`Necesitas ${price} monedas`, true);
+      }
+    }
+
+    function setTool(tool) {
+      state.tool = tool;
+      ['block', 'neon', 'graffiti'].forEach(t => {
+        document.getElementById('tool-' + t).classList.toggle('active', t === tool);
+      });
+    }
+
+    function toggleRadio() {
+      const p = document.getElementById('yt-player');
+      p.style.display = p.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // --- ESCENA 3D CON THREE.JS ---
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x87ceeb);
+    scene.fog = new THREE.Fog(0x87ceeb, 20, 60);
+
+    const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(10, 10, 12);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    document.body.appendChild(renderer.domElement);
+
+    // Luces
+    scene.add(new THREE.AmbientLight(0xffffff, 0.7));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+    dirLight.position.set(10, 20, 10);
+    scene.add(dirLight);
+
+    // Suelo
+    const objects = [];
+    const groundGeo = new THREE.PlaneGeometry(30, 30);
+    groundGeo.rotateX(-Math.PI / 2);
+    const ground = new THREE.Mesh(groundGeo, new THREE.MeshLambertMaterial({ color: 0x4ade80 }));
+    scene.add(ground);
+    objects.push(ground);
+
+    const grid = new THREE.GridHelper(30, 30, 0x166534, 0x22c55e);
+    grid.position.y = 0.01;
+    scene.add(grid);
+
+    // Textura dinámica para Grafiti
+    function createGraffitiTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, 256, 256);
+      const colors = ['#f43f5e', '#38bdf8', '#facc15', '#a855f7', '#22c55e'];
+      ctx.strokeStyle = colors[Math.floor(Math.random() * colors.length)];
+      ctx.lineWidth = 14;
+      ctx.strokeRect(12, 12, 232, 232);
+      ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+      ctx.font = 'bold 52px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('ÑEÑE', 128, 125);
+      ctx.font = 'bold 28px sans-serif';
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText('GRAFFITI', 128, 175);
+      return new THREE.CanvasTexture(c);
+    }
+
+    // Raycaster para colocar bloques y grafitis
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    const blockGeo = new THREE.BoxGeometry(1, 1, 1);
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(objects);
+      if (!hits.length) return;
+
+      const hit = hits[0];
+      if (state.tool === 'graffiti') {
+        if (hit.object === ground) {
+          showToast('Haz clic sobre un bloque para pintar grafiti', true);
+          return;
+        }
+        if (state.coins < 100) {
+          showToast('Necesitas 100 monedas para Grafiti', true);
+          return;
+        }
+        state.coins -= 100;
+        saveState();
+        const decalGeo = new THREE.PlaneGeometry(0.95, 0.95);
+        const decalMat = new THREE.MeshBasicMaterial({ map: createGraffitiTexture(), side: THREE.DoubleSide });
+        const decal = new THREE.Mesh(decalGeo, decalMat);
+        decal.position.copy(hit.point).addScaledVector(hit.face.normal, 0.02);
+        decal.lookAt(hit.point.clone().add(hit.face.normal));
+        scene.add(decal);
+        showToast('¡Grafiti pintado!');
+        return;
+      }
+
+      // Colocar bloque normal o neón
+      const price = state.tool === 'neon' ? 30 : 10;
+      if (state.coins < price) {
+        showToast(`Necesitas ${price} monedas`, true);
+        return;
+      }
+      state.coins -= price;
+      saveState();
+
+      const color = state.tool === 'neon' ? 0x38bdf8 : 0xd97706;
+      const mat = state.tool === 'neon'
+        ? new THREE.MeshBasicMaterial({ color })
+        : new THREE.MeshLambertMaterial({ color });
+      const voxel = new THREE.Mesh(blockGeo, mat);
+      voxel.position.copy(hit.point).add(hit.face.normal);
+      voxel.position.divideScalar(1).floor().multiplyScalar(1).addScalar(0.5);
+      scene.add(voxel);
+      objects.push(voxel);
+    });
+
+    // Rotar cámara con teclas A/D o flechas
+    let angle = Math.PI / 4;
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') angle -= 0.08;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') angle += 0.08;
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      camera.position.x = Math.cos(angle) * 16;
+      camera.position.z = Math.sin(angle) * 16;
+      camera.lookAt(0, 1, 0);
+      renderer.render(scene, camera);
+    }
+
+    updateHUD();
+    animate();
+  </script>
+</body>
+</html>
