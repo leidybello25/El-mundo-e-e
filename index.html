@@ -116,7 +116,7 @@
   <div class="shop-item"><span>🐾 Veterinaria</span><button class="buy-btn" onclick="tp(42, 38)">Ir</button></div>
   <div class="shop-item"><span>👻 Casa del Susto (Laberinto)</span><button class="buy-btn" onclick="tp(42, 82)">Ir</button></div>
   <div class="shop-item"><span>🎢 Montaña Rusa</span><button class="buy-btn" onclick="tp(28, 94)">Ir</button></div>
-  <div class="shop-item"><span>🪩 Área de Disco</span><button class="buy-btn" onclick="tp(0, 62)">Ir</button></div>
+  <div class="shop-item"><span>🪩 Pista de Baile (Disco)</span><button class="buy-btn" onclick="tp(0, 62)">Ir</button></div>
   <button class="btn-top" style="margin-top:8px" onclick="closeModals()">Cerrar</button>
 </div>
 
@@ -422,15 +422,38 @@ for (let i = 0; i < 36; i++) {
   t.add(trunk, c1); t.position.set(tx, 0, tz); scene.add(t); addWallBox(tx, tz, 1.0, 1.0);
 }
 
-// AVATAR, MASCOTAS Y MOTOS
+// AVATAR, MASCOTAS (CON CARITA: OJOS, HOCICO, OREJAS) Y MOTOS
 function createPetMesh(color, isCat = false) {
   const p = new THREE.Group(); const mat = new THREE.MeshLambertMaterial({ color });
+  const darkMat = new THREE.MeshBasicMaterial({ color: '#111' });
+  const pinkMat = new THREE.MeshBasicMaterial({ color: '#ff8a80' });
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.42, 0.95), mat); body.position.y = 0.52;
-  [[-0.2, 0.22, 0.32], [0.2, 0.22, 0.32], [-0.2, 0.22, -0.32], [0.2, 0.22, -0.32]].forEach(pos => { const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.44, 8), mat); leg.position.set(...pos); p.add(leg); });
+  [[-0.2, 0.22, 0.32], [0.2, 0.22, 0.32], [-0.2, 0.22, -0.32], [0.2, 0.22, -0.32]].forEach(pos => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.44, 8), mat); leg.position.set(...pos); p.add(leg);
+  });
   const head = new THREE.Mesh(new THREE.SphereGeometry(isCat ? 0.28 : 0.31, 14, 12), mat); head.position.set(0, 0.85, 0.52);
+  // Ojos
+  const eL = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), darkMat); eL.position.set(-0.1, 0.92, 0.77);
+  const eR = eL.clone(); eR.position.x = 0.1;
+  // Hocico y nariz
+  const snout = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.13, 0.16), mat); snout.position.set(0, 0.8, 0.82);
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), isCat ? pinkMat : darkMat); nose.position.set(0, 0.83, 0.9);
+  // Orejas
+  if (isCat) {
+    const earGeo = new THREE.ConeGeometry(0.09, 0.22, 4);
+    const earL = new THREE.Mesh(earGeo, mat); earL.position.set(-0.16, 1.12, 0.52); earL.rotation.z = 0.25;
+    const earR = new THREE.Mesh(earGeo, mat); earR.position.set(0.16, 1.12, 0.52); earR.rotation.z = -0.25;
+    p.add(earL, earR);
+  } else {
+    const earGeo = new THREE.BoxGeometry(0.1, 0.26, 0.14);
+    const earL = new THREE.Mesh(earGeo, mat); earL.position.set(-0.28, 0.82, 0.5); earL.rotation.z = 0.3;
+    const earR = new THREE.Mesh(earGeo, mat); earR.position.set(0.28, 0.82, 0.5); earR.rotation.z = -0.3;
+    p.add(earL, earR);
+  }
   const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, isCat ? 0.72 : 0.45, 6), mat); tail.position.set(0, isCat ? 0.9 : 0.72, -0.58); tail.rotation.x = isCat ? -0.35 : -0.9;
-  p.userData = { tail, isCat }; p.add(body, head, tail); return p;
+  p.userData = { tail, isCat }; p.add(body, head, eL, eR, snout, nose, tail); return p;
 }
+
 function createMotoMesh(color) {
   const m = new THREE.Group();
   const body = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.65, 1.8), new THREE.MeshLambertMaterial({ color })); body.position.y = 0.78;
@@ -545,7 +568,7 @@ bazarVendor.group.position.set(3.5, 0.1, -2.5); bazar.add(bazarVendor.group);
   const ch1 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.6), new THREE.MeshLambertMaterial({ color: '#4e342e' })); ch1.position.set(tx, 0.3, 2.5); bazar.add(ch1);
 });
 
-// 🌳 PARQUE Y COLUMPIO EN ZONA LIBRE (-24, 34) - SIN PARPADEO
+// 🌳 PARQUE Y COLUMPIO EN ZONA LIBRE (-24, 34)
 const parkBase = new THREE.Mesh(new THREE.BoxGeometry(18, 0.14, 14), new THREE.MeshLambertMaterial({ color: '#66bb6a' }));
 parkBase.position.set(-24, 0.07, 34); scene.add(parkBase);
 const swingFrame = new THREE.Group(); swingFrame.position.set(-24, 0, 34); scene.add(swingFrame);
@@ -562,12 +585,20 @@ const swingPivots = [-1.4, 1.4].map((sx, i) => {
   swingFrame.add(piv); return piv;
 });
 
-// 🪩 DISCOTECA (0, 62)
-const disco = buildStore(0, 62, 16, 14, 5.8, '#1a0033', '#d500f9', 'DISCOTECA', '#aa00ff');
-const discoFloor = new THREE.Mesh(new THREE.BoxGeometry(12, 0.2, 10), new THREE.MeshBasicMaterial({ color: '#ff00ff' }));
-discoFloor.position.set(0, 0.16, 0); disco.add(discoFloor);
-const discoBall = new THREE.Mesh(new THREE.SphereGeometry(0.9, 12, 12), new THREE.MeshBasicMaterial({ color: '#ffffff' }));
-discoBall.position.set(0, 4.6, 0); disco.add(discoBall);
+// 🪩 DISCOTECA A CAMPO ABIERTO CON BOTONES DE COLORES (0, 62)
+const discoSign = makeSign('PISTA DISCO (BAILA)', '#aa00ff');
+discoSign.position.set(0, 4.5, 56); scene.add(discoSign);
+const discoTiles = [];
+const tileColors = ['#ff1744', '#ffea00', '#00e676', '#2979ff', '#d500f9', '#ff9100'];
+for (let ix = -2; ix <= 2; ix++) {
+  for (let iz = -2; iz <= 2; iz++) {
+    const col = tileColors[Math.abs(ix * 3 + iz) % tileColors.length];
+    const tile = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.18, 2.3), new THREE.MeshBasicMaterial({ color: col }));
+    tile.position.set(ix * 2.5, 0.09, 62 + iz * 2.5);
+    scene.add(tile);
+    discoTiles.push(tile);
+  }
+}
 
 // 🚲 BICICLETAS
 function createBike(x, z, col) {
@@ -670,7 +701,7 @@ function listHouseForSale(id) {
   db.ref(`houses/${id}`).update({ forSale: true, price: pr }); closeModals(); showMsg(`💲 ¡Casa en venta por $${pr}!`);
 }
 
-// 🚓 POLICÍA, FAROS, 🚒 BOMBEROS, GIMNASIO, SUPERMERCADO (CON PRODUCTOS), VETERINARIA + VENDEDORES
+// 🚓 POLICÍA, FAROS, 🚒 BOMBEROS, GIMNASIO, SUPERMERCADO LLENO, VETERINARIA + VENDEDORES VISIBLES
 const policeStation = buildStore(-18, -56, 14, 11, 5.5, '#e3f2fd', '#0d47a1', 'ESTACIÓN DE POLICÍA', '#1565c0');
 const policeCar = new THREE.Group();
 const pcBody = new THREE.Mesh(new THREE.BoxGeometry(2.4, 1.0, 4.4), new THREE.MeshLambertMaterial({ color: '#111' })); pcBody.position.y = 0.8;
@@ -696,22 +727,41 @@ tractor.add(trBody, trCab); tractor.position.set(-22, 0, -72); scene.add(tractor
 
 buildStore(18, -56, 14, 11, 5.5, '#eceff1', '#d84315', 'GIMNASIO FIT', '#e64a19');
 scene.add(new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.8, 1.0), new THREE.MeshLambertMaterial({ color: '#37474f' })).translateX(18).translateY(0.9).translateZ(-59));
+
+// 🛒 SUPERMERCADO LLENO DE PRODUCTOS + MOSTRADOR + CAJA REGISTRADORA + NEVERA + CARRITO
 buildStore(-42, 30, 16, 13, 6, '#fefefe', '#2ecc71', 'SUPERMERCADO', '#27ae60');
-[-4, 0, 4].forEach(sx => {
-  const shelf = new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 0.9), new THREE.MeshLambertMaterial({ color: '#ffca28' })); shelf.position.set(-42 + sx, 1.2, 26); scene.add(shelf);
-  ['#e53935', '#29b6f6', '#ffeb3b', '#4caf50'].forEach((col, i) => {
-    const prod = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.55, 0.45), new THREE.MeshLambertMaterial({ color: col }));
-    prod.position.set(-42 + sx - 0.8 + i * 0.55, 2.1, 26); scene.add(prod);
+const prodColors = ['#e53935', '#29b6f6', '#ffeb3b', '#4caf50', '#ff9800', '#9c27b0', '#f06292', '#8d6e63'];
+[-46, -42, -38].forEach((sx, sIdx) => {
+  // Estante con 3 repisas
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(3.0, 2.8, 1.0), new THREE.MeshLambertMaterial({ color: '#eceff1' }));
+  frame.position.set(sx, 1.4, 26); scene.add(frame);
+  [0.7, 1.5, 2.3].forEach((py, rowIdx) => {
+    for (let i = 0; i < 4; i++) {
+      const col = prodColors[(i + rowIdx * 2 + sIdx) % prodColors.length];
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.55, 0.65), new THREE.MeshLambertMaterial({ color: col }));
+      box.position.set(sx - 1.0 + i * 0.66, py, 26.25); scene.add(box);
+    }
   });
 });
+// Nevera de bebidas al lado izquierdo
+const fridge = new THREE.Mesh(new THREE.BoxGeometry(1.6, 3.6, 3.2), new THREE.MeshLambertMaterial({ color: '#b3e5fc' }));
+fridge.position.set(-48.6, 1.8, 30); scene.add(fridge);
+// Mostrador y caja registradora en el frente
+const counter = new THREE.Mesh(new THREE.BoxGeometry(4.0, 1.2, 1.2), new THREE.MeshLambertMaterial({ color: '#4caf50' }));
+counter.position.set(-42, 0.6, 33.5); scene.add(counter);
+const register = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.6, 0.7), new THREE.MeshLambertMaterial({ color: '#212121' }));
+register.position.set(-42, 1.5, 33.5); scene.add(register);
+
+// Veterinaria
 buildStore(42, 30, 16, 13, 6, '#fff3e0', '#ff9800', 'VETERINARIA', '#e65100');
 const vetTable = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.1, 1.4), new THREE.MeshLambertMaterial({ color: '#e0f7fa' })); vetTable.position.set(42, 0.6, 28); scene.add(vetTable);
 
+// VENDEDORES VISIBLES EN EL FRENTE DE CADA TIENDA
 const addVendor = (x, z, shirt, label) => { const v = createAvatar({ shirt, pants: '#222', hat: '#fff', hair: 'short' }, label); v.group.position.set(x, 0.1, z); scene.add(v.group); };
-addVendor(-42, 24.5, '#2ecc71', 'Cajero');
-addVendor(42, 24.5, '#ff9800', 'Vet.');
-addVendor(-18, -14, '#e53935', 'Vendedor');
-addVendor(18, -59, '#e64a19', 'Coach');
+addVendor(-42, 32.0, '#2ecc71', 'Cajero');
+addVendor(42, 32.5, '#ff9800', 'Vet.');
+addVendor(-18, -6.5, '#e53935', 'Vendedor');
+addVendor(18, -51.5, '#e64a19', 'Coach');
 
 const horrorH = buildStore(42, 72, 18, 15, 6.8, '#1a1a2e', '#4a148c', 'CASA DEL SUSTO', '#b71c1c');
 const mazeMat = new THREE.MeshLambertMaterial({ color: '#263238' });
@@ -863,7 +913,12 @@ function animate() {
   sirenRed.material.color.set(Math.sin(worldT * 10) > 0 ? '#ff1744' : '#330000');
   sirenBlue.material.color.set(Math.sin(worldT * 10) > 0 ? '#001133' : '#2979ff');
   swingPivots.forEach((p, i) => { p.rotation.x = Math.sin(worldT * 2.4 + i * 1.4) * 0.55; });
-  discoFloor.material.color.setHSL((worldT * 0.3) % 1, 1, 0.5);
+
+  // Botones de colores parpadean suavemente en la pista abierta
+  discoTiles.forEach((tile, idx) => {
+    tile.material.color.setHSL(((worldT * 0.25) + idx * 0.08) % 1, 1, 0.55);
+  });
+  const onDiscoPad = !ridingVehicle && Math.abs(player.position.x) < 6.4 && Math.abs(player.position.z - 62) < 6.4;
 
   granny.group.position.x = -8 + Math.sin(worldT * 0.5) * 6;
   gDog1.position.x = granny.group.position.x + 1.5; gDog2.position.x = granny.group.position.x - 1.5;
@@ -939,7 +994,7 @@ function animate() {
       if (!isBlocked(nextX, player.position.z, player.position.y)) player.position.x = nextX;
       if (!isBlocked(player.position.x, nextZ, player.position.y)) player.position.z = nextZ;
       walkT += 0.2; me.legL.rotation.x = Math.sin(walkT) * 0.6; me.legR.rotation.x = -Math.sin(walkT) * 0.6;
-    } else { me.legL.rotation.x = 0; me.legR.rotation.x = 0; }
+    } else if (!onDiscoPad) { me.legL.rotation.x = 0; me.legR.rotation.x = 0; }
 
     if (ridingVehicle === 'tractor') { tractor.position.set(player.position.x, 0, player.position.z); tractor.rotation.y = player.rotation.y; player.visible = false; }
     else if (ridingVehicle === 'policeCar') { policeCar.position.set(player.position.x, 0, player.position.z); policeCar.rotation.y = player.rotation.y; player.visible = false; }
@@ -947,11 +1002,21 @@ function animate() {
     else {
       vy -= 0.015; player.position.y += vy;
       const baseH = getGroundHeightAt(player.position.x, player.position.z, player.position.y);
-      if (player.position.y <= baseH) { player.position.y = baseH; vy = 0; onGround = true; }
+      if (onDiscoPad) {
+        player.position.y = baseH + Math.abs(Math.sin(worldT * 8)) * 0.45;
+        vy = 0; onGround = true;
+        me.armL.rotation.x = -2.2 + Math.sin(worldT * 10) * 0.6;
+        me.armR.rotation.x = -2.2 - Math.sin(worldT * 10) * 0.6;
+        me.legL.rotation.x = Math.sin(worldT * 10) * 0.45;
+        me.legR.rotation.x = -Math.sin(worldT * 10) * 0.45;
+      } else if (player.position.y <= baseH) {
+        player.position.y = baseH; vy = 0; onGround = true;
+      }
     }
   }
 
-  if (gymTimer > 0) { gymTimer--; me.armL.rotation.x = -2.2 + Math.sin(gymTimer * 0.35) * 0.8; me.armR.rotation.x = me.armL.rotation.x; } else { me.armL.rotation.x = 0; me.armR.rotation.x = 0; }
+  if (gymTimer > 0) { gymTimer--; me.armL.rotation.x = -2.2 + Math.sin(gymTimer * 0.35) * 0.8; me.armR.rotation.x = me.armL.rotation.x; }
+  else if (!onDiscoPad) { me.armL.rotation.x = 0; me.armR.rotation.x = 0; }
 
   ctxAction = null; enterBtn.style.display = 'none';
   if (!ridingVehicle) {
