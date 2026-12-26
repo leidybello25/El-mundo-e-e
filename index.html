@@ -184,7 +184,7 @@
     <div class="col" style="background:#9b59b6" onclick="setCloth('shirt','#9b59b6')"></div>
   </div>
   <hr>
-  <h4 style="margin:6px 0">⭐ Skins Especiales (GRATIS - Prueba)</h4>
+  <h4 style="margin:6px 0">⭐ Skins Especiales</h4>
   <div id="skinShopList"></div>
   <hr>
   <h4 style="margin:6px 0">🎒 Accesorios LEGO</h4>
@@ -228,7 +228,10 @@
   <div class="act" style="background:#9c27b0" onclick="camYaw += Math.PI/2">GIRAR</div>
   <div class="act" ontouchstart="jump()" onclick="jump()">SALTAR</div>
 </div>
-<div id="block-bar"><button id="modeBtn" class="mode-btn" onclick="toggleBuildMode()">🔨 PONER</button></div>
+<div id="block-bar">
+  <button id="modeBtn" class="mode-btn" onclick="toggleBuildMode()">🔨 PONER</button>
+  <button class="mode-btn" style="background:#9c27b0" onclick="buildMode='graffiti';showMsg('🎨 Toca un bloque ($100)')">🎨 GRAFITI</button>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
@@ -261,13 +264,14 @@ let parkedMotoId = localStorage.getItem('nene_parked_moto') || '';
 let parkedCarId = localStorage.getItem('nene_parked_car') || '';
 let punchTimer = 0, stickTimer = 0, caveChestReady = true, lastWolfBite = 0, lastZombieBite = 0;
 
-// SKINS COMPRABLES ($3,500 a $8,000)
+// SKINS COMPRABLES (Armadura gratis protegida para jugadores antiguos)
+const hasLegacyArmor = localStorage.getItem('nene_legacy_armor') === 'true' || ownedSkins.includes('girl_armor');
 const SPECIAL_SKINS = [
-  { id: 'boy_sport', name: 'Chico Deportivo (Azul/Naranja)', price: 0, shirt: '#1c2e4a', pants: '#1a237e', jacket: true, jacketCol: '#ff6d00', hair: 'short', hairCol: '#5d4037', showHat: true, hat: '#ff6d00', glasses: false },
-  { id: 'girl_sport', name: 'Chica Deportiva (Turquesa/Arco)', price: 0, shirt: '#00838f', pants: '#0d47a1', jacket: true, jacketCol: '#eceff1', hair: 'ponytail', hairCol: '#6d4c41', showHat: true, hat: '#00acc1', glasses: false },
-  { id: 'girl_armor', name: 'Guerrera Armadura (Blanco/Turquesa)', price: 0, shirt: '#cfd8dc', pants: '#eceff1', jacket: true, jacketCol: '#00838f', hair: 'ponytail', hairCol: '#6d4c41', showHat: true, hat: '#00bcd4', glasses: false },
-  { id: 'mecha', name: 'Soldado Mecha (Gris Completo)', price: 0, shirt: '#78909c', pants: '#546e7a', jacket: true, jacketCol: '#90a4ae', hair: 'none', hairCol: '#37474f', showHat: true, hat: '#607d8b', glasses: true },
-  { id: 'zombie', name: 'Zombi LEGO (Verde/Morado)', price: 0, shirt: '#6a1b9a', pants: '#546e7a', jacket: false, jacketCol: '#8bc34a', hair: 'none', hairCol: '#5d4037', showHat: false, hat: '#33691e', glasses: false }
+  { id: 'boy_sport', name: 'Chico Deportivo (Azul/Naranja)', price: 150, shirt: '#1c2e4a', pants: '#1a237e', jacket: true, jacketCol: '#ff6d00', hair: 'short', hairCol: '#5d4037', showHat: true, hat: '#ff6d00', glasses: false },
+  { id: 'girl_sport', name: 'Chica Deportiva (Turquesa/Arco)', price: 150, shirt: '#00838f', pants: '#0d47a1', jacket: true, jacketCol: '#eceff1', hair: 'ponytail', hairCol: '#6d4c41', showHat: true, hat: '#00acc1', glasses: false },
+  { id: 'girl_armor', name: 'Guerrera Armadura (Blanco/Turquesa)', price: hasLegacyArmor ? 0 : 1500, shirt: '#cfd8dc', pants: '#eceff1', jacket: true, jacketCol: '#00838f', hair: 'ponytail', hairCol: '#6d4c41', showHat: true, hat: '#00bcd4', glasses: false },
+  { id: 'mecha', name: 'Soldado Mecha (Gris Completo)', price: 500, shirt: '#78909c', pants: '#546e7a', jacket: true, jacketCol: '#90a4ae', hair: 'none', hairCol: '#37474f', showHat: true, hat: '#607d8b', glasses: true },
+  { id: 'zombie', name: 'Zombi LEGO (Verde/Morado)', price: 300, shirt: '#6a1b9a', pants: '#546e7a', jacket: false, jacketCol: '#8bc34a', hair: 'none', hairCol: '#5d4037', showHat: false, hat: '#33691e', glasses: false }
 ];
 
 // SISTEMA POLICIAL / CÁRCEL
@@ -547,7 +551,6 @@ function getGroundHeightAt(x, z, currentY) {
   return maxH;
 }
 function isBlocked(nx, nz, currentY) {
-  // Permite cruzar el agua si hay un bloque de construcción debajo
   if (nz > -45 && nz < -31) {
     const onBridge = Math.abs(nx) < 5 || Math.abs(nx - 48) < 5 || Math.abs(nx + 48) < 5;
     if (!onBridge && !hasBlockUnder(nx, nz)) return true;
@@ -878,7 +881,6 @@ function createAvatar(style, nameText) {
   const stud = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.19, 0.15, 20), headMat);
   stud.position.y = 2.66;
 
-  // Cabello mejorado (corto, largo y cola de caballo visible)
   const hairMat = legoPlastic(st.hairCol || '#4e342e');
   const hairShort = new THREE.Mesh(new THREE.SphereGeometry(0.44, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.50), hairMat);
   hairShort.position.y = 2.38;
@@ -1449,7 +1451,7 @@ function openWardrobe() {
   const sl = document.getElementById('skinShopList');
   sl.innerHTML = SPECIAL_SKINS.map(sk => {
     const owned = ownedSkins.includes(sk.id);
-    return `<div class="shop-item"><span>${sk.name}</span><button class="buy-btn" onclick="equipSkin('${sk.id}')">${owned ? 'USAR' : '$' + sk.price}</button></div>`;
+    return `<div class="shop-item"><span>${sk.name}</span><button class="buy-btn" onclick="equipSkin('${sk.id}')">${owned ? 'USAR' : (sk.price === 0 ? 'GRATIS' : '$' + sk.price)}</button></div>`;
   }).join('');
   const cl = document.getElementById('closetList');
   let html = '';
@@ -1549,6 +1551,28 @@ addEventListener('pointerup', e => {
   if (!draggingCam) return; draggingCam = false;
   if (movedDist < 8 && e.target === renderer.domElement) {
     pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = -(e.clientY / innerHeight) * 2 + 1; raycaster.setFromCamera(pointer, camera);
+    if (buildMode === 'graffiti') {
+      const hits = raycaster.intersectObjects(placedMeshes, false);
+      if (hits.length > 0) {
+        if (money < 100) return showMsg('🎨 Necesitas $100 para Grafiti');
+        addMoney(-100);
+        const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 128, 128);
+        ctx.strokeStyle = '#ffeb3b'; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 120, 120);
+        ctx.fillStyle = '#ff4081'; ctx.font = 'bold 28px Arial'; ctx.textAlign = 'center';
+        ctx.fillText('ÑEÑE', 64, 72);
+        const decal = new THREE.Mesh(
+          new THREE.PlaneGeometry(0.95, 0.95),
+          new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), side: THREE.DoubleSide })
+        );
+        decal.position.copy(hits[0].point).addScaledVector(hits[0].face.normal, 0.02);
+        decal.lookAt(hits[0].point.clone().add(hits[0].face.normal));
+        scene.add(decal);
+        showMsg('🎨 ¡Grafiti pintado! (-$100)');
+      }
+      return;
+    }
     if (buildMode === 'break') {
       const hits = raycaster.intersectObjects(placedMeshes, false);
       if (hits.length > 0 && hits[0].object.userData.bkey) {
@@ -1793,7 +1817,6 @@ function animate() {
   fishes.forEach(f => { f.position.x += f.userData.speed * f.userData.dir; if (f.position.x > 40) f.userData.dir = -1; if (f.position.x < -40) f.userData.dir = 1; f.rotation.y = f.userData.dir > 0 ? 0 : Math.PI; });
 
   if (ridingVehicle === 'arrested') {
-    // Controlado por la patrulla
   } else if (ridingVehicle === 'coaster') {
     const seatIdx = myCoasterSeat >= 0 ? myCoasterSeat : 0;
     const t = (coasterT - seatIdx * 0.025 + 1) % 1;
@@ -1937,6 +1960,16 @@ function animate() {
 animate();
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 </script>
+
+<!-- Radio 80s -->
+<button id="radio-btn" onclick="const r=document.getElementById('yt-box');r.style.display=r.style.display==='none'?'block':'none';"
+  style="position:fixed;bottom:14px;right:14px;z-index:99;background:#ffcc00;border:2px solid #000;border-radius:10px;padding:6px 10px;font-weight:bold;cursor:pointer;">
+  🎵 Radio 80s
+</button>
+<div id="yt-box" style="display:none;position:fixed;bottom:52px;right:14px;z-index:99;background:#000;padding:4px;border-radius:10px;">
+  <iframe width="240" height="135" src="https://www.youtube.com/embed/22vG8VVDrkU?list=RD22vG8VVDrkU" frameborder="0" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+</div>
+
 <script>
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
 </script>
