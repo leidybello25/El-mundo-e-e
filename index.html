@@ -129,7 +129,7 @@
   <div class="shop-item"><span>⚽ Área de Fútbol</span><button class="buy-btn" onclick="tp(42, -18)">Ir</button></div>
   <div class="shop-item"><span>🌳 Parque y Bicicletas</span><button class="buy-btn" onclick="tp(-20, 34)">Ir</button></div>
   <div class="shop-item"><span>🏘️ Residencial (Categorías)</span><button class="buy-btn" onclick="tp(-44, 75)">Ir</button></div>
-  <div class="shop-item"><span>🌽 Granja, Vacas y Burritos</span><button class="buy-btn" onclick="tp(0, -64)">Ir</button></div>
+  <div class="shop-item"><span>🌽 Granja, Vacas y Ovejas</span><button class="buy-btn" onclick="tp(0, -64)">Ir</button></div>
   <div class="shop-item"><span>🚒 Estación de Bomberos</span><button class="buy-btn" onclick="tp(-46, -47)">Ir</button></div>
   <div class="shop-item"><span>💪 Gimnasio (Pesas)</span><button class="buy-btn" onclick="tp(18, -48)">Ir</button></div>
   <div class="shop-item"><span>🛒 Supermercado</span><button class="buy-btn" onclick="tp(-42, 38)">Ir</button></div>
@@ -1035,12 +1035,123 @@ const canoes = [-25, 22].map((cx, idx) => {
   const lego = createAvatar({ shirt: idx ? '#e53935' : '#1e88e5', pants: '#222', hair: 'short' }, ''); lego.group.scale.set(0.75, 0.75, 0.75); lego.group.position.set(0, 0.35, 0); c.add(lego.group);
   c.position.set(cx, 0.1, -38); c.userData = { dir: idx ? -1 : 1 }; scene.add(c); return c;
 });
-const rabbits = [], cows = [], donkeys = [], ponies = [];
+
+// 🐄 VACAS GRANDES, TERNEROS Y OVEJAS REALISTAS
+function makeCowTex() {
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#f5f5f5'; ctx.fillRect(0, 0, 128, 128);
+  ctx.fillStyle = '#212121';
+  [[20,25,24],[85,35,28],[40,95,22],[100,90,18],[65,60,15]].forEach(([x,y,r]) => {
+    ctx.beginPath(); ctx.ellipse(x, y, r, r*0.7, 0.4, 0, Math.PI*2); ctx.fill();
+  });
+  return new THREE.CanvasTexture(c);
+}
+const cowTex = makeCowTex();
+
+function createCowMesh(isCalf = false) {
+  const g = new THREE.Group();
+  const s = isCalf ? 0.58 : 1.18;
+  const coatMat = new THREE.MeshStandardMaterial({ map: cowTex, roughness: 0.85 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: '#f8bbd0', roughness: 0.6 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: '#263238', roughness: 0.8 });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.95, 2.2), coatMat);
+  body.position.y = 1.25; body.castShadow = true; g.add(body);
+
+  if (!isCalf) {
+    const udder = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), skinMat);
+    udder.position.set(0, 0.72, -0.55); g.add(udder);
+  }
+
+  const legs = [];
+  [[-0.4, 0.45, 0.78], [0.4, 0.45, 0.78], [-0.4, 0.45, -0.78], [0.4, 0.45, -0.78]].forEach(p => {
+    const leg = new THREE.Group(); leg.position.set(p[0], 0.85, p[2]);
+    const limb = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.09, 0.75, 8), coatMat);
+    limb.position.y = -0.35;
+    const hoof = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.11, 0.16, 8), darkMat);
+    hoof.position.y = -0.75;
+    leg.add(limb, hoof); g.add(leg); legs.push(leg);
+  });
+
+  const headG = new THREE.Group(); headG.position.set(0, 1.55, 1.25);
+  const skull = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.64, 0.85), coatMat);
+  const snout = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.36, 0.32), skinMat);
+  snout.position.set(0, -0.14, 0.48);
+  const nL = new THREE.Mesh(new THREE.SphereGeometry(0.04, 6, 6), darkMat); nL.position.set(-0.14, -0.08, 0.64);
+  const nR = nL.clone(); nR.position.x = 0.14;
+  const eL = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), darkMat); eL.position.set(-0.34, 0.12, 0.2);
+  const eR = eL.clone(); eR.position.x = 0.34;
+  const earL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.12, 0.18), coatMat); earL.position.set(-0.46, 0.16, -0.1); earL.rotation.z = 0.25;
+  const earR = earL.clone(); earR.position.x = 0.46; earR.rotation.z = -0.25;
+  headG.add(skull, snout, nL, nR, eL, eR, earL, earR);
+
+  if (!isCalf) {
+    const hMat = new THREE.MeshStandardMaterial({ color: '#d7ccc8', roughness: 0.5 });
+    const hL = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.36, 6), hMat); hL.position.set(-0.26, 0.44, -0.08); hL.rotation.z = 0.35;
+    const hR = hL.clone(); hR.position.x = 0.26; hR.rotation.z = -0.35;
+    headG.add(hL, hR);
+  }
+  g.add(headG);
+
+  const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.03, 0.95, 6), coatMat);
+  tail.position.set(0, 1.15, -1.16); tail.rotation.x = 0.2;
+  const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.09, 6, 6), darkMat); tuft.position.y = -0.48;
+  tail.add(tuft); g.add(tail);
+
+  g.scale.set(s, s, s);
+  g.userData = { headG, tail, legs, isCalf };
+  return g;
+}
+
+function createSheepMesh() {
+  const g = new THREE.Group();
+  const woolMat = new THREE.MeshStandardMaterial({ color: '#eceff1', roughness: 1.0 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: '#263238', roughness: 0.7 });
+
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.58, 12, 10), woolMat);
+  core.scale.set(1.0, 0.9, 1.35); core.position.y = 0.82; core.castShadow = true; g.add(core);
+  [[-0.28,0.92,0.3],[0.28,0.92,0.3],[-0.28,0.9,-0.3],[0.28,0.9,-0.3],[0,1.08,0],[0,0.95,-0.55]].forEach(p => {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), woolMat);
+    puff.position.set(...p); g.add(puff);
+  });
+
+  const legs = [];
+  [[-0.25, 0.45, 0.38], [0.25, 0.45, 0.38], [-0.25, 0.45, -0.38], [0.25, 0.45, -0.38]].forEach(p => {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.55, 6), skinMat);
+    leg.position.set(p[0], 0.27, p[2]); g.add(leg); legs.push(leg);
+  });
+
+  const headG = new THREE.Group(); headG.position.set(0, 0.98, 0.82);
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.42, 0.52), skinMat);
+  const woolCap = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 8), woolMat); woolCap.position.set(0, 0.24, -0.05);
+  const eL = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.12), skinMat); eL.position.set(-0.26, 0.08, -0.08); eL.rotation.z = -0.35;
+  const eR = eL.clone(); eR.position.x = 0.26; eR.rotation.z = 0.35;
+  headG.add(head, woolCap, eL, eR); g.add(headG);
+
+  const tail = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), woolMat);
+  tail.position.set(0, 0.85, -0.82); g.add(tail);
+
+  g.userData = { headG, tail, legs };
+  return g;
+}
+
+const rabbits = [], cows = [], calves = [], sheep = [], donkeys = [], ponies = [];
 for (let i = 0; i < 3; i++) { const r = createPetMesh('#f5f5f5', true); r.scale.set(0.65, 0.65, 0.65); r.position.set(-12 + i * 9, 0, 28 + Math.random() * 8); scene.add(r); rabbits.push(r); }
-[[-26, -62], [-18, -60], [22, -68], [28, -64]].forEach(pos => {
-  const cow = createPetMesh('#ffffff', false); cow.scale.set(1.5, 1.4, 1.5);
-  const spot = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.44, 0.6), new THREE.MeshLambertMaterial({ color: '#111' })); spot.position.set(0, 0.55, 0.1); cow.add(spot);
-  cow.position.set(pos[0], 0, pos[1]); scene.add(cow); cows.push(cow);
+[[-28, -62], [-16, -62], [22, -68], [32, -64]].forEach(pos => {
+  const cow = createCowMesh(false);
+  cow.position.set(pos[0], 0, pos[1]); cow.rotation.y = Math.random() * Math.PI * 2;
+  scene.add(cow); cows.push(cow);
+
+  const calf = createCowMesh(true);
+  calf.position.set(pos[0] + 2.2, 0, pos[1] + 1.4);
+  calf.userData.mom = cow;
+  scene.add(calf); calves.push(calf);
+});
+[[-10, -76], [-6, -78], [-2, -75], [6, -79], [10, -76]].forEach(pos => {
+  const sh = createSheepMesh();
+  sh.position.set(pos[0], 0, pos[1]); sh.rotation.y = Math.random() * Math.PI * 2;
+  scene.add(sh); sheep.push(sh);
 });
 [[18, -74], [25, -76], [-32, -70]].forEach(pos => { const donkey = createPetMesh('#78909c', true); donkey.scale.set(1.2, 1.25, 1.3); donkey.position.set(pos[0], 0, pos[1]); scene.add(donkey); donkeys.push(donkey); });
 [[14, 24, '#8d6e63'], [18, 28, '#f48fb1']].forEach(p => { const pony = createPetMesh(p[2], false); pony.scale.set(1.25, 1.35, 1.35); pony.position.set(p[0], 0, p[1]); scene.add(pony); ponies.push(pony); });
@@ -1750,7 +1861,25 @@ function animate() {
   clouds.forEach(c => { c.position.x += 0.03; if (c.position.x > 160) c.position.x = -160; });
   canoes.forEach(c => { c.position.x += 0.08 * c.userData.dir; if (c.position.x > 70) c.userData.dir = -1; if (c.position.x < -70) c.userData.dir = 1; c.rotation.y = c.userData.dir > 0 ? Math.PI / 2 : -Math.PI / 2; });
   rabbits.forEach((r, i) => { r.position.y = Math.abs(Math.sin(worldT * 4 + i)) * 0.6; });
-  cows.forEach((c, i) => { c.rotation.x = 0.25 + Math.sin(worldT * 2.5 + i) * 0.16; });
+  cows.forEach((c, i) => {
+    c.userData.headG.rotation.x = 0.28 + Math.sin(worldT * 2.0 + i) * 0.22;
+    c.userData.tail.rotation.z = Math.sin(worldT * 4.5 + i) * 0.25;
+  });
+  calves.forEach((cl, i) => {
+    const m = cl.userData.mom;
+    const tx = m.position.x + Math.sin(worldT * 0.35 + i) * 2.4;
+    const tz = m.position.z + Math.cos(worldT * 0.35 + i) * 2.4;
+    cl.position.x = THREE.MathUtils.lerp(cl.position.x, tx, 0.02);
+    cl.position.z = THREE.MathUtils.lerp(cl.position.z, tz, 0.02);
+    cl.lookAt(tx, 0, tz);
+    cl.userData.legs.forEach((l, li) => l.rotation.x = Math.sin(worldT * 6 + li * Math.PI) * 0.25);
+  });
+  sheep.forEach((sh, i) => {
+    sh.userData.headG.rotation.x = 0.35 + Math.sin(worldT * 2.4 + i) * 0.2;
+    sh.position.x += Math.sin(worldT * 0.4 + i * 2) * 0.01;
+    sh.position.z += Math.cos(worldT * 0.4 + i * 2) * 0.01;
+    sh.userData.legs.forEach((l, li) => l.rotation.x = Math.sin(worldT * 4 + li * Math.PI) * 0.15);
+  });
   donkeys.forEach((d, i) => { d.userData.tail.rotation.z = Math.sin(worldT * 5 + i) * 0.3; });
   freeDogs.forEach((d, idx) => { const a = dogChaseT - idx * 0.45; const tx = Math.cos(a) * 44, tz = 22 + Math.sin(a * 1.5) * 32; d.position.x = THREE.MathUtils.lerp(d.position.x, tx, 0.04); d.position.z = THREE.MathUtils.lerp(d.position.z, tz, 0.04); d.lookAt(tx, 0, tz); d.userData.tail.rotation.z = Math.sin(worldT * 8) * 0.4; });
 
