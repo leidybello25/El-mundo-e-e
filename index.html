@@ -257,7 +257,7 @@
 firebase.initializeApp({ databaseURL: "https://mundo-nene-default-rtdb.firebaseio.com/" });
 const db = firebase.database();
 
-// 🐾 CARGADOR DE MODELOS 3D REALES (Quaternius)
+// 🐾 CARGADOR DE MODELOS 3D REALES CON ANIMACIONES VARIADAS
 const ANIMAL_MODELS = {
   horse: 'Horse.gltf',
   horseWhite: 'Horse_White.gltf',
@@ -272,7 +272,16 @@ const ANIMAL_MODELS = {
 const gltfLoader = new THREE.GLTFLoader();
 const animalMixers = [];
 
-function attachRealModel(fileName, targetGroup, scale = 0.72) {
+function pickAnimationClip(animations, preferred = []) {
+  if (!animations || !animations.length) return null;
+  for (const name of preferred) {
+    const found = animations.find(a => a.name.toLowerCase().includes(name.toLowerCase()));
+    if (found) return found;
+  }
+  return animations[0];
+}
+
+function attachRealModel(fileName, targetGroup, scale = 0.72, animPref = ['idle']) {
   gltfLoader.load('./' + fileName, (gltf) => {
     const model = gltf.scene;
     model.scale.set(scale, scale, scale);
@@ -286,14 +295,15 @@ function attachRealModel(fileName, targetGroup, scale = 0.72) {
     targetGroup.add(model);
     if (gltf.animations && gltf.animations.length > 0) {
       const mixer = new THREE.AnimationMixer(model);
-      const action = mixer.clipAction(gltf.animations[0]);
+      const clip = pickAnimationClip(gltf.animations, animPref);
+      const action = mixer.clipAction(clip);
+      action.timeScale = 0.85 + Math.random() * 0.35;
       action.play();
+      action.time = Math.random() * (clip.duration || 1);
       animalMixers.push(mixer);
     }
     targetGroup.userData.isRealModel = true;
-  }, undefined, () => {
-    // Si el archivo aún no está subido en GitHub, mantiene el modelo base sin errores
-  });
+  }, undefined, () => {});
 }
 
 let myId = localStorage.getItem('nene_uid');
@@ -854,7 +864,7 @@ for (let i = 0; i < 36; i++) {
   t.add(trunk, c1); t.position.set(tx, 0, tz); scene.add(t); addWallBox(tx, tz, 1.0, 1.0);
 }
 
-function createPetMesh(color, isCat = false) {
+function createPetMesh(color, isCat = false, animPref = ['walk', 'idle']) {
   const p = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({ map: makeFurTex(color, '#4e342e'), roughness: 0.9 });
   const darkMat = new THREE.MeshBasicMaterial({ color: '#111' }); const pinkMat = new THREE.MeshBasicMaterial({ color: '#ff8a80' });
@@ -878,14 +888,14 @@ function createPetMesh(color, isCat = false) {
   }
   const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, isCat ? 0.72 : 0.45, 8), mat); tail.position.set(0, isCat ? 0.9 : 0.72, -0.58); tail.rotation.x = isCat ? -0.35 : -0.9;
   p.userData = { tail, isCat }; p.add(body, head, eL, eR, snout, nose, tail);
-  if (!isCat) attachRealModel(ANIMAL_MODELS.dog, p, 0.52);
+  if (!isCat) attachRealModel(ANIMAL_MODELS.dog, p, 0.52, animPref);
   return p;
 }
 
-const wolves = [[-85, -12], [-88, -20], [-82, -26]].map(pos => {
+const wolves = [[-85, -12], [-88, -20], [-82, -26]].map((pos, i) => {
   const w = createPetMesh('#546e7a', true); w.scale.set(1.25, 1.25, 1.35);
   w.position.set(pos[0], 0, pos[1]); w.userData.homeX = pos[0]; w.userData.homeZ = pos[1]; w.userData.scared = 0;
-  attachRealModel(ANIMAL_MODELS.wolf, w, 0.72);
+  attachRealModel(ANIMAL_MODELS.wolf, w, 0.72, i === 0 ? ['gallop', 'run', 'walk'] : ['walk', 'idle']);
   scene.add(w); return w;
 });
 
@@ -1239,7 +1249,7 @@ function makeCowTex() {
 }
 const cowTex = makeCowTex();
 
-function createCowMesh(isCalf = false) {
+function createCowMesh(isCalf = false, animPref = ['eat', 'idle']) {
   const g = new THREE.Group();
   const s = isCalf ? 0.58 : 1.18;
   const coatMat = new THREE.MeshStandardMaterial({ map: cowTex, roughness: 0.85 });
@@ -1268,11 +1278,11 @@ function createCowMesh(isCalf = false) {
   const tail = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.03, 0.95, 8), coatMat); tail.position.set(0, 1.15, -1.14); tail.rotation.x = 0.2;
   g.add(tail);
   g.scale.set(s, s, s); g.userData = { headG, tail, legs, isCalf };
-  attachRealModel(ANIMAL_MODELS.cow, g, isCalf ? 0.55 : 0.82);
+  attachRealModel(ANIMAL_MODELS.cow, g, isCalf ? 0.55 : 0.82, animPref);
   return g;
 }
 
-function createSheepMesh() {
+function createSheepMesh(animPref = ['eat', 'idle']) {
   const g = new THREE.Group();
   const woolMat = new THREE.MeshStandardMaterial({ map: makeFurTex('#eceff1', '#cfd8dc'), roughness: 1.0 });
   const skinMat = new THREE.MeshStandardMaterial({ color: '#263238', roughness: 0.7 });
@@ -1286,11 +1296,11 @@ function createSheepMesh() {
   headG.add(head); g.add(headG);
   const tail = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), woolMat); tail.position.set(0, 0.85, -0.82); g.add(tail);
   g.userData = { headG, tail, legs };
-  attachRealModel(ANIMAL_MODELS.alpaca, g, 0.72);
+  attachRealModel(ANIMAL_MODELS.alpaca, g, 0.72, animPref);
   return g;
 }
 
-function createHorseMesh(color = '#6d4c41', maneCol = '#212121', isWhite = false) {
+function createHorseMesh(color = '#6d4c41', maneCol = '#212121', isWhite = false, animPref = ['gallop']) {
   const g = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({ map: makeFurTex(color, '#3e2723'), roughness: 0.85 });
   const maneMat = new THREE.MeshStandardMaterial({ color: maneCol, roughness: 0.9 });
@@ -1305,11 +1315,11 @@ function createHorseMesh(color = '#6d4c41', maneCol = '#212121', isWhite = false
     leg.add(limb); g.add(leg); legs.push(leg);
   });
   g.userData = { legs, tail };
-  attachRealModel(isWhite ? ANIMAL_MODELS.horseWhite : ANIMAL_MODELS.horse, g, 0.85);
+  attachRealModel(isWhite ? ANIMAL_MODELS.horseWhite : ANIMAL_MODELS.horse, g, 0.85, animPref);
   return g;
 }
 
-function createDeerMesh(useStag = false) {
+function createDeerMesh(useStag = false, animPref = ['gallop']) {
   const g = new THREE.Group();
   const mat = new THREE.MeshStandardMaterial({ map: makeFurTex('#a16b3b', '#6d4c41'), roughness: 0.85 });
   const body = new THREE.Mesh(new THREE.SphereGeometry(0.45, 16, 12), mat); body.scale.set(0.84, 0.8, 1.88); body.position.y = 1.24; g.add(body);
@@ -1322,44 +1332,53 @@ function createDeerMesh(useStag = false) {
     leg.add(limb); g.add(leg); legs.push(leg);
   });
   g.userData = { legs, tail };
-  attachRealModel(useStag ? ANIMAL_MODELS.stag : ANIMAL_MODELS.deer, g, 0.82);
+  attachRealModel(useStag ? ANIMAL_MODELS.stag : ANIMAL_MODELS.deer, g, 0.82, animPref);
   return g;
 }
 
+// 🐎 Caballos: 1 galopa rápido, 1 camina despacio, 1 come pasto quieto
 const runningHorses = [
-  { col: '#6d4c41', mane: '#212121', isWhite: false, cx: 68, cz: -28, rx: 18, rz: 14, spd: 0.72, ph: 0 },
-  { col: '#f5f5f5', mane: '#d7ccc8', isWhite: true, cx: 72, cz: -52, rx: 15, rz: 12, spd: 0.85, ph: 2.1 },
-  { col: '#263238', mane: '#111111', isWhite: false, cx: 56, cz: -66, rx: 16, rz: 10, spd: 0.92, ph: 4.0 }
+  { col: '#6d4c41', mane: '#212121', isWhite: false, cx: 68, cz: -28, rx: 20, rz: 15, spd: 0.85, ph: 0, mode: 'run', anim: ['gallop', 'run'] },
+  { col: '#f5f5f5', mane: '#d7ccc8', isWhite: true,  cx: 72, cz: -52, rx: 14, rz: 10, spd: 0.25, ph: 2.1, mode: 'walk', anim: ['walk'] },
+  { col: '#263238', mane: '#111111', isWhite: false, cx: 56, cz: -66, rx: 0,  rz: 0,  spd: 0,    ph: 0.9, mode: 'eat', anim: ['eat', 'eating', 'idle'] }
 ].map(cfg => {
-  const h = createHorseMesh(cfg.col, cfg.mane, cfg.isWhite);
-  h.userData.cfg = cfg; scene.add(h); return h;
+  const h = createHorseMesh(cfg.col, cfg.mane, cfg.isWhite, cfg.anim);
+  h.userData.cfg = cfg;
+  if (cfg.mode === 'eat') { h.position.set(cfg.cx, 0, cfg.cz); h.rotation.y = cfg.ph; }
+  scene.add(h); return h;
 });
 
+// 🦌 Venados: unos corren, uno camina, uno come pasto
 const runningDeer = [
-  { cx: 76, cz: -14, rx: 14, rz: 16, spd: 1.05, ph: 0.5, stag: true },
-  { cx: 82, cz: -38, rx: 12, rz: 18, spd: 1.15, ph: 2.7, stag: false },
-  { cx: 62, cz: -46, rx: 16, rz: 12, spd: 0.98, ph: 4.8, stag: true },
-  { cx: -72, cz: -58, rx: 16, rz: 12, spd: 1.08, ph: 1.3, stag: false }
+  { cx: 76, cz: -14, rx: 16, rz: 18, spd: 1.05, ph: 0.5, stag: true,  mode: 'run', anim: ['gallop', 'run'] },
+  { cx: 82, cz: -38, rx: 10, rz: 12, spd: 0.30, ph: 2.7, stag: false, mode: 'walk', anim: ['walk'] },
+  { cx: 62, cz: -46, rx: 0,  rz: 0,  spd: 0,    ph: 4.8, stag: true,  mode: 'eat', anim: ['eat', 'eating', 'idle'] },
+  { cx: -72, cz: -58, rx: 16, rz: 12, spd: 0.95, ph: 1.3, stag: false, mode: 'run', anim: ['gallop', 'run'] }
 ].map(cfg => {
-  const d = createDeerMesh(cfg.stag);
-  d.userData.cfg = cfg; scene.add(d); return d;
+  const d = createDeerMesh(cfg.stag, cfg.anim);
+  d.userData.cfg = cfg;
+  if (cfg.mode === 'eat') { d.position.set(cfg.cx, 0, cfg.cz); d.rotation.y = cfg.ph; }
+  scene.add(d); return d;
 });
 
 const rabbits = [], cows = [], calves = [], sheep = [], donkeys = [], ponies = [];
 for (let i = 0; i < 3; i++) { const r = createPetMesh('#f5f5f5', true); r.scale.set(0.65, 0.65, 0.65); r.position.set(-12 + i * 9, 0, 28 + Math.random() * 8); scene.add(r); rabbits.push(r); }
-[[-28, -62], [-16, -62], [22, -68], [32, -64]].forEach(pos => {
-  const cow = createCowMesh(false); cow.position.set(pos[0], 0, pos[1]); cow.rotation.y = Math.random() * Math.PI * 2; scene.add(cow); cows.push(cow);
-  const calf = createCowMesh(true); calf.position.set(pos[0] + 2.2, 0, pos[1] + 1.4); calf.userData.mom = cow; scene.add(calf); calves.push(calf);
+[[-28, -62], [-16, -62], [22, -68], [32, -64]].forEach((pos, idx) => {
+  const cow = createCowMesh(false, idx % 2 === 0 ? ['eat', 'eating', 'idle'] : ['idle', 'walk']);
+  cow.position.set(pos[0], 0, pos[1]); cow.rotation.y = Math.random() * Math.PI * 2; scene.add(cow); cows.push(cow);
+  const calf = createCowMesh(true, ['walk', 'idle']);
+  calf.position.set(pos[0] + 2.2, 0, pos[1] + 1.4); calf.userData.mom = cow; scene.add(calf); calves.push(calf);
 });
-[[-10, -76], [-6, -78], [-2, -75], [6, -79], [10, -76]].forEach(pos => {
-  const sh = createSheepMesh(); sh.position.set(pos[0], 0, pos[1]); sh.rotation.y = Math.random() * Math.PI * 2; scene.add(sh); sheep.push(sh);
+[[-10, -76], [-6, -78], [-2, -75], [6, -79], [10, -76]].forEach((pos, idx) => {
+  const sh = createSheepMesh(idx % 2 === 0 ? ['eat', 'idle'] : ['walk']);
+  sh.position.set(pos[0], 0, pos[1]); sh.rotation.y = Math.random() * Math.PI * 2; scene.add(sh); sheep.push(sh);
 });
-[[18, -74], [25, -76], [-32, -70]].forEach(pos => {
+[[18, -74], [25, -76], [-32, -70]].forEach((pos, idx) => {
   const donkey = createPetMesh('#78909c', true); donkey.scale.set(1.2, 1.25, 1.3); donkey.position.set(pos[0], 0, pos[1]);
-  attachRealModel(ANIMAL_MODELS.donkey, donkey, 0.65);
+  attachRealModel(ANIMAL_MODELS.donkey, donkey, 0.65, idx === 0 ? ['eat', 'idle'] : ['walk']);
   scene.add(donkey); donkeys.push(donkey);
 });
-[[14, 24, '#8d6e63'], [18, 28, '#f48fb1']].forEach(p => { const pony = createPetMesh(p[2], false); pony.scale.set(1.25, 1.35, 1.35); pony.position.set(p[0], 0, p[1]); scene.add(pony); ponies.push(pony); });
+[[14, 24, '#8d6e63'], [18, 28, '#f48fb1']].forEach(p => { const pony = createPetMesh(p[2], false, ['idle', 'walk']); pony.scale.set(1.25, 1.35, 1.35); pony.position.set(p[0], 0, p[1]); scene.add(pony); ponies.push(pony); });
 [[-22, 22], [26, 20]].forEach((p, idx) => {
   const t = new THREE.Group();
   const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 4.2, 8), new THREE.MeshLambertMaterial({ color: '#6b4226' })); trunk.position.y = 2.1;
@@ -1480,8 +1499,8 @@ const goalMat = new THREE.MeshLambertMaterial({ color: '#fff' });
 const ball = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), new THREE.MeshLambertMaterial({ color: '#fff' })); ball.position.set(42, 0.45, -18); scene.add(ball);
 
 const granny = createAvatar({ shirt: '#9c27b0', pants: '#4a148c', hair: 'short' }, '👵 Abuela'); granny.group.position.set(-8, 0, 16); scene.add(granny.group);
-const gDog1 = createPetMesh('#d7ccc8', false); gDog1.scale.set(0.7, 0.7, 0.7); gDog1.position.set(-6.5, 0, 16.5); scene.add(gDog1);
-const gDog2 = createPetMesh('#8d6e63', false); gDog2.scale.set(0.7, 0.7, 0.7); gDog2.position.set(-9.5, 0, 16.5); scene.add(gDog2);
+const gDog1 = createPetMesh('#d7ccc8', false, ['walk']); gDog1.scale.set(0.7, 0.7, 0.7); gDog1.position.set(-6.5, 0, 16.5); scene.add(gDog1);
+const gDog2 = createPetMesh('#8d6e63', false, ['walk']); gDog2.scale.set(0.7, 0.7, 0.7); gDog2.position.set(-9.5, 0, 16.5); scene.add(gDog2);
 const grannyRoute = [
   new THREE.Vector3(-42, 0, 38), new THREE.Vector3(-20, 0, 12), new THREE.Vector3(20, 0, 12),
   new THREE.Vector3(42, 0, 12), new THREE.Vector3(42, 0, 38), new THREE.Vector3(0, 0, 52), new THREE.Vector3(-44, 0, 52)
@@ -1654,7 +1673,7 @@ scene.add(new THREE.Mesh(new THREE.TubeGeometry(coasterCurve, 72, 0.32, 8, true)
 const coasterCars = [0, 1, 2].map(() => { const car = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.9, 2.2), new THREE.MeshLambertMaterial({ color: '#ffeb3b' })); scene.add(car); return car; });
 let coasterT = 0, coasterSeatsUsed = {};
 
-const freeDogs = [createPetMesh('#b87333', false), createPetMesh('#f5f5f5', false), createPetMesh('#5d4037', false)];
+const freeDogs = [createPetMesh('#b87333', false, ['gallop', 'run']), createPetMesh('#f5f5f5', false, ['walk']), createPetMesh('#5d4037', false, ['walk'])];
 freeDogs.forEach(d => scene.add(d)); let dogChaseT = 0;
 const fatMan = createAvatar({ shirt: '#43a047', pants: '#3e2723', hair: 'short', belly: true }, 'Don Barrigón'); fatMan.group.position.set(-12, 0, 18); scene.add(fatMan.group);
 let fatDir = 1, fatWalk = 0;
@@ -1717,7 +1736,7 @@ const SHOPS = [
   ]},
   { name: '🐾 Veterinaria', x: 42, z: 34, items: [
     { label: '🐶 Adoptar Perrito ($30)', price: 30, action: () => {
-      const p = createPetMesh('#d7ccc8', false); p.position.set(player.position.x + 2, 0, player.position.z);
+      const p = createPetMesh('#d7ccc8', false, ['walk', 'idle']); p.position.set(player.position.x + 2, 0, player.position.z);
       scene.add(p); savedPets.push('dog'); localStorage.setItem('nene_pets', JSON.stringify(savedPets)); syncUserProfile(); showMsg('🐶 ¡Adoptaste un perrito!');
     }},
     { label: '🐱 Adoptar Gatito ($25)', price: 25, action: () => {
@@ -1954,6 +1973,7 @@ function animate() {
 
   runningHorses.forEach((h, i) => {
     const c = h.userData.cfg;
+    if (c.mode === 'eat') return;
     const a = worldT * c.spd + c.ph;
     const nx = c.cx + Math.cos(a) * c.rx;
     const nz = c.cz + Math.sin(a) * c.rz;
@@ -1965,6 +1985,7 @@ function animate() {
   });
   runningDeer.forEach((d, i) => {
     const c = d.userData.cfg;
+    if (c.mode === 'eat') return;
     const a = worldT * c.spd + c.ph;
     const nx = c.cx + Math.cos(a) * c.rx;
     const nz = c.cz + Math.sin(a) * c.rz;
