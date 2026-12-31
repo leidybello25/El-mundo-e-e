@@ -274,11 +274,16 @@ const animalMixers = [];
 
 function pickAnimationClip(animations, preferred = []) {
   if (!animations || !animations.length) return null;
+  const safe = animations.filter(a => {
+    const n = a.name.toLowerCase();
+    return !n.includes('death') && !n.includes('die');
+  });
+  const pool = safe.length ? safe : animations;
   for (const name of preferred) {
-    const found = animations.find(a => a.name.toLowerCase().includes(name.toLowerCase()));
+    const found = pool.find(a => a.name.toLowerCase().includes(name.toLowerCase()));
     if (found) return found;
   }
-  return animations[0];
+  return pool[0];
 }
 
 function attachRealModel(fileName, targetGroup, scale = 0.72, animPref = ['idle']) {
