@@ -276,14 +276,16 @@ function pickAnimationClip(animations, preferred = []) {
   if (!animations || !animations.length) return null;
   const safe = animations.filter(a => {
     const n = a.name.toLowerCase();
-    return !n.includes('death') && !n.includes('die');
+    return !n.includes('death') && !n.includes('dead') && !n.includes('die') && !n.includes('fall') && !n.includes('hit');
   });
   const pool = safe.length ? safe : animations;
   for (const name of preferred) {
     const found = pool.find(a => a.name.toLowerCase().includes(name.toLowerCase()));
     if (found) return found;
   }
-  return pool[0];
+  return pool.find(a => a.name.toLowerCase().includes('idle')) || pool[0];
+}
+
 }
 
 function attachRealModel(fileName, targetGroup, scale = 0.72, animPref = ['idle']) {
